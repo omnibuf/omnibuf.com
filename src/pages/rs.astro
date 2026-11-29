@@ -14,14 +14,21 @@ let codec = OmniBufCodec::<PingRequest, PingResponse>::default();
 let self_describing = OmniBufCodec::<PingRequest, PingResponse>::self_describing();`;
 import { defaultTypeMappings } from '../data/typeMappings';
 
-const cargoFeaturesSnippet = `# Default: derive + buffa + prost
-omnibuf = "0.1"
-
-# buffa + #[derive(OmniBuf)] only
-omnibuf = { version = "0.1", default-features = false, features = ["derive", "buffa"] }
-
-# Pure wire, opaque splicing & blind decode
-omnibuf = { version = "0.1", default-features = false }`;
+const cargoFeatureOptions = [
+  {
+    label: 'Cargo.toml · Default: derive + buffa + prost',
+    snippet: 'omnibuf = "0.1"',
+  },
+  {
+    label: 'Cargo.toml · buffa + #[derive(OmniBuf)] only',
+    snippet:
+      'omnibuf = { version = "0.1", default-features = false, features = ["derive", "buffa"] }',
+  },
+  {
+    label: 'Cargo.toml · Pure wire, opaque splicing & blind decode',
+    snippet: 'omnibuf = { version = "0.1", default-features = false }',
+  },
+];
 
 const deriveRustSnippet = `use omnibuf::{Message, OmniBuf};
 
@@ -227,19 +234,21 @@ const rsFaqJsonLd = {
             <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>cargo add omnibuf</code></pre>
           </div>
 
-          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
-            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
-              <div class="text-xs font-medium text-paper/70">Cargo.toml Features</div>
-              <button
-                type="button"
-                data-copy={cargoFeaturesSnippet}
-                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-              >
-                Copy
-              </button>
+          {cargoFeatureOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.snippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={opt.snippet} lang="toml" theme="github-dark" />
             </div>
-            <Code code={cargoFeaturesSnippet} lang="toml" theme="github-dark" />
-          </div>
+          ))}
         </div>
       </div>
     </section>

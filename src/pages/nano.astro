@@ -7,14 +7,20 @@ import TypeMappingTable from '../components/TypeMappingTable.astro';
 import Footer from '../components/Footer.astro';
 import { defaultTypeMappings } from '../data/typeMappings';
 
-const installCommands = `# Homebrew (macOS & Linux)
-brew install omnibuf/tap/protoc-gen-omnibuf-nano
-
-# mise
-mise use -g github:omnibuf/omnibuf-nano
-
-# Go
-go install github.com/omnibuf/omnibuf-nano/cmd/protoc-gen-omnibuf-nano@latest`;
+const nanoInstallOptions = [
+  {
+    label: 'Homebrew (macOS & Linux)',
+    command: 'brew install omnibuf/tap/protoc-gen-omnibuf-nano',
+  },
+  {
+    label: 'mise',
+    command: 'mise use -g github:omnibuf/omnibuf-nano',
+  },
+  {
+    label: 'Go',
+    command: 'go install github.com/omnibuf/omnibuf-nano/cmd/protoc-gen-omnibuf-nano@latest',
+  },
+];
 
 const optionsProtoSnippet = `syntax = "proto3";
 package telemetry;
@@ -174,20 +180,22 @@ const nanoFaqJsonLd = {
           </div>
         </div>
 
-        <div class="lg:col-span-6 min-w-0">
-          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
-            <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
-              <div class="text-xs font-medium text-paper/70">Install protoc-gen-omnibuf-nano</div>
-              <button
-                type="button"
-                data-copy="brew install omnibuf/tap/protoc-gen-omnibuf-nano"
-                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-              >
-                Copy brew
-              </button>
+        <div class="lg:col-span-6 space-y-3 min-w-0">
+          {nanoInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
             </div>
-            <Code code={installCommands} lang="sh" theme="github-dark" />
-          </div>
+          ))}
         </div>
       </div>
     </section>

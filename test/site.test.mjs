@@ -499,3 +499,58 @@ test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /ho
     );
   }
 });
+
+test('multi-option install sections split each option into its own copyable block', () => {
+  const cases = [
+    [
+      'dist/nano/index.html',
+      [
+        'brew install omnibuf/tap/protoc-gen-omnibuf-nano',
+        'mise use -g github:omnibuf/omnibuf-nano',
+        'go install github.com/omnibuf/omnibuf-nano/cmd/protoc-gen-omnibuf-nano@latest',
+      ],
+    ],
+    [
+      'dist/rs/index.html',
+      [
+        'cargo add omnibuf',
+        'omnibuf = "0.1"',
+        'omnibuf = { version = "0.1", default-features = false, features = ["derive", "buffa"] }',
+        'omnibuf = { version = "0.1", default-features = false }',
+      ],
+    ],
+    [
+      'dist/es/index.html',
+      ['pnpm add @omnibuf/core', 'pnpm add @omnibuf/web', 'pnpm add @omnibuf/node'],
+    ],
+    [
+      'dist/tooling/cli/index.html',
+      [
+        'brew install omnibuf/tap/omnibuf',
+        'mise use -g github:omnibuf/omnibuf-cli',
+        'curl -fsSL https://omnibuf.com/install.sh | sh',
+        'go install github.com/omnibuf/omnibuf-cli/cmd/omnibuf@latest',
+      ],
+    ],
+  ];
+
+  const decodeAttr = (value) =>
+    value
+      .replace(/&quot;/g, '"')
+      .replace(/&#34;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+
+  for (const [relPath, expectedCommands] of cases) {
+    const html = readFileSync(resolve(rootDir, relPath), 'utf8');
+    const copyValues = [...html.matchAll(/data-copy="([^"]+)"/g)].map((m) => decodeAttr(m[1]));
+    for (const cmd of expectedCommands) {
+      assert.ok(
+        copyValues.includes(cmd),
+        `${relPath} must have a dedicated Copy button for "${cmd}"`,
+      );
+    }
+  }
+});

@@ -17,6 +17,12 @@ const codec = createConnectCodec(PingReqSchema);
 const call = createConnectUnaryClient('/acme.v1.Svc/Ping', PingReqSchema, PingRespSchema);`;
 import { defaultTypeMappings } from '../data/typeMappings';
 
+const esInstallOptions = [
+  { label: 'Core Runtime (Universal)', command: 'pnpm add @omnibuf/core' },
+  { label: 'Web Streams & Browser', command: 'pnpm add @omnibuf/web' },
+  { label: 'Node.js Streams', command: 'pnpm add @omnibuf/node' },
+];
+
 const defineMessageSnippet = `import {
   defineMessage,
   create,
@@ -178,7 +184,7 @@ const esFaqJsonLd = {
         OmniBuf <span class="text-[#FF4F18]">for TypeScript &amp; JS</span>
       </h1>
 
-      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-7 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
             Zero-dependency runtime for browsers, Node.js, and edge workers.{' '}
@@ -215,50 +221,22 @@ const esFaqJsonLd = {
           </div>
         </div>
 
-        <div class="lg:col-span-5 min-w-0">
-          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 space-y-3">
-            <div>
+        <div class="lg:col-span-5 space-y-3 min-w-0">
+          {esInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
               <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
-                <div class="text-xs font-medium text-paper/70">Core Runtime (Universal)</div>
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
                 <button
                   type="button"
-                  data-copy="pnpm add @omnibuf/core"
+                  data-copy={opt.command}
                   class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
                 >
                   Copy
                 </button>
               </div>
-              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>pnpm add @omnibuf/core</code></pre>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
             </div>
-
-            <div class="pt-2.5 border-t border-paper/12 space-y-1.5 text-xs">
-              <div class="text-paper/60 font-medium">Runtime-Specific Packages</div>
-              <div class="flex items-center justify-between gap-2">
-                <code class="text-paper/90">
-                  <span class="text-paper/65 select-none">$ </span>pnpm add @omnibuf/web
-                </code>
-                <button
-                  type="button"
-                  data-copy="pnpm add @omnibuf/web"
-                  class="copy-snippet-btn min-w-[4rem] text-center px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-                >
-                  Copy
-                </button>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <code class="text-paper/90">
-                  <span class="text-paper/65 select-none">$ </span>pnpm add @omnibuf/node
-                </code>
-                <button
-                  type="button"
-                  data-copy="pnpm add @omnibuf/node"
-                  class="copy-snippet-btn min-w-[4rem] text-center px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
