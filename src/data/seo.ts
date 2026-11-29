@@ -209,10 +209,21 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     'Prefix-Varint',
     '4-bit wire types',
     'binary serialization architecture',
-    'Protobuf comparison',
-    'CBOR comparison',
-    'MessagePack comparison',
     'single-pass encoding',
+    'native map wire type',
+    'header hopping',
+    'Field #0 schema metadata',
+  ],
+  '/compare': [
+    'OmniBuf comparison',
+    'Protobuf vs OmniBuf',
+    'FlatBuffers vs OmniBuf',
+    "Cap'n Proto vs OmniBuf",
+    'Apache Avro vs OmniBuf',
+    'Apache Parquet vs OmniBuf',
+    'MessagePack vs OmniBuf',
+    'JSON vs OmniBuf',
+    'binary serialization comparison',
   ],
   '/benchmarks': [
     'OmniBuf benchmarks',
@@ -412,6 +423,7 @@ export function getRouteSeoData(
 
   if (
     normalizedPath === '/how-it-works' ||
+    normalizedPath === '/compare' ||
     normalizedPath === '/benchmarks' ||
     normalizedPath === '/spec'
   ) {

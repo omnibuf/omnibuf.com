@@ -103,7 +103,7 @@ Signal Orange (`#FF4F18` for bars and marks, `#D63B09` for AA-compliant text on 
 
 ## Layout & Elevation
 
-- Primary reading pages (like `/` and `/tooling`) use a centered `max-w-4xl` (`896px`) column so prose, diagrams, and code blocks share a calm vertical rhythm. Data-heavy reference pages (`/benchmarks`, `/spec`, `/how-it-works`, and language guides) use `max-w-6xl` (`1152px`) while capping prose paragraphs at `65ch`.
+- Primary reading pages (like `/` and `/tooling`) use a centered `max-w-4xl` (`896px`) column so prose, diagrams, and code blocks share a calm vertical rhythm. Data-heavy reference pages (`/benchmarks`, `/compare`, `/spec`, `/how-it-works`, and language guides) use `max-w-6xl` (`1152px`) while capping prose paragraphs at `65ch`.
 - Containers rely on crisp `1px` hairline borders and subtle tonal contrast between `#F4F0E6`, `#FAF8F2`, and `#EDE8DC`, with no hard offset drop shadows or noisy chrome.
 - Complex diagrams provide dedicated desktop (horizontal) and mobile (vertical) SVG layouts so labels stay legible without shrinking.
 

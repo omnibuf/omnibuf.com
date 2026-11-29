@@ -82,6 +82,11 @@ const { currentPage = 'home', id, narrow = false } = Astro.props;
           How It Works &rarr;
         </a>
       )}
+      {currentPage !== 'compare' && (
+        <a href="/compare" class="btn-secondary px-3.5 py-2">
+          Compare &rarr;
+        </a>
+      )}
       {currentPage !== 'benchmarks' && (
         <a href="/benchmarks" class="btn-secondary px-3.5 py-2">
           Benchmarks &rarr;

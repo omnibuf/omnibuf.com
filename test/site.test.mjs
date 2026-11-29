@@ -278,6 +278,7 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
   for (const route of [
     '/',
     '/how-it-works',
+    '/compare',
     '/benchmarks',
     '/spec',
     '/languages',
@@ -322,6 +323,7 @@ test('Breadcrumbs and BreadcrumbList JSON-LD render everywhere except the root p
 
   const subPages = [
     ['dist/how-it-works/index.html', ['Home', 'How It Works']],
+    ['dist/compare/index.html', ['Home', 'Compare']],
     ['dist/benchmarks/index.html', ['Home', 'Benchmarks']],
     ['dist/spec/index.html', ['Home', 'Wire Specification']],
     ['dist/languages/index.html', ['Home', 'Languages']],
@@ -353,6 +355,7 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
   const indexableRoutes = [
     ['/', 'dist/index.html'],
     ['/how-it-works', 'dist/how-it-works/index.html'],
+    ['/compare', 'dist/compare/index.html'],
     ['/benchmarks', 'dist/benchmarks/index.html'],
     ['/spec', 'dist/spec/index.html'],
     ['/languages', 'dist/languages/index.html'],
@@ -438,6 +441,61 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
       locs.sort(),
       indexableRoutes.map(([route]) => `https://omnibuf.com${route}`).sort(),
       `${sitemapFile} must list exact indexable canonical URLs`,
+    );
+  }
+});
+
+test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /how-it-works', () => {
+  const compareHtml = readFileSync(resolve(rootDir, 'dist/compare/index.html'), 'utf8');
+  const howItWorksHtml = readFileSync(resolve(rootDir, 'dist/how-it-works/index.html'), 'utf8');
+
+  assert.doesNotMatch(
+    howItWorksHtml,
+    /id="comparisons"/,
+    '/how-it-works must not render the moved comparisons section',
+  );
+  assert.doesNotMatch(
+    howItWorksHtml,
+    /id="compare-protobuf"/,
+    '/how-it-works must not render comparison cards',
+  );
+
+  const expectedHeadings = [
+    'Protobuf vs OmniBuf',
+    'FlatBuffers vs OmniBuf',
+    "Cap'n Proto vs OmniBuf",
+    'Apache Avro vs OmniBuf',
+    'Apache Parquet vs OmniBuf',
+    'MessagePack vs OmniBuf',
+    'JSON vs OmniBuf',
+  ];
+
+  const h2Texts = [...compareHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) =>
+    m[1]
+      .replace(/<[^>]+>/g, '')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim(),
+  );
+  for (const heading of expectedHeadings) {
+    assert.ok(h2Texts.includes(heading), `/compare must render an h2 heading "${heading}"`);
+  }
+
+  const ldScripts = [
+    ...compareHtml.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
+  ].map((m) => JSON.parse(m[1]));
+  const faqLd = ldScripts.find((item) => item['@type'] === 'FAQPage');
+  assert.ok(faqLd, '/compare must embed FAQPage JSON-LD metadata');
+  assert.ok(
+    Array.isArray(faqLd.mainEntity) && faqLd.mainEntity.length >= expectedHeadings.length,
+    '/compare FAQPage JSON-LD must include an entry for each comparison',
+  );
+  for (const entry of faqLd.mainEntity) {
+    assert.equal(entry['@type'], 'Question');
+    assert.ok(typeof entry.name === 'string' && entry.name.length > 0);
+    assert.equal(entry.acceptedAnswer?.['@type'], 'Answer');
+    assert.ok(
+      typeof entry.acceptedAnswer?.text === 'string' && entry.acceptedAnswer.text.length > 0,
     );
   }
 });

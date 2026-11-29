@@ -4,10 +4,14 @@ import {
   formatProfiles,
   languageBenchmarkList,
   opponentKeys,
+  type BenchmarkRow,
 } from '../data/benchmarks';
 import RadarChart from './RadarChart.astro';
 
 const packetSizeCat = benchmarkCategories.find((cat) => cat.unit === 'B');
+const omniPacketBytes =
+  packetSizeCat?.rows.find((row) => row.baseline)?.val ??
+  packetSizeCat?.rows.find((row) => row.highlight)?.val;
 
 const comparisonLanguageCharts = languageBenchmarkList.map((suite) => {
   const maxEnc = Math.max(...suite.butterflyEncodeRows.map((r) => r.val), 1);
@@ -32,132 +36,339 @@ const comparisonLanguageCharts = languageBenchmarkList.map((suite) => {
     rest,
   };
 });
+
+interface CrossLangRow {
+  langKey: string;
+  langLabel: string;
+  href: string;
+  libLabel?: string;
+  omniEnc: number;
+  oppEnc: number;
+  omniDec: number;
+  oppDec: number;
+  omniLkp?: number;
+  oppLkp?: number;
+}
+
+const shortLibLabels: Record<string, string> = {
+  Protobuf: 'protobuf-go',
+  protobufjs: 'protobufjs',
+  'buffa (Protobuf)': 'buffa',
+  'google.protobuf (upb)': 'upb',
+  'Protobuf (libprotobuf)': 'libprotobuf',
+  'nanopb (C99)': 'nanopb',
+  'Protobuf (protobuf-java)': 'protobuf-java',
+  'Google.Protobuf': 'Google.Protobuf',
+  SwiftProtobuf: 'SwiftProtobuf',
+  'package:protobuf': 'package:protobuf',
+  'google/protobuf (C ext)': 'C ext',
+  'elixir-protobuf': 'elixir-protobuf',
+  'JSON (encoding/json)': 'encoding/json',
+  JSON: 'JSON',
+  serde_json: 'serde_json',
+  'json (stdlib)': 'stdlib',
+  'JSON (Jackson)': 'Jackson',
+  'System.Text.Json': 'System.Text.Json',
+  'JSON (Foundation)': 'Foundation',
+  'dart:convert (JSON)': 'dart:convert',
+  'JSON (stdlib)': 'stdlib',
+  'OTP :json (stdlib)': 'OTP :json',
+  MessagePack: 'vmihailenco',
+  '@msgpack/msgpack': '@msgpack/msgpack',
+  'rmp-serde (MessagePack)': 'rmp-serde',
+  msgpack: 'msgpack',
+  'MessagePack (Jackson)': 'Jackson',
+  'MessagePack-CSharp': 'MessagePack-CSharp',
+  'Avro (Raw Binary)': 'Raw Binary',
+};
+
+function findOpponentRow(oppKey: string, rows: BenchmarkRow[]): BenchmarkRow | undefined {
+  const nonOmni = rows.filter((r) => !(r.baseline || r.highlight));
+  if (oppKey === 'protobuf') {
+    const candidates = nonOmni.filter(
+      (r) =>
+        /protobuf|buffa|prost|nanopb|swiftprotobuf|elixir-protobuf|package:protobuf/i.test(
+          r.name,
+        ) && !/pure php|leb128 wire|vtprotobuf safe/i.test(r.name),
+    );
+    return (
+      candidates.find((r) =>
+        /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
+          r.name,
+        ),
+      ) ?? candidates[0]
+    );
+  }
+  if (oppKey === 'flatbuffers') {
+    return nonOmni.find((r) => /^FlatBuffers$/i.test(r.name));
+  }
+  if (oppKey === 'capnproto') {
+    return nonOmni.find((r) => /^Cap'n Proto$/i.test(r.name));
+  }
+  if (oppKey === 'avro') {
+    return nonOmni.find((r) => /^Avro/i.test(r.name));
+  }
+  if (oppKey === 'msgpack') {
+    return nonOmni.find((r) => /msgpack|messagepack|rmp-serde/i.test(r.name));
+  }
+  if (oppKey === 'json') {
+    const candidates = nonOmni.filter((r) => /json|jason/i.test(r.name));
+    return (
+      candidates.find((r) => /^OTP :json/i.test(r.name)) ??
+      candidates.find((r) => !/json\/v2/i.test(r.name)) ??
+      candidates[0]
+    );
+  }
+  return undefined;
+}
+
+function getOmniRow(rows: BenchmarkRow[]): BenchmarkRow | undefined {
+  return rows.find((r) => r.baseline) ?? rows.find((r) => r.highlight) ?? rows[0];
+}
+
+function buildCrossLangRows(oppKey: string): CrossLangRow[] {
+  const result: CrossLangRow[] = [];
+  for (const suite of languageBenchmarkList) {
+    const encCat = suite.categories.find((c) => /Full Message Encode/i.test(c.title));
+    const decCat = suite.categories.find((c) => /Full Message Decode/i.test(c.title));
+    const lkpCat = suite.categories.find((c) => /Read a Single Nested Field/i.test(c.title));
+    if (!encCat || !decCat) continue;
+
+    const omniEnc = getOmniRow(encCat.rows);
+    const oppEnc = findOpponentRow(oppKey, encCat.rows);
+    const omniDec = getOmniRow(decCat.rows);
+    const oppDec = findOpponentRow(oppKey, decCat.rows);
+    if (!omniEnc || !oppEnc || !omniDec || !oppDec) continue;
+
+    const omniLkp = lkpCat ? getOmniRow(lkpCat.rows) : undefined;
+    const oppLkp = lkpCat ? findOpponentRow(oppKey, lkpCat.rows) : undefined;
+
+    result.push({
+      langKey: suite.key,
+      langLabel: suite.shortLabel,
+      href: suite.href,
+      libLabel: shortLibLabels[oppEnc.name],
+      omniEnc: omniEnc.val,
+      oppEnc: oppEnc.val,
+      omniDec: omniDec.val,
+      oppDec: oppDec.val,
+      omniLkp: omniLkp && oppLkp ? omniLkp.val : undefined,
+      oppLkp: omniLkp && oppLkp ? oppLkp.val : undefined,
+    });
+  }
+  return result;
+}
+
+const omnibufCrossLangRows = languageBenchmarkList.map((suite) => {
+  const encCat = suite.categories.find((c) => /Full Message Encode/i.test(c.title));
+  const decCat = suite.categories.find((c) => /Full Message Decode/i.test(c.title));
+  const lkpCat = suite.categories.find((c) => /Read a Single Nested Field/i.test(c.title));
+  const mutCat = suite.categories.find((c) => /Selective Single-Field Mutation/i.test(c.title));
+  return {
+    langKey: suite.key,
+    langLabel: suite.shortLabel,
+    href: suite.href,
+    enc: encCat ? getOmniRow(encCat.rows)?.val : undefined,
+    dec: decCat ? getOmniRow(decCat.rows)?.val : undefined,
+    lkp: lkpCat ? getOmniRow(lkpCat.rows)?.val : undefined,
+    mut: mutCat ? getOmniRow(mutCat.rows)?.val : undefined,
+  };
+});
+
+function wireSizeSummaryFor(oppKey: string): string | undefined {
+  if (!packetSizeCat || omniPacketBytes === undefined) return undefined;
+  if (oppKey === 'avro') {
+    const raw = packetSizeCat.rows.find((r) => /Avro \(Raw/i.test(r.name))?.val;
+    const ocf = packetSizeCat.rows.find((r) => /Avro OCF/i.test(r.name))?.val;
+    if (raw && ocf) {
+      return `Wire size: ${omniPacketBytes} B vs ${raw} B raw / ${ocf.toLocaleString('en-US')} B OCF`;
+    }
+  }
+  const matchMap: Record<string, RegExp> = {
+    protobuf: /^Protobuf$/i,
+    flatbuffers: /^FlatBuffers$/i,
+    capnproto: /^Cap'n Proto$/i,
+    msgpack: /^MessagePack$/i,
+    json: /^JSON$/i,
+  };
+  const re = matchMap[oppKey];
+  if (!re) return undefined;
+  const oppBytes = packetSizeCat.rows.find((r) => re.test(r.name))?.val;
+  if (oppBytes === undefined) return undefined;
+  const pct = Math.round((Math.abs(oppBytes - omniPacketBytes) / omniPacketBytes) * 100);
+  const diff = oppBytes < omniPacketBytes ? `${pct}% smaller` : `+${pct}% larger`;
+  return `Wire size: ${omniPacketBytes} B vs ${oppBytes} B (${diff})`;
+}
+
+const parquetComparisonRows = [
+  {
+    dimension: 'Layout',
+    omnibuf: 'Row-oriented [Tag][Value] stream',
+    parquet: 'Columnar row groups and pages',
+  },
+  {
+    dimension: 'Target workload',
+    omnibuf: 'Individual RPC & network messages',
+    parquet: 'Batch analytics over thousands of rows',
+  },
+  {
+    dimension: 'Single-record size',
+    omnibuf: `${omniPacketBytes ?? 365} B`,
+    parquet: 'Multi-kilobyte Thrift footer + headers',
+  },
+  {
+    dimension: 'Schema-less inspect',
+    omnibuf: '4-bit wire types + optional Field #0',
+    parquet: 'Embedded Thrift schema footer',
+  },
+];
+
+const opponentCrossLang = Object.fromEntries(
+  opponentKeys.map((k) => [
+    k,
+    {
+      rows: buildCrossLangRows(k),
+      wireSize: wireSizeSummaryFor(k),
+    },
+  ]),
+);
+
+const fmtNs = (n: number) => `${n.toLocaleString('en-US')} ns`;
+
+const compareFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How are the OmniBuf format comparison scores measured?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: formatProfiles.omnibuf.verdict ?? '',
+      },
+    },
+    ...opponentKeys.map((oppKey) => {
+      const opp = formatProfiles[oppKey];
+      return {
+        '@type': 'Question',
+        name: `How does ${opp.name} compare to OmniBuf?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: opp.verdict ?? '',
+        },
+      };
+    }),
+  ],
+};
 ---
 
-<section
-  id="comparisons"
-  class="py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
->
-  <div class="max-w-3xl mb-8">
-    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-      How OmniBuf compares to other formats
-    </h2>
-    <p class="mt-2.5 text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
-      Wire size is identical across languages, and encode/decode speed tracks each runtime. Full
-      numbers, cross-language comparisons, and methodology live on the{' '}
-      <a href="/benchmarks" class="doc-link">
-        benchmarks page
-      </a>
-      .
-    </p>
-  </div>
-
+<section id="comparisons" class="pb-12 sm:pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
   <!-- Tabbed Language Speed Preview + Packet Size on the Wire -->
-  <div
-    class="grid lg:grid-cols-12 gap-6 mb-10 items-start select-none"
-    data-butterfly-widget="comparisons"
-  >
+  <div class="grid lg:grid-cols-12 gap-6 mb-10 items-stretch" data-butterfly-widget="comparisons">
     <!-- Left: Interactive Tabbed Speed Comparison -->
-    <div class="lg:col-span-5 os-window p-4 sm:p-5 flex flex-col justify-between">
-      <div>
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-base sm:text-lg font-bold tracking-tight text-ink">Runtime speed</h3>
-          <span class="font-mono text-xs text-ink/60">Shorter = faster</span>
-        </div>
+    <div class="lg:col-span-5 os-window overflow-hidden flex flex-col">
+      <div class="os-titlebar">
+        <h2 class="text-sm font-semibold text-ink">Runtime speed</h2>
+        <span class="font-mono text-xs text-ink/60">Shorter = faster</span>
+      </div>
 
-        <div
-          role="tablist"
-          aria-label="Select runtime speed comparison language"
-          class="flex flex-wrap items-center gap-1.5 mb-4 font-mono text-xs"
-        >
+      <div class="p-4 sm:p-5 bg-[#FAF8F2] flex-1 flex flex-col justify-between">
+        <div>
+          <div
+            role="tablist"
+            aria-label="Select runtime speed comparison language"
+            class="flex flex-wrap items-center gap-1.5 mb-4 font-mono text-xs"
+          >
+            {comparisonLanguageCharts.map((preview, idx) => (
+              <button
+                id={`comp-butterfly-tab-${preview.key}`}
+                type="button"
+                role="tab"
+                data-butterfly-tab={preview.key}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-controls={`comp-butterfly-panel-${preview.key}`}
+                tabindex={idx === 0 ? 0 : -1}
+                class="seg-tab px-2 py-1"
+              >
+                {preview.shortLabel}
+              </button>
+            ))}
+          </div>
+
+          <div class="grid grid-cols-[6.75rem_1fr_1fr] items-baseline border-b border-ink/15 pb-1.5 mb-2.5 font-mono text-xs font-medium text-ink/70">
+            <div>Format</div>
+            <div class="text-right pr-2">&larr; Encode</div>
+            <div class="text-left pl-2 border-l border-ink/15">Decode &rarr;</div>
+          </div>
+
           {comparisonLanguageCharts.map((preview, idx) => (
-            <button
-              id={`comp-butterfly-tab-${preview.key}`}
-              type="button"
-              role="tab"
-              data-butterfly-tab={preview.key}
-              aria-selected={idx === 0 ? 'true' : 'false'}
-              aria-controls={`comp-butterfly-panel-${preview.key}`}
-              tabindex={idx === 0 ? 0 : -1}
-              class="seg-tab px-2 py-1"
+            <div
+              id={`comp-butterfly-panel-${preview.key}`}
+              role="tabpanel"
+              aria-labelledby={`comp-butterfly-tab-${preview.key}`}
+              data-butterfly-panel={preview.key}
+              class={idx === 0 ? '' : 'hidden'}
             >
-              {preview.shortLabel}
-            </button>
+              <!-- OmniBuf Row -->
+              <div
+                class="grid grid-cols-[6.75rem_1fr_1fr] items-center py-1"
+                title={`${preview.omni.name} - Encode: ${preview.omni.encVal} ns, Decode: ${preview.omni.decVal} ns`}
+              >
+                <span class="font-mono text-xs font-semibold text-accent truncate pr-2">
+                  OmniBuf
+                </span>
+                <div class="flex items-center justify-end pr-1 min-w-0">
+                  <div
+                    class="h-3.5 bench-bar-omni rounded-l-sm shrink-0"
+                    style={`width: ${preview.omni.encPct}%;`}
+                  />
+                </div>
+                <div class="flex items-center justify-start pl-1 border-l border-ink/15 min-w-0">
+                  <div
+                    class="h-3.5 bench-bar-omni rounded-r-sm shrink-0"
+                    style={`width: ${preview.omni.decPct}%;`}
+                  />
+                </div>
+              </div>
+
+              <!-- Competitor Rows -->
+              <div class="mt-1 space-y-1.5">
+                {preview.rest.map((r) => (
+                  <div
+                    class="grid grid-cols-[6.75rem_1fr_1fr] items-center"
+                    title={`${r.name} - Encode: ${r.encVal} ns, Decode: ${r.decVal} ns`}
+                  >
+                    <span class="font-mono text-xs text-ink/75 truncate pr-2">{r.name}</span>
+                    <div class="flex items-center justify-end pr-1 min-w-0">
+                      <div
+                        class="h-2.5 bench-bar-competitor rounded-l-sm opacity-80"
+                        style={`width: ${r.encPct}%;`}
+                      />
+                    </div>
+                    <div class="flex items-center justify-start pl-1 border-l border-ink/15 min-w-0">
+                      <div
+                        class="h-2.5 bench-bar-competitor rounded-r-sm opacity-80"
+                        style={`width: ${r.decPct}%;`}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
 
-        <div class="grid grid-cols-[6.75rem_1fr_1fr] items-baseline border-b border-ink/15 pb-1.5 mb-2.5 font-mono text-xs font-medium text-ink/70">
-          <div>Format</div>
-          <div class="text-right pr-2">&larr; Encode</div>
-          <div class="text-left pl-2 border-l border-ink/15">Decode &rarr;</div>
-        </div>
-
-        {comparisonLanguageCharts.map((preview, idx) => (
-          <div
-            id={`comp-butterfly-panel-${preview.key}`}
-            role="tabpanel"
-            aria-labelledby={`comp-butterfly-tab-${preview.key}`}
-            data-butterfly-panel={preview.key}
-            class={idx === 0 ? '' : 'hidden'}
-          >
-            <!-- OmniBuf Row -->
-            <div
-              class="grid grid-cols-[6.75rem_1fr_1fr] items-center py-1"
-              title={`${preview.omni.name} - Encode: ${preview.omni.encVal} ns, Decode: ${preview.omni.decVal} ns`}
+        <div class="pt-3 mt-4 border-t border-ink/12 flex items-center justify-end text-xs sm:text-sm">
+          {comparisonLanguageCharts.map((preview, idx) => (
+            <a
+              href={preview.href}
+              data-butterfly-link={preview.key}
+              class:list={['doc-link', idx === 0 ? '' : 'hidden']}
             >
-              <span class="font-mono text-xs font-semibold text-accent truncate pr-2">OmniBuf</span>
-              <div class="flex items-center justify-end pr-1 min-w-0">
-                <div
-                  class="h-3.5 bench-bar-omni rounded-l-sm shrink-0"
-                  style={`width: ${preview.omni.encPct}%;`}
-                />
-              </div>
-              <div class="flex items-center justify-start pl-1 border-l border-ink/15 min-w-0">
-                <div
-                  class="h-3.5 bench-bar-omni rounded-r-sm shrink-0"
-                  style={`width: ${preview.omni.decPct}%;`}
-                />
-              </div>
-            </div>
-
-            <!-- Competitor Rows -->
-            <div class="mt-1 space-y-1.5">
-              {preview.rest.map((r) => (
-                <div
-                  class="grid grid-cols-[6.75rem_1fr_1fr] items-center"
-                  title={`${r.name} - Encode: ${r.encVal} ns, Decode: ${r.decVal} ns`}
-                >
-                  <span class="font-mono text-xs text-ink/75 truncate pr-2">{r.name}</span>
-                  <div class="flex items-center justify-end pr-1 min-w-0">
-                    <div
-                      class="h-2.5 bench-bar-competitor rounded-l-sm opacity-80"
-                      style={`width: ${r.encPct}%;`}
-                    />
-                  </div>
-                  <div class="flex items-center justify-start pl-1 border-l border-ink/15 min-w-0">
-                    <div
-                      class="h-2.5 bench-bar-competitor rounded-r-sm opacity-80"
-                      style={`width: ${r.decPct}%;`}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div class="pt-3 mt-4 border-t border-ink/12 flex items-center justify-between text-xs sm:text-sm">
-        <span class="font-mono text-xs text-ink/60">PeerUpdate (11 fields)</span>
-        {comparisonLanguageCharts.map((preview, idx) => (
-          <a
-            href={preview.href}
-            data-butterfly-link={preview.key}
-            class:list={['doc-link', idx === 0 ? '' : 'hidden']}
-          >
-            {preview.ctaLabel} &rarr;
-          </a>
-        ))}
+              {preview.ctaLabel} &rarr;
+            </a>
+          ))}
+        </div>
       </div>
     </div>
 
@@ -165,13 +376,14 @@ const comparisonLanguageCharts = languageBenchmarkList.map((suite) => {
     {packetSizeCat && (
       <div
         id="packet-size"
-        class="lg:col-span-7 os-window overflow-hidden scroll-mt-20 select-none"
+        class="lg:col-span-7 os-window overflow-hidden scroll-mt-20 flex flex-col"
       >
         <div class="os-titlebar">
-          <span class="text-sm font-semibold text-ink">{packetSizeCat.title}</span>
+          <h2 class="text-sm font-semibold text-ink">Packet size on the wire</h2>
+          <span class="font-mono text-xs text-ink/60">Shorter = smaller</span>
         </div>
 
-        <div class="p-4 sm:p-5 bg-[#FAF8F2] space-y-1.5">
+        <div class="p-4 sm:p-5 bg-[#FAF8F2] flex-1 space-y-1.5">
           <p class="text-xs sm:text-sm text-ink/75 leading-relaxed pb-2 max-w-[70ch]">
             {packetSizeCat.methodology}
           </p>
@@ -231,63 +443,253 @@ const comparisonLanguageCharts = languageBenchmarkList.map((suite) => {
     )}
   </div>
 
-  <div class="grid md:grid-cols-2 gap-6">
+  <div class="border-t border-ink/15 divide-y divide-ink/12">
     <!-- Standalone OmniBuf Panel Explaining the 5 Radar Scores -->
-    <div id="compare-omnibuf" class="os-window overflow-hidden scroll-mt-20 flex flex-col">
-      <div class="os-titlebar">
-        <h3 class="text-sm font-semibold text-ink">OmniBuf baseline</h3>
+    <article
+      id="compare-omnibuf"
+      class="scroll-mt-20 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+    >
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-ink">
+            OmniBuf baseline
+          </h2>
+          <a href="/benchmarks" class="doc-link font-mono text-xs shrink-0">
+            All benchmarks &rarr;
+          </a>
+        </div>
+        <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
+          {formatProfiles.omnibuf.verdict}
+        </p>
+
+        <div class="overflow-x-auto border border-ink/15 rounded-lg bg-[#FAF8F2]">
+          <table class="w-full text-left border-collapse font-mono text-xs tabular-nums">
+            <thead>
+              <tr class="border-b border-ink/15 bg-[#EDE8DC] text-ink/75">
+                <th class="px-3 py-2 font-semibold whitespace-nowrap">Runtime</th>
+                <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Encode</th>
+                <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Decode</th>
+                <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Lookup</th>
+                <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Mutate</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink/10">
+              {omnibufCrossLangRows.map((row, idx) => (
+                <tr class={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F2]'}>
+                  <td class="px-3 py-1.5 whitespace-nowrap">
+                    <a href={row.href} class="doc-link font-semibold text-ink">
+                      {row.langLabel}
+                    </a>
+                  </td>
+                  <td class="px-3 py-1.5 text-right text-accent font-semibold whitespace-nowrap">
+                    {row.enc !== undefined ? fmtNs(row.enc) : 'n/a'}
+                  </td>
+                  <td class="px-3 py-1.5 text-right text-ink whitespace-nowrap">
+                    {row.dec !== undefined ? fmtNs(row.dec) : 'n/a'}
+                  </td>
+                  <td class="px-3 py-1.5 text-right text-ink/80 whitespace-nowrap">
+                    {row.lkp !== undefined ? fmtNs(row.lkp) : 'n/a'}
+                  </td>
+                  <td class="px-3 py-1.5 text-right text-ink/80 whitespace-nowrap">
+                    {row.mut !== undefined ? fmtNs(row.mut) : 'n/a'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="bg-ink text-paper p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
-        <div>
-          <div class="flex items-center justify-between border-b border-paper/15 pb-3 mb-4 font-mono text-xs">
-            <span class="flex items-center gap-2 font-semibold text-[#FF7A4D]">
-              <span class="w-2.5 h-2.5 rounded-[2px] bg-[#FF4F18] inline-block"></span> OmniBuf
-            </span>
+      <div class="lg:col-span-5 min-w-0">
+        <div class="os-window overflow-hidden">
+          <div class="bg-ink text-paper p-5 sm:p-6">
+            <div class="flex items-center justify-between border-b border-paper/15 pb-3 mb-4 font-mono text-xs">
+              <span class="flex items-center gap-2 font-semibold text-[#FF7A4D]">
+                <span class="w-2.5 h-2.5 rounded-[2px] bg-[#FF4F18] inline-block" /> OmniBuf
+              </span>
+            </div>
+            <RadarChart oppKey="omnibuf" />
           </div>
-          <RadarChart oppKey="omnibuf" />
-        </div>
-
-        <div class="mt-4 pt-4 border-t border-paper/15">
-          <p class="text-sm sm:text-base text-paper/90 leading-relaxed">
-            {formatProfiles.omnibuf.verdict}
-          </p>
         </div>
       </div>
-    </div>
+    </article>
 
     {opponentKeys.map((oppKey) => {
       const opp = formatProfiles[oppKey];
+      const summary = opponentCrossLang[oppKey];
+      const showLibCol = oppKey === 'protobuf' || oppKey === 'json' || oppKey === 'msgpack';
       return (
-        <div id={`compare-${oppKey}`} class="os-window overflow-hidden scroll-mt-20 flex flex-col">
-          <div class="os-titlebar">
-            {/* prettier-ignore */}
-            <h3 class="text-sm font-semibold text-ink">
-              {opp.url ? <a href={opp.url} target="_blank" rel="noopener noreferrer" class="doc-link">{opp.name}</a> : opp.name} vs. OmniBuf
-            </h3>
-          </div>
+        <article
+          id={`compare-${oppKey}`}
+          class="scroll-mt-20 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-7 space-y-4 min-w-0">
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-ink">
+                {opp.name} vs OmniBuf
+              </h2>
+              {opp.url && (
+                <a
+                  href={opp.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="doc-link font-mono text-xs shrink-0"
+                >
+                  {opp.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} &rarr;
+                </a>
+              )}
+            </div>
 
-          <div class="bg-ink text-paper p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between border-b border-paper/15 pb-3 mb-4 font-mono text-xs">
-                <span class="flex items-center gap-2 font-semibold text-[#FF7A4D]">
-                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[#FF4F18] inline-block" /> OmniBuf
-                </span>
-                <span class="flex items-center gap-2 font-semibold text-[#7DD3FC]">
-                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[#38BDF8] inline-block" /> {opp.name}
-                </span>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
+              {opp.verdict}
+            </p>
+
+            {summary.rows.length > 0 ? (
+              <div class="overflow-x-auto border border-ink/15 rounded-lg bg-[#FAF8F2]">
+                <div class="px-3 py-2 border-b border-ink/15 bg-[#EDE8DC] flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span class="text-ink/75">
+                    <span class="font-semibold text-accent">OmniBuf</span> vs {opp.name} (ns, lower
+                    is faster)
+                  </span>
+                  {summary.wireSize && <span class="text-ink/70">{summary.wireSize}</span>}
+                </div>
+                <table class="w-full text-left border-collapse font-mono text-xs tabular-nums">
+                  <thead>
+                    <tr class="border-b border-ink/15 bg-[#FAF8F2] text-ink/70">
+                      <th class="px-3 py-2 font-semibold whitespace-nowrap">Runtime</th>
+                      <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Encode</th>
+                      <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Decode</th>
+                      <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Lookup</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-ink/10">
+                    {summary.rows.map((row, idx) => (
+                      <tr class={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F2]'}>
+                        <td class="px-3 py-1.5 whitespace-nowrap">
+                          <a href={row.href} class="doc-link font-semibold text-ink">
+                            {row.langLabel}
+                          </a>
+                          {showLibCol && row.libLabel && (
+                            <span class="text-ink/60 ml-1.5">{row.libLabel}</span>
+                          )}
+                        </td>
+                        <td class="px-3 py-1.5 text-right whitespace-nowrap">
+                          <span
+                            class={
+                              row.omniEnc <= row.oppEnc
+                                ? 'text-accent font-semibold'
+                                : 'text-accent'
+                            }
+                          >
+                            {row.omniEnc.toLocaleString('en-US')}
+                          </span>
+                          <span class="text-ink/50 mx-1">vs</span>
+                          <span
+                            class={
+                              row.oppEnc < row.omniEnc ? 'text-ink font-semibold' : 'text-ink/75'
+                            }
+                          >
+                            {row.oppEnc.toLocaleString('en-US')}
+                          </span>
+                        </td>
+                        <td class="px-3 py-1.5 text-right whitespace-nowrap">
+                          <span
+                            class={
+                              row.omniDec <= row.oppDec
+                                ? 'text-accent font-semibold'
+                                : 'text-accent'
+                            }
+                          >
+                            {row.omniDec.toLocaleString('en-US')}
+                          </span>
+                          <span class="text-ink/50 mx-1">vs</span>
+                          <span
+                            class={
+                              row.oppDec < row.omniDec ? 'text-ink font-semibold' : 'text-ink/75'
+                            }
+                          >
+                            {row.oppDec.toLocaleString('en-US')}
+                          </span>
+                        </td>
+                        <td class="px-3 py-1.5 text-right whitespace-nowrap">
+                          {row.omniLkp !== undefined && row.oppLkp !== undefined ? (
+                            <>
+                              <span
+                                class={
+                                  row.omniLkp <= row.oppLkp
+                                    ? 'text-accent font-semibold'
+                                    : 'text-accent'
+                                }
+                              >
+                                {row.omniLkp.toLocaleString('en-US')}
+                              </span>
+                              <span class="text-ink/50 mx-1">vs</span>
+                              <span
+                                class={
+                                  row.oppLkp < row.omniLkp
+                                    ? 'text-ink font-semibold'
+                                    : 'text-ink/75'
+                                }
+                              >
+                                {row.oppLkp.toLocaleString('en-US')}
+                              </span>
+                            </>
+                          ) : (
+                            <span class="text-ink/50">n/a</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <RadarChart oppKey={oppKey} />
-            </div>
+            ) : (
+              <div class="overflow-x-auto border border-ink/15 rounded-lg bg-[#FAF8F2]">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-ink/15 bg-[#EDE8DC] font-mono text-xs text-ink/75">
+                      <th class="px-3 py-2 font-semibold whitespace-nowrap">Dimension</th>
+                      <th class="px-3 py-2 font-semibold text-accent whitespace-nowrap">OmniBuf</th>
+                      <th class="px-3 py-2 font-semibold whitespace-nowrap">{opp.name}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-ink/10">
+                    {parquetComparisonRows.map((row, idx) => (
+                      <tr class={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F2]'}>
+                        <td class="px-3 py-2 font-mono text-xs font-semibold text-ink whitespace-nowrap">
+                          {row.dimension}
+                        </td>
+                        <td class="px-3 py-2 text-ink">{row.omnibuf}</td>
+                        <td class="px-3 py-2 text-ink/80">{row.parquet}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
 
-            <div class="mt-4 pt-4 border-t border-paper/15">
-              <p class="text-sm sm:text-base text-paper/90 leading-relaxed">{opp.verdict}</p>
+          <div class="lg:col-span-5 min-w-0">
+            <div class="os-window overflow-hidden">
+              <div class="bg-ink text-paper p-5 sm:p-6">
+                <div class="flex items-center justify-between border-b border-paper/15 pb-3 mb-4 font-mono text-xs">
+                  <span class="flex items-center gap-2 font-semibold text-[#FF7A4D]">
+                    <span class="w-2.5 h-2.5 rounded-[2px] bg-[#FF4F18] inline-block" /> OmniBuf
+                  </span>
+                  <span class="flex items-center gap-2 font-semibold text-[#7DD3FC]">
+                    <span class="w-2.5 h-2.5 rounded-[2px] bg-[#38BDF8] inline-block" /> {opp.name}
+                  </span>
+                </div>
+                <RadarChart oppKey={oppKey} />
+              </div>
             </div>
           </div>
-        </div>
+        </article>
       );
     })}
   </div>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(compareFaqJsonLd)} />
 </section>
 
 <script>

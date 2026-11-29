@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Comparisons from '../components/Comparisons.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import Footer from '../components/Footer.astro';
+import { formatProfiles, opponentKeys } from '../data/benchmarks';
+---
+
+<Layout
+  title="Compare OmniBuf: Protobuf, FlatBuffers, Avro & JSON"
+  description="Compare OmniBuf with Protobuf, FlatBuffers, Cap'n Proto, Apache Avro, Parquet, MessagePack, and JSON across wire size, speed, memory, and field lookup."
+>
+  <Navbar currentPage="compare" />
+
+  <main id="main-content">
+    <!-- Page Header -->
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        How OmniBuf <span class="text-[#FF4F18]">compares to other formats</span>
+      </h1>
+      <p class="mt-4 max-w-[65ch] text-base sm:text-lg text-ink/80 leading-relaxed">
+        Wire size is identical across languages, and encode/decode speed tracks each runtime. Full
+        numbers, cross-language comparisons, and methodology live on the{' '}
+        <a href="/benchmarks" class="doc-link">
+          benchmarks page
+        </a>
+        .
+      </p>
+
+      <nav aria-label="Format comparisons" class="mt-5 flex flex-wrap gap-2 text-xs sm:text-sm">
+        {opponentKeys.map((oppKey) => {
+          const opp = formatProfiles[oppKey];
+          return (
+            <a href={`#compare-${oppKey}`} class="btn-secondary px-3 py-1.5">
+              {opp.name}
+            </a>
+          );
+        })}
+      </nav>
+    </section>
+
+    <Comparisons />
+    <LanguageStrip currentPage="compare" />
+  </main>
+
+  <Footer />
+</Layout>

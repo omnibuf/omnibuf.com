@@ -7,6 +7,7 @@ export type ToolingPageKey =
 export type PageKey =
   | 'home'
   | 'how-it-works'
+  | 'compare'
   | 'benchmarks'
   | 'spec'
   | 'languages'
@@ -169,6 +170,7 @@ export const languages: LanguageEntry[] = [
 export const primaryNavPages = [
   { href: '/', key: 'home', label: 'Overview' },
   { href: '/how-it-works', key: 'how-it-works', label: 'How It Works' },
+  { href: '/compare', key: 'compare', label: 'Compare' },
 ] as const;
 
 export const languagesNavPage = {
