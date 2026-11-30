@@ -436,11 +436,15 @@ export function getRouteSeoData(
       jsonLd: [
         {
           '@context': 'https://schema.org',
-          '@type': 'TechArticle',
+          '@type': 'Article',
           headline: title,
           description,
           image: `${SITE_ORIGIN}/og-image.jpg`,
           url: `${SITE_ORIGIN}${normalizedPath}`,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': `${SITE_ORIGIN}${normalizedPath}`,
+          },
           inLanguage: 'en',
           keywords: keywords.join(', '),
           author: PUBLISHER,

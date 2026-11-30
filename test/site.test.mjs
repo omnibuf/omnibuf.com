@@ -433,6 +433,23 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     }
   }
 
+  // Article pages must emit Article JSON-LD (not only TechArticle) with core fields
+  for (const [route, relPath] of [
+    ['/how-it-works', 'dist/how-it-works.html'],
+    ['/compare', 'dist/compare.html'],
+    ['/benchmarks', 'dist/benchmarks.html'],
+    ['/spec', 'dist/spec.html'],
+  ]) {
+    const html = readFileSync(resolve(rootDir, relPath), 'utf8');
+    const ldScripts = [
+      ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
+    ].map((m) => JSON.parse(m[1]));
+    const articleLd = ldScripts.find((item) => item['@type'] === 'Article');
+    assert.ok(articleLd, `${route} must embed Article JSON-LD`);
+    assert.equal(articleLd.mainEntityOfPage?.['@id'], `https://omnibuf.com${route}`);
+    assert.equal(articleLd.image, 'https://omnibuf.com/og-image.jpg');
+  }
+
   // Redirect and 404 pages must not be indexed
   const cliRedirectHtml = readFileSync(resolve(rootDir, 'dist/cli.html'), 'utf8');
   assert.match(cliRedirectHtml, /<meta name="robots" content="noindex, follow"/);
