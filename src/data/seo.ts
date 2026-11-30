@@ -327,23 +327,6 @@ export function getRouteSeoData(
               publisher: { '@type': 'Organization', name: 'OmniBuf', url: `${SITE_ORIGIN}/` },
             },
             {
-              '@type': 'SoftwareApplication',
-              name: 'OmniBuf',
-              url: `${SITE_ORIGIN}/`,
-              description,
-              applicationCategory: 'DeveloperApplication',
-              operatingSystem: 'macOS, Linux, Windows',
-              softwareVersion: 'v1 DRAFT-1',
-              license: 'https://www.apache.org/licenses/LICENSE-2.0',
-              offers: {
-                '@type': 'Offer',
-                price: '0',
-                priceCurrency: 'USD',
-              },
-              author: PUBLISHER,
-              sameAs: ['https://github.com/omnibuf', 'https://buf.build/omnibuf'],
-            },
-            {
               '@type': 'SoftwareSourceCode',
               name: 'OmniBuf',
               url: `${SITE_ORIGIN}/`,
@@ -352,6 +335,7 @@ export function getRouteSeoData(
               license: 'https://www.apache.org/licenses/LICENSE-2.0',
               programmingLanguage: languages.map((l) => l.label),
               keywords: DEFAULT_KEYWORDS.join(', '),
+              author: PUBLISHER,
               sameAs: ['https://github.com/omnibuf', 'https://buf.build/omnibuf'],
             },
           ],
@@ -455,6 +439,7 @@ export function getRouteSeoData(
           '@type': 'TechArticle',
           headline: title,
           description,
+          image: `${SITE_ORIGIN}/og-image.jpg`,
           url: `${SITE_ORIGIN}${normalizedPath}`,
           inLanguage: 'en',
           keywords: keywords.join(', '),
@@ -468,7 +453,7 @@ export function getRouteSeoData(
   const toolEntry = toolingPages.find((t) => t.href === normalizedPath);
   if (toolEntry) {
     const keywords = ROUTE_KEYWORDS[normalizedPath] ?? DEFAULT_KEYWORDS;
-    const osMap: Record<string, string> = {
+    const runtimeMap: Record<string, string> = {
       'tooling-cli': 'macOS, Linux, Windows',
       'tooling-editors': 'macOS, Linux, Windows (VS Code, Neovim, Vim)',
       'tooling-devtools': 'Chrome, Chromium, Edge, Brave, Firefox',
@@ -479,18 +464,13 @@ export function getRouteSeoData(
       jsonLd: [
         {
           '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
+          '@type': 'SoftwareSourceCode',
           name: `OmniBuf ${toolEntry.label}`,
           description,
           url: `${SITE_ORIGIN}${toolEntry.href}`,
-          applicationCategory: 'DeveloperApplication',
-          operatingSystem: osMap[toolEntry.key] ?? 'macOS, Linux, Windows',
-          sameAs: toolEntry.repoUrl,
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-          },
+          codeRepository: toolEntry.repoUrl,
+          license: 'https://www.apache.org/licenses/LICENSE-2.0',
+          runtimePlatform: runtimeMap[toolEntry.key] ?? 'macOS, Linux, Windows',
           keywords: keywords.join(', '),
           author: PUBLISHER,
         },

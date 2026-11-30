@@ -25,7 +25,8 @@ const {
 } = Astro.props;
 
 const siteBase = Astro.site ?? 'https://omnibuf.com';
-const normalizedPath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
+const rawPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+const normalizedPath = rawPath === '/' || rawPath === '' ? '/' : rawPath.replace(/\/+$/, '');
 const canonicalURL = new URL(normalizedPath, siteBase);
 const ogImageURL = new URL(ogImage, siteBase);
 const resolvedOgImageAlt = ogImageAlt ?? title;

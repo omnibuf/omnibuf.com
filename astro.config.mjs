@@ -1,4 +1,4 @@
-import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import sitemap from '@astrojs/sitemap';
@@ -190,7 +190,7 @@ function checkInternalLinksAndAnchors() {
               return;
             }
           }
-          if (url === '/sitemap.xml' || url === '/sitemap-0.xml' || url === '/sitemap-index.xml') {
+          if (url === '/sitemap-0.xml' || url === '/sitemap-index.xml') {
             const pagesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'src/pages');
             async function collectAstroRoutes(dirPath, prefix = '') {
               const dirEntries = await readdir(dirPath, { withFileTypes: true });
@@ -278,10 +278,6 @@ function checkInternalLinksAndAnchors() {
         await writeFile(searchIndexPath, JSON.stringify(searchEntries), 'utf8');
         logger.info(`Generated search-index.json with ${searchEntries.length} sections.`);
 
-        const sitemapZero = path.join(distDir, 'sitemap-0.xml');
-        const sitemapXml = path.join(distDir, 'sitemap.xml');
-        await copyFile(sitemapZero, sitemapXml);
-
         const linkCheck = await checkInternalLinks(distDir);
         if (linkCheck.errors.length > 0) {
           for (const err of linkCheck.errors) {
@@ -303,9 +299,19 @@ function checkInternalLinksAndAnchors() {
 export default defineConfig({
   site: 'https://omnibuf.com',
   trailingSlash: 'never',
+  build: {
+    format: 'file',
+  },
   integrations: [
     sitemap({
-      filter: (page) => new URL(page).pathname.replace(/\/+$/, '') !== '/cli',
+      filter: (page) => {
+        const pathname = new URL(page).pathname.replace(/\.html$/, '').replace(/\/+$/, '');
+        return pathname !== '/cli';
+      },
+      serialize: (item) => ({
+        ...item,
+        url: item.url.replace(/\/index\.html$/, '/').replace(/\.html$/, ''),
+      }),
     }),
     checkInternalLinksAndAnchors(),
   ],

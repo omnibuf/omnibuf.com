@@ -42,9 +42,12 @@ test('checkInternalLinks catches 404s, trailing slashes, .html links, _redirects
       <a href="/404">links to 404 page</a>
       <img src="/missing.png" alt="" />
     </body></html>`,
-    'target/index.html': '<!doctype html><html><body><h1 id="ok">Target</h1></body></html>',
-    'meta-redir/index.html':
+    'target.html': '<!doctype html><html><body><h1 id="ok">Target</h1></body></html>',
+    'nested/index.html': '<!doctype html><html><body><h1>Nested</h1></body></html>',
+    'meta-redir.html':
       '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=/target" /></head></html>',
+    'sitemap.xml': '<urlset><url><loc>https://omnibuf.com/</loc></url></urlset>',
+    'sitemap-0.xml': '<urlset><url><loc>https://omnibuf.com/</loc></url></urlset>',
     '404.html':
       '<!doctype html><html><head><meta property="og:url" content="https://omnibuf.com/404" /></head><body>Not found</body></html>',
   });
@@ -52,6 +55,8 @@ test('checkInternalLinks catches 404s, trailing slashes, .html links, _redirects
   try {
     const result = await checkInternalLinks(dir);
     const joined = result.errors.join('\n');
+    assert.match(joined, /nested index\.html causes Cloudflare Pages to 308-redirect/);
+    assert.match(joined, /sitemap\.xml: duplicates sitemap-0\.xml/);
     assert.match(joined, /trailing slash on "\/target\/"/);
     assert.match(joined, /"\/target\/index\.html" uses an \.html suffix/);
     assert.match(joined, /"\/target\.html" uses an \.html suffix/);

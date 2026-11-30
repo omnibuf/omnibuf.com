@@ -322,17 +322,17 @@ test('Breadcrumbs and BreadcrumbList JSON-LD render everywhere except the root p
   assert.doesNotMatch(rootHtml, /"BreadcrumbList"/);
 
   const subPages = [
-    ['dist/how-it-works/index.html', ['Home', 'How It Works']],
-    ['dist/compare/index.html', ['Home', 'Compare']],
-    ['dist/benchmarks/index.html', ['Home', 'Benchmarks']],
-    ['dist/spec/index.html', ['Home', 'Wire Specification']],
-    ['dist/languages/index.html', ['Home', 'Languages']],
-    ['dist/go/index.html', ['Home', 'Languages', 'Go']],
-    ['dist/tooling/index.html', ['Home', 'Tooling']],
-    ['dist/tooling/cli/index.html', ['Home', 'Tooling', 'CLI']],
-    ['dist/tooling/editors/index.html', ['Home', 'Tooling', 'Editor Plugins']],
-    ['dist/tooling/devtools/index.html', ['Home', 'Tooling', 'DevTools']],
-    ['dist/tooling/traffic/index.html', ['Home', 'Tooling', 'Traffic Inspection']],
+    ['dist/how-it-works.html', ['Home', 'How It Works']],
+    ['dist/compare.html', ['Home', 'Compare']],
+    ['dist/benchmarks.html', ['Home', 'Benchmarks']],
+    ['dist/spec.html', ['Home', 'Wire Specification']],
+    ['dist/languages.html', ['Home', 'Languages']],
+    ['dist/go.html', ['Home', 'Languages', 'Go']],
+    ['dist/tooling.html', ['Home', 'Tooling']],
+    ['dist/tooling/cli.html', ['Home', 'Tooling', 'CLI']],
+    ['dist/tooling/editors.html', ['Home', 'Tooling', 'Editor Plugins']],
+    ['dist/tooling/devtools.html', ['Home', 'Tooling', 'DevTools']],
+    ['dist/tooling/traffic.html', ['Home', 'Tooling', 'Traffic Inspection']],
   ];
 
   for (const [relPath, expectedNames] of subPages) {
@@ -354,28 +354,28 @@ test('Breadcrumbs and BreadcrumbList JSON-LD render everywhere except the root p
 test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all pages', () => {
   const indexableRoutes = [
     ['/', 'dist/index.html'],
-    ['/how-it-works', 'dist/how-it-works/index.html'],
-    ['/compare', 'dist/compare/index.html'],
-    ['/benchmarks', 'dist/benchmarks/index.html'],
-    ['/spec', 'dist/spec/index.html'],
-    ['/languages', 'dist/languages/index.html'],
-    ['/go', 'dist/go/index.html'],
-    ['/es', 'dist/es/index.html'],
-    ['/rs', 'dist/rs/index.html'],
-    ['/py', 'dist/py/index.html'],
-    ['/cpp', 'dist/cpp/index.html'],
-    ['/nano', 'dist/nano/index.html'],
-    ['/java', 'dist/java/index.html'],
-    ['/cs', 'dist/cs/index.html'],
-    ['/swift', 'dist/swift/index.html'],
-    ['/dart', 'dist/dart/index.html'],
-    ['/php', 'dist/php/index.html'],
-    ['/elixir', 'dist/elixir/index.html'],
-    ['/tooling', 'dist/tooling/index.html'],
-    ['/tooling/cli', 'dist/tooling/cli/index.html'],
-    ['/tooling/editors', 'dist/tooling/editors/index.html'],
-    ['/tooling/devtools', 'dist/tooling/devtools/index.html'],
-    ['/tooling/traffic', 'dist/tooling/traffic/index.html'],
+    ['/how-it-works', 'dist/how-it-works.html'],
+    ['/compare', 'dist/compare.html'],
+    ['/benchmarks', 'dist/benchmarks.html'],
+    ['/spec', 'dist/spec.html'],
+    ['/languages', 'dist/languages.html'],
+    ['/go', 'dist/go.html'],
+    ['/es', 'dist/es.html'],
+    ['/rs', 'dist/rs.html'],
+    ['/py', 'dist/py.html'],
+    ['/cpp', 'dist/cpp.html'],
+    ['/nano', 'dist/nano.html'],
+    ['/java', 'dist/java.html'],
+    ['/cs', 'dist/cs.html'],
+    ['/swift', 'dist/swift.html'],
+    ['/dart', 'dist/dart.html'],
+    ['/php', 'dist/php.html'],
+    ['/elixir', 'dist/elixir.html'],
+    ['/tooling', 'dist/tooling.html'],
+    ['/tooling/cli', 'dist/tooling/cli.html'],
+    ['/tooling/editors', 'dist/tooling/editors.html'],
+    ['/tooling/devtools', 'dist/tooling/devtools.html'],
+    ['/tooling/traffic', 'dist/tooling/traffic.html'],
   ];
 
   const seenTitles = new Set();
@@ -417,37 +417,55 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)];
     assert.ok(ldMatches.length > 0, `${relPath} must embed JSON-LD structured data`);
     for (const [, raw] of ldMatches) {
-      assert.doesNotThrow(() => JSON.parse(raw), `${relPath} contains invalid JSON-LD`);
+      let parsed;
+      assert.doesNotThrow(() => {
+        parsed = JSON.parse(raw);
+      }, `${relPath} contains invalid JSON-LD`);
+      const nodes = Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+      for (const node of nodes) {
+        if (node?.['@type'] === 'SoftwareApplication') {
+          assert.ok(
+            node.aggregateRating || node.review,
+            `${relPath} SoftwareApplication JSON-LD requires aggregateRating or review for Google rich results`,
+          );
+        }
+      }
     }
   }
 
   // Redirect and 404 pages must not be indexed
-  const cliRedirectHtml = readFileSync(resolve(rootDir, 'dist/cli/index.html'), 'utf8');
+  const cliRedirectHtml = readFileSync(resolve(rootDir, 'dist/cli.html'), 'utf8');
   assert.match(cliRedirectHtml, /<meta name="robots" content="noindex, follow"/);
   const notFoundHtml = readFileSync(resolve(rootDir, 'dist/404.html'), 'utf8');
   assert.match(notFoundHtml, /<meta name="robots" content="noindex, nofollow"/);
   assert.doesNotMatch(notFoundHtml, /<link rel="canonical"/);
 
-  // Sitemap must exclude /cli redirect and match trailing-slash-free canonical URLs
-  for (const sitemapFile of ['dist/sitemap-0.xml', 'dist/sitemap.xml']) {
-    const xml = readFileSync(resolve(rootDir, sitemapFile), 'utf8');
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    assert.equal(
-      locs.includes('https://omnibuf.com/cli') || locs.includes('https://omnibuf.com/cli/'),
-      false,
-      `${sitemapFile} must exclude /cli redirect`,
-    );
-    assert.deepEqual(
-      locs.sort(),
-      indexableRoutes.map(([route]) => `https://omnibuf.com${route}`).sort(),
-      `${sitemapFile} must list exact indexable canonical URLs`,
-    );
-  }
+  // Serve a single sitemap chain (sitemap-index.xml -> sitemap-0.xml) with no duplicate sitemap.xml
+  assert.equal(
+    existsSync(resolve(rootDir, 'dist/sitemap.xml')),
+    false,
+    'dist/sitemap.xml must not duplicate dist/sitemap-0.xml',
+  );
+  const sitemapIndexXml = readFileSync(resolve(rootDir, 'dist/sitemap-index.xml'), 'utf8');
+  assert.match(sitemapIndexXml, /<loc>https:\/\/omnibuf\.com\/sitemap-0\.xml<\/loc>/);
+
+  const xml = readFileSync(resolve(rootDir, 'dist/sitemap-0.xml'), 'utf8');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(
+    locs.includes('https://omnibuf.com/cli') || locs.includes('https://omnibuf.com/cli/'),
+    false,
+    'dist/sitemap-0.xml must exclude /cli redirect',
+  );
+  assert.deepEqual(
+    locs.sort(),
+    indexableRoutes.map(([route]) => `https://omnibuf.com${route}`).sort(),
+    'dist/sitemap-0.xml must list exact indexable canonical URLs',
+  );
 });
 
 test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /how-it-works', () => {
-  const compareHtml = readFileSync(resolve(rootDir, 'dist/compare/index.html'), 'utf8');
-  const howItWorksHtml = readFileSync(resolve(rootDir, 'dist/how-it-works/index.html'), 'utf8');
+  const compareHtml = readFileSync(resolve(rootDir, 'dist/compare.html'), 'utf8');
+  const howItWorksHtml = readFileSync(resolve(rootDir, 'dist/how-it-works.html'), 'utf8');
 
   assert.doesNotMatch(
     howItWorksHtml,
@@ -503,7 +521,7 @@ test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /ho
 test('multi-option install sections split each option into its own copyable block', () => {
   const cases = [
     [
-      'dist/nano/index.html',
+      'dist/nano.html',
       [
         'brew install omnibuf/tap/protoc-gen-omnibuf-nano',
         'mise use -g github:omnibuf/omnibuf-nano',
@@ -511,7 +529,7 @@ test('multi-option install sections split each option into its own copyable bloc
       ],
     ],
     [
-      'dist/rs/index.html',
+      'dist/rs.html',
       [
         'cargo add omnibuf',
         'omnibuf = "0.1"',
@@ -519,12 +537,9 @@ test('multi-option install sections split each option into its own copyable bloc
         'omnibuf = { version = "0.1", default-features = false }',
       ],
     ],
+    ['dist/es.html', ['pnpm add @omnibuf/core', 'pnpm add @omnibuf/web', 'pnpm add @omnibuf/node']],
     [
-      'dist/es/index.html',
-      ['pnpm add @omnibuf/core', 'pnpm add @omnibuf/web', 'pnpm add @omnibuf/node'],
-    ],
-    [
-      'dist/tooling/cli/index.html',
+      'dist/tooling/cli.html',
       [
         'brew install omnibuf/tap/omnibuf',
         'mise use -g github:omnibuf/omnibuf-cli',

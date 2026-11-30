@@ -94,9 +94,15 @@ export async function checkInternalLinks(distDir, options = {}) {
   const pageIds = new Map();
   const pageHtml = new Map();
   const metaRefreshRoutes = new Set();
+  const errors = [];
 
   for (const file of htmlFiles) {
     const relPath = '/' + path.relative(distDir, file).split(path.sep).join('/');
+    if (relPath !== '/index.html' && relPath.endsWith('/index.html')) {
+      errors.push(
+        `${relPath}: nested index.html causes Cloudflare Pages to 308-redirect "${htmlRelPathToRoute(relPath)}" to a trailing slash (use build.format: "file" and flat page files)`,
+      );
+    }
     const route = htmlRelPathToRoute(relPath);
     const html = await readFile(file, 'utf8');
     pageHtml.set(route, html);
@@ -109,7 +115,6 @@ export async function checkInternalLinks(distDir, options = {}) {
     }
   }
 
-  const errors = [];
   let checkedInternalLinks = 0;
   let checkedAssets = 0;
 
@@ -305,6 +310,16 @@ export async function checkInternalLinks(distDir, options = {}) {
       checkedInternalLinks++;
       await validateInternalTarget('search-index.json', entry.url, { allowFile: false });
     }
+  }
+
+  // Guard against duplicate sitemap files (causes "Page in multiple sitemaps" in crawlers)
+  if (
+    existsSync(path.join(distDir, 'sitemap.xml')) &&
+    existsSync(path.join(distDir, 'sitemap-0.xml'))
+  ) {
+    errors.push(
+      'sitemap.xml: duplicates sitemap-0.xml (serve only sitemap-index.xml -> sitemap-0.xml)',
+    );
   }
 
   // Validate sitemap.xml and sitemap-0.xml <loc> URLs if present
