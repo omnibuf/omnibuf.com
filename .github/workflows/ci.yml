@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   web:
-    name: Web (Format, Lint, Typecheck & Build)
+    name: Web (Format, Lint, Typecheck, Build & Test)
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
@@ -35,3 +35,6 @@ jobs:
 
       - name: Build production site (omnibuf.com)
         run: just build
+
+      - name: Run site verification tests
+        run: just test

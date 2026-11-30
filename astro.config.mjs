@@ -1,9 +1,10 @@
-import { access, copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { checkInternalLinks } from './scripts/check-links.mjs';
 import {
   benchmarksNavPage,
   cliNavPage,
@@ -251,8 +252,6 @@ function checkInternalLinksAndAnchors() {
         }
 
         const htmlFiles = await collectHtmlFiles(distDir);
-        const pageIds = new Map();
-        const pageLinks = new Map();
         const pageHtmlByRoute = new Map();
 
         const normalizeRoute = (routePath) => {
@@ -266,78 +265,7 @@ function checkInternalLinksAndAnchors() {
           const route = normalizeRoute(relPath);
           const html = await readFile(file, 'utf8');
           pageHtmlByRoute.set(route, html);
-
-          const ids = new Set();
-          for (const match of html.matchAll(/\bid=(?:"([^"]+)"|'([^']+)')/g)) {
-            ids.add(match[1] ?? match[2]);
-          }
-          pageIds.set(route, ids);
-
-          const hrefs = [];
-          for (const match of html.matchAll(/<a\b[^>]*?\bhref=(?:"([^"]+)"|'([^']+)')/g)) {
-            hrefs.push(match[1] ?? match[2]);
-          }
-          pageLinks.set(route, hrefs);
         }
-
-        const broken = [];
-        for (const [sourceRoute, hrefs] of pageLinks.entries()) {
-          for (const href of hrefs) {
-            if (
-              !href ||
-              href.startsWith('http://') ||
-              href.startsWith('https://') ||
-              href.startsWith('mailto:') ||
-              href.startsWith('tel:')
-            ) {
-              continue;
-            }
-
-            let targetRoute = sourceRoute;
-            let hash;
-
-            if (href.startsWith('#')) {
-              hash = href.slice(1);
-            } else if (href.startsWith('/')) {
-              const [rawPath, rawHash = ''] = href.split('#');
-              const [rawPathNoQuery] = rawPath.split('?');
-              targetRoute = normalizeRoute(rawPathNoQuery || '/');
-              hash = rawHash;
-            } else {
-              continue;
-            }
-
-            const targetIds = pageIds.get(targetRoute);
-            if (!targetIds) {
-              const staticFilePath = path.join(distDir, targetRoute.replace(/^\/+/, ''));
-              const staticExists = await access(staticFilePath).then(
-                () => true,
-                () => false,
-              );
-              if (staticExists && !hash) {
-                continue;
-              }
-              broken.push(
-                `${sourceRoute}: broken page link href="${href}" (missing route ${targetRoute})`,
-              );
-              continue;
-            }
-            if (hash && !targetIds.has(hash)) {
-              broken.push(
-                `${sourceRoute}: broken anchor href="${href}" (#${hash} not found on ${targetRoute})`,
-              );
-            }
-          }
-        }
-
-        if (broken.length > 0) {
-          for (const err of broken) {
-            logger.error(err);
-          }
-          throw new Error(`Found ${broken.length} broken internal link(s) or anchor(s).`);
-        }
-
-        logger.info(`Verified internal links and #anchors across ${htmlFiles.length} HTML pages.`);
 
         const searchEntries = [];
         for (const route of PAGE_ORDER) {
@@ -353,6 +281,20 @@ function checkInternalLinksAndAnchors() {
         const sitemapZero = path.join(distDir, 'sitemap-0.xml');
         const sitemapXml = path.join(distDir, 'sitemap.xml');
         await copyFile(sitemapZero, sitemapXml);
+
+        const linkCheck = await checkInternalLinks(distDir);
+        if (linkCheck.errors.length > 0) {
+          for (const err of linkCheck.errors) {
+            logger.error(err);
+          }
+          throw new Error(
+            `Found ${linkCheck.errors.length} broken or redirecting internal link(s).`,
+          );
+        }
+
+        logger.info(
+          `Verified ${linkCheck.checkedInternalLinks} internal links and ${linkCheck.checkedAssets} assets across ${linkCheck.pagesChecked} HTML pages (0 redirects, 0 404s).`,
+        );
       },
     },
   };

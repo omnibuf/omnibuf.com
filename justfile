@@ -42,5 +42,13 @@ pages-deploy:
 test:
     pnpm run test
 
+# Check all internal and external links in dist/ for redirects and 404s
+check-links:
+    pnpm run check:links
+
+# Check only internal links, anchors, redirects, and assets in dist/ (offline)
+check-links-internal:
+    pnpm run check:links:internal
+
 # Run full CI checks (format check, lint/typecheck, production build, and site tests)
 ci: fmt-check lint build test

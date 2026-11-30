@@ -10,6 +10,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
+    "check:links": "node scripts/check-links.mjs",
+    "check:links:internal": "node scripts/check-links.mjs --internal-only",
     "test": "node --test test/*.test.mjs",
     "lint": "eslint . && astro check",
     "fmt": "prettier --write .",
