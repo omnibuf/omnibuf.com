@@ -84,6 +84,7 @@ test('checkExternalLinks fails on 3xx redirects and 4xx/5xx responses, and falls
       <a href="https://example.test/missing-404">missing 404</a>
       <a href="https://example.test/head-405-get-301">head 405 get 301</a>
       <a href="https://www.npmjs.com/package/@omnibuf/core">npm package</a>
+      <a href="https://central.sonatype.com/artifact/com.omnibuf/omnibuf-java">maven artifact</a>
       <a href="https://chromewebstore.google.com/detail/test/abc">cws</a>
     </body></html>`,
   });
@@ -120,6 +121,12 @@ test('checkExternalLinks fails on 3xx redirects and 4xx/5xx responses, and falls
     }
     if (url === 'https://www.npmjs.com/package/@omnibuf/core') return makeResponse(403);
     if (url === 'https://registry.npmjs.org/%40omnibuf%2Fcore') return makeResponse(200);
+    if (url === 'https://central.sonatype.com/artifact/com.omnibuf/omnibuf-java') {
+      return makeResponse(429);
+    }
+    if (url === 'https://repo1.maven.org/maven2/com/omnibuf/omnibuf-java/maven-metadata.xml') {
+      return makeResponse(200);
+    }
     if (url === 'https://chromewebstore.google.com/detail/test/abc') {
       return makeResponse(302, {
         location:
@@ -131,7 +138,7 @@ test('checkExternalLinks fails on 3xx redirects and 4xx/5xx responses, and falls
 
   try {
     const result = await checkExternalLinks(dir, { fetchImpl: mockFetch, concurrency: 4 });
-    assert.equal(result.checkedExternalUrls, 8);
+    assert.equal(result.checkedExternalUrls, 9);
     assert.equal(result.errors.length, 4, `Expected 4 errors, got:\n${result.errors.join('\n')}`);
     const joined = result.errors.join('\n');
     assert.match(
@@ -147,7 +154,7 @@ test('checkExternalLinks fails on 3xx redirects and 4xx/5xx responses, and falls
       joined,
       /\[301\] https:\/\/example\.test\/head-405-get-301: HTTP 301 redirect -> https:\/\/example\.test\/final/,
     );
-    assert.equal(result.warnings.length, 2);
+    assert.equal(result.warnings.length, 3);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

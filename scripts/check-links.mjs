@@ -554,6 +554,47 @@ async function checkSingleExternalUrl(url, options) {
     }
   }
 
+  // central.sonatype.com rate-limits CI runners (429/403); verify artifact via repo1.maven.org metadata
+  if (status === 429 || status === 403) {
+    const parsed = new URL(url);
+    const match =
+      parsed.hostname === 'central.sonatype.com'
+        ? parsed.pathname.match(/^\/artifact\/([^/]+)\/([^/]+)\/?$/)
+        : null;
+    if (match) {
+      const [, groupId, artifactId] = match;
+      const groupPath = groupId.split('.').map(encodeURIComponent).join('/');
+      const metadataUrl = `https://repo1.maven.org/maven2/${groupPath}/${encodeURIComponent(artifactId)}/maven-metadata.xml`;
+      try {
+        const regRes = await fetchOnce(metadataUrl, 'HEAD', timeoutMs, fetchImpl);
+        const finalRes =
+          regRes.status >= 400 ? await fetchOnce(metadataUrl, 'GET', timeoutMs, fetchImpl) : regRes;
+        if (finalRes.status === 200) {
+          return {
+            url,
+            ok: true,
+            warning: true,
+            status: 200,
+            message: `central.sonatype.com returned ${status}; verified 200 via ${metadataUrl}`,
+          };
+        }
+        return {
+          url,
+          ok: false,
+          status: finalRes.status,
+          message: `Maven Central verification (${metadataUrl}) returned HTTP ${finalRes.status}`,
+        };
+      } catch (err) {
+        return {
+          url,
+          ok: false,
+          status: 'ERR',
+          message: `Maven Central verification failed: ${err.message}`,
+        };
+      }
+    }
+  }
+
   if (status >= 300 && status < 400) {
     const resolvedLocation = location
       ? new URL(location, url).toString()
