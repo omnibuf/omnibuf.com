@@ -113,8 +113,8 @@ enum TestTier {
 message ConformanceRequest {
   string test_name = 1;
   string message_type = 2;
-  TestTier tier = 3;
-  WireFormat requested_output_format = 4;
+  uint32 tier = 3;                    // TestTier (1..4), WireUint (0)
+  uint32 requested_output_format = 4; // WireFormat (1..2), WireUint (0)
   bytes omnibuf_payload = 5;
   string json_payload = 6;
   bool self_describing = 7;
@@ -343,8 +343,9 @@ const tocSections = sectionTitles.map((title, index) => ({
             does not clear prior elements).
           </li>
           <li>
-            <strong>Submessages:</strong> inner fields merge recursively, including nested arrays
-            and maps.
+            <strong>Submessages:</strong> each occurrence is decoded and validated independently
+            against its own <code>ByteLen</code> boundary, and inner fields merge recursively,
+            including nested arrays and maps.
           </li>
           <li>
             <strong>Maps:</strong> entries merge in wire order; a duplicate key replaces the prior
@@ -361,12 +362,16 @@ const tocSections = sectionTitles.map((title, index) => ({
         <p>
           Schema-aware decoders apply <code>oneof</code> and explicit-presence rules from their
           schema (a blind reader cannot infer <code>oneof</code> groups). Changing a field's wire
-          type or a collection's element, key, or value type is a breaking wire change: a known
-          field number arriving with an unexpected tag wire type is handled as an unknown field
-          (validated and skipped or preserved), whereas a <code>WireArray</code> or{' '}
-          <code>WireMap</code> on a known collection field whose <code>ElementType</code>,{' '}
-          <code>KeyType</code>, or <code>ValueType</code> mismatches the schema MUST be rejected
-          with a parse error.
+          type or a collection's element, key, or value type is a breaking wire change: in
+          schema-aware decoders, a known field number arriving with an unexpected tag wire type is
+          handled as an unknown field (validated and skipped or preserved), whereas a{' '}
+          <code>WireArray</code> or <code>WireMap</code> on a known collection field whose{' '}
+          <code>ElementType</code>, <code>KeyType</code>, or <code>ValueType</code> mismatches the
+          schema MUST be rejected with a parse error. In schema-less blind decoding, repeated
+          occurrences of the same field number MUST keep a compatible wire type (with{' '}
+          <code>WireBoolFalse (2)</code> and <code>WireBoolTrue (3)</code> sharing the boolean type)
+          and compatible collection element, key, and value types (including nested arrays);
+          conflicting shapes MUST be rejected with a parse error.
         </p>
 
         <h2 id="sec-3">3. Prefix-Varint Encoding</h2>
@@ -432,8 +437,9 @@ const tocSections = sectionTitles.map((title, index) => ({
         </div>
         <p>
           Decode the first three forms by loading the indicated little-endian word and shifting
-          right by 1, 2, or 3 bits. The nine-byte form stores its value in bytes 1 through 8. Other
-          first-byte patterns with their low three bits zero are reserved and MUST be rejected. A
+          right by 1, 2, or 3 bits. The nine-byte form stores its value in bytes 1 through 8. Any
+          other first byte with low three bits zero (
+          <code>(b &amp; 0x07) == 0 &amp;&amp; b != 0x00</code>) is reserved and MUST be rejected. A
           decoder MUST check the available width before loading.
         </p>
         <h3 id="sec-3-2">3.2 Examples &amp; Size Tradeoffs</h3>
@@ -687,7 +693,10 @@ WireFloat64  (9): [8B IEEE-754 binary64, little-endian]</code></pre>
           integers (<code>6</code>, <code>7</code>), and IEEE-754 floats (<code>8</code>,{' '}
           <code>9</code>) each have distinct wire codes so 4-byte and 8-byte values are never
           ambiguous on the wire. Signed zero, infinities, and NaN bit patterns are valid in{' '}
-          <code>WireFloat32</code> and <code>WireFloat64</code>.
+          <code>WireFloat32</code> and <code>WireFloat64</code>. Codecs MUST preserve the{' '}
+          <code>-0.0</code> sign bit when present (resetting omitted float fields to{' '}
+          <code>+0.0</code> in replace mode), while any quiet NaN bit pattern is equivalent on
+          round-trip.
         </p>
         <Code code={fixedExamples} lang="text" />
 
@@ -763,10 +772,11 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           </li>
           <li>
             <code>Count</code> records the total number of encoded key/value pairs (<code>0</code>{' '}
-            is valid and requires zero trailing bytes: <code>ByteLen == 2 + len(Count)</code>). Map
-            entries may appear in any order, though deterministic encoders SHOULD sort keys in
-            unsigned UTF-8 byte order for <code>WireString</code>, numeric order for signed and
-            unsigned integers, and <code>false</code> before <code>true</code> for booleans.
+            is valid and requires zero trailing bytes: <code>ByteLen == 2 + len(Count)</code>).
+            Decoders MUST accept map entries in any order. Deterministic and conformance encoders
+            MUST sort keys in unsigned UTF-8 byte order for <code>WireString</code>, numeric order
+            for signed and unsigned integers, and <code>false</code> before <code>true</code> for
+            booleans.
           </li>
           <li>
             Duplicate keys obey last-entry-wins rules, and a repeated map key with a submessage
@@ -779,24 +789,32 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
         <pre><code>[ByteLen: Prefix-Varint][ExtType: 1 byte][Extension payload]</code></pre>
         <p>
           <code>WireExtended = 15</code> reserves a length-prefixed envelope (
-          <code>ByteLen &gt;= 1</code>, covering <code>ExtType</code> and payload) for future types;
-          v1 DRAFT-1 assigns no <code>ExtType</code> codes. Scanners can skip unknown extensions by{' '}
-          <code>ByteLen</code>, whereas a reader asked to decode an unknown <code>ExtType</code>{' '}
-          MUST return an unsupported-type error.
+          <code>ByteLen &gt;= 1</code>, covering an unsigned 8-bit <code>ExtType</code> byte in{' '}
+          <code>0..255</code> and its payload) for future types; v1 DRAFT-1 assigns no{' '}
+          <code>ExtType</code> codes. Schema-aware codecs and scanners skip unknown extensions by{' '}
+          <code>ByteLen</code> (still requiring <code>ByteLen &gt;= 1</code>), whereas a reader
+          explicitly asked to decode an unknown <code>ExtType</code> MUST return an unsupported-type
+          error.
         </p>
 
         <h2 id="sec-7">7. Field Lookup &amp; Validation</h2>
         <p>
           Each tag either fixes the scalar width or precedes a <code>ByteLen</code> Prefix-Varint,
-          so a field scanner steps from tag to tag in <code>O(fields)</code> time (<code>O(1)</code>{' '}
-          per skipped field) and never visits inner container items. Lookup APIs MUST document
-          whether they return the last occurrence, all occurrences, or a recursively merged value,
-          and whether skipping unread fields bypasses inner validation. Decoders MUST validate UTF-8
-          on every <code>WireString</code> field they decode (including every string read by{' '}
-          <code>DecodeBlind</code>, known strings in schema-aware decode, and strings read via lazy{' '}
-          <code>Opaque</code> getters). Unread or unknown <code>WireString</code> fields MAY be
-          skipped in <code>O(1)</code> by <code>ByteLen</code> without scanning their payload bytes,
-          while standalone full-packet validators validate UTF-8 across all strings.
+          so a lazy field scanner can step from tag to tag in <code>O(fields)</code> time (
+          <code>O(1)</code> per skipped field) without visiting inner container items. Lookup APIs
+          MUST document whether they return the last occurrence, all occurrences, or a recursively
+          merged value, and whether skipping unread fields bypasses inner validation.
+        </p>
+        <p>
+          Full-message unmarshalers MUST still validate unknown fields structurally (reserved
+          varints, container headers, element bounds, boolean bytes, nesting depth, and nested{' '}
+          <code>Field #0</code> blocks) rather than blindly trusting <code>ByteLen</code>. Decoders
+          MUST validate UTF-8 on every <code>WireString</code> they decode, including all strings in{' '}
+          <code>DecodeBlind</code>, known strings in schema-aware decode, strings inside{' '}
+          <code>Field #0</code> (including unknown <code>SchemaMeta</code> fields), and strings read
+          or preserved by lazy <code>Opaque</code> getters and wire splicing. Plain schema-aware
+          unmarshal MAY skip UTF-8 scanning on unknown non-<code>Field #0</code>{' '}
+          <code>WireString</code> fields in <code>O(1)</code> by <code>ByteLen</code>.
         </p>
 
         <h2 id="sec-8">8. Optional Naming Metadata (Field #0)</h2>
@@ -813,20 +831,28 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           or nested <code>WireSubMsg</code> containers (including multiple Field #0 blocks in
           concatenated packets) and validate its wire structure even when an external schema is
           present. Any tag with <code>FieldNumber = 0</code> and <code>WireType != 12</code> MUST be
-          rejected at every nesting depth, including inside unknown submessages. Unknown field
-          numbers inside <code>SchemaMeta</code> (reserved for future extensions) are validated and
-          skipped. Blind readers resolve merged Field #0 metadata before emitting field keys
-          (falling back to <code>field_&lt;N&gt;</code> when unnamed) and MUST NOT let presentation
-          names alter numeric field merging or silently overwrite colliding keys.
+          rejected at every nesting depth, including inside unknown submessages. Map keys in{' '}
+          <code>SchemaMeta.fields</code> and <code>SchemaMeta.children</code> MUST be valid field
+          numbers in <code>1..536,870,911</code> (keys <code>0</code> or{' '}
+          <code>&gt; 536,870,911</code> MUST be rejected). Unknown field numbers inside{' '}
+          <code>SchemaMeta</code> (reserved for future extensions) are validated (including UTF-8 on{' '}
+          <code>WireString</code>) and skipped. Blind readers resolve merged Field #0 metadata
+          before emitting field keys (falling back to <code>field_&lt;N&gt;</code> when unnamed),
+          MUST NOT let presentation names alter numeric field merging, and MUST reject with a parse
+          error if two present fields resolve to the same name.
         </p>
         <p>
           In <code>SchemaMeta</code>, <code>children[N]</code> stores the child naming table for
           field <code>N</code> once and propagates automatically through arrays and map values of
-          submessages unless overridden by an inner message's own Field #0. Across multiple Field #0
-          blocks, later non-empty <code>type_name</code> values win, later <code>fields</code>{' '}
-          entries override per field number (an empty string <code>""</code> clears an inherited
-          field name back to <code>field_&lt;N&gt;</code>), and <code>children</code> maps merge
-          recursively by field number.
+          submessages unless overridden by an inner message's own Field #0. Within a single{' '}
+          <code>SchemaMeta.children</code> <code>WireMap</code>, duplicate keys obey Section 6.6
+          replacement (last entry wins); across separate Field #0 blocks, later non-empty{' '}
+          <code>type_name</code> values win, later <code>fields</code> entries override per field
+          number (an empty string <code>""</code> clears an inherited field name back to{' '}
+          <code>field_&lt;N&gt;</code>), and <code>children</code> maps merge recursively by field
+          number. Self-describing encoders for recursive or deeply nested schemas MUST bound emitted{' '}
+          <code>SchemaMeta.children</code> depth so the resulting Field #0 block stays within the
+          default maximum container depth of <code>32</code>.
         </p>
 
         <h2 id="sec-9">9. Complete Message Example</h2>
@@ -854,7 +880,7 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
             An array body MUST contain ElementType and Count. Validate its type even when Count is
             zero (<code>Count = 0</code> requires <code>remainingBytes == 0</code>). Reject invalid
             element codes, invalid boolean bytes, mismatched counts, and trailing bytes. For
-            fixed-width elements require
+            fixed-width elements (including booleans with <code>width = 1</code>) require
             <code>count == remainingBytes / width</code> and
             <code>remainingBytes % width == 0</code>.
           </li>
@@ -866,9 +892,9 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           <li>
             A map body MUST contain KeyType, ValueType, and Count. Validate both type bytes even
             when empty (<code>Count = 0</code> requires <code>remainingBytes == 0</code>). Before
-            allocating entries, require <code>count &lt;= remainingBytes / 2</code>. Check by
-            division (multiplying an untrusted count can overflow). Parse all Count entries and
-            require an exact end boundary.
+            allocating entries, require <code>count &lt;= remainingBytes / 2</code> (every map key
+            and value consumes at least 1 byte). Check by division (multiplying an untrusted count
+            can overflow). Parse all Count entries and require an exact end boundary.
           </li>
           <li>
             <code>WireString</code> values MUST contain valid UTF-8, and decoders MUST reject
@@ -880,8 +906,9 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
             Field #0 MUST use <code>WireSubMsg</code> (<code>WireType = 12</code>) and contain valid{' '}
             <code>SchemaMeta</code>; any tag with <code>FieldNumber = 0</code> and{' '}
             <code>WireType != 12</code> MUST be rejected at every nesting depth. Its{' '}
-            <code>fields</code> map uses <code>KeyType = 0x00, ValueType = 0x0A</code> and its{' '}
-            <code>children</code> map uses <code>KeyType = 0x00, ValueType = 0x0C</code>.
+            <code>fields</code> map uses <code>KeyType = 0x00, ValueType = 0x0A</code>, its{' '}
+            <code>children</code> map uses <code>KeyType = 0x00, ValueType = 0x0C</code>, and keys
+            in both maps MUST lie in <code>1..536,870,911</code>.
           </li>
           <li>
             <strong>Nesting &amp; allocation caps:</strong> root messages start at depth{' '}
@@ -1036,10 +1063,13 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
         </div>
         <p>
           Implementations MUST preserve explicit presence and active <code>oneof</code> members,
-          including present zero values. Unsupported schema features MUST return an explicit error
-          and never silently drop data. Sharing a <code>.proto</code> schema does not make OmniBuf
-          bytes wire-compatible with Protobuf, and libraries MUST document their supported schema
-          subset.
+          including present zero values. For implicit-presence scalars (proto3 defaults and Editions{' '}
+          <code>IMPLICIT</code>), encoders omit zero values and decoders MUST accept explicit zeros
+          on the wire. On encode, 32-bit signed values sign-extend to <code>int64</code> before
+          ZigZag mapping and <code>uint32</code> values zero-extend to <code>uint64</code>.
+          Unsupported schema features MUST return an explicit error and never silently drop data.
+          Sharing a <code>.proto</code> schema does not make OmniBuf bytes wire-compatible with
+          Protobuf, and libraries MUST document their supported schema subset.
         </p>
         <h3 id="sec-11-2">11.2 Conformance Runner &amp; Client Protocol</h3>
         <p>
@@ -1094,10 +1124,16 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           or <code>field_&lt;N&gt;</code> fallback keys.
         </p>
         <p>
-          Map ordering and backpatched Prefix-Varint widths can vary across encoders, so the runner
+          Backpatched Prefix-Varint widths and field order can vary across encoders, so the runner
           decodes the client's returned <code>omnibuf_payload</code> and compares decoded values for
-          semantic equality. Requests with <code>self_describing = true</code> must return a valid
-          Field #0 <code>SchemaMeta</code> block. On malformed or hostile input vectors,{' '}
+          semantic equality while requiring string-keyed <code>WireMap</code> entries to be sorted
+          in unsigned UTF-8 byte order. In <code>TIER_BLIND</code> JSON output, adapters MUST emit
+          exact 64-bit integer values above 2<sup>53</sup> without float64 rounding, format finite
+          floats in <code>[1e-6, 1e21)</code> in decimal fixed-point notation (not scientific
+          notation), and emit map keys in unsigned UTF-8 byte order. Requests with{' '}
+          <code>self_describing = true</code> must return a valid Field #0 <code>SchemaMeta</code>{' '}
+          block. Exact <code>Opaque&lt;T&gt;</code> wire-splicing mutation fixtures are defined in{' '}
+          <code>CONFORMANCE.md</code>. On malformed or hostile input vectors,{' '}
           <code>TIER_BLIND</code> MUST return a non-empty <code>parse_error</code>, and every tier
           MUST reject the payload cleanly with no crash, panic, or <code>runtime_error</code>.
           Unimplemented optional tiers or message types MAY return a non-empty <code>skipped</code>{' '}
@@ -1137,171 +1173,127 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
 
         <h3 id="sec-11-4">11.4 Protobuf Editions Support Matrix</h3>
         <p>
-          All 12 language repositories and schema-aware tools target Protobuf Editions{' '}
-          <code>2023</code> (<code>1000</code>), <code>2024</code> (<code>1001</code>), and{' '}
-          <code>2026</code> (<code>1002</code>), tested against <code>protoc 36.2</code>,{' '}
-          <code>buf 1.75.0</code>, and the shared 1109-case conformance suite. Any edition number
-          outside <code>1000..1002</code> returns an explicit error.
-        </p>
-        <p>
-          <strong>Supported Editions features:</strong> <code>field_presence</code> (
-          <code>EXPLICIT</code> and <code>IMPLICIT</code>, resolved down file, message, oneof, and
-          field scopes), open enums (<code>enum_type = OPEN</code> with unknown integers kept intact
-          on round-trip), <code>repeated_field_encoding</code> (<code>PACKED</code> and{' '}
-          <code>EXPANDED</code>, both encoded as <code>WireArray</code>),{' '}
-          <code>message_encoding</code> (<code>LENGTH_PREFIXED</code> and <code>DELIMITED</code>,
-          both encoded as <code>WireSubMsg</code> while legacy <code>proto2</code>{' '}
-          <code>TYPE_GROUP</code> stays rejected), <code>json_format</code> (<code>ALLOW</code> and{' '}
-          <code>LEGACY_BEST_EFFORT</code>), <code>oneof</code> unions, zero defaults, custom option
-          extensions under <code>google.protobuf.*Options</code>, and 2024/2026 source or language
-          features (<code>export</code>/<code>local</code> visibility, naming/limit checks, Go{' '}
-          <code>API_OPAQUE</code>, Java top-level classes, and C# nullable reference types).
-        </p>
-        <p>
-          <strong>Rejected everywhere (both codegen and reflection):</strong>{' '}
-          <code>enum_type = CLOSED</code> (local or imported, including imported <code>proto2</code>{' '}
-          closed enums), <code>field_presence = LEGACY_REQUIRED</code>,{' '}
-          <code>utf8_validation = NONE</code> on any <code>string</code> field (singular, repeated,
-          oneof, or map key/value), non-zero <code>[default = ...]</code> values (including{' '}
-          <code>-0.0</code> and non-zero enum defaults), and non-option extensions.
+          OmniBuf targets Protobuf Editions <code>2023</code> (<code>1000</code>), <code>2024</code>{' '}
+          (<code>1001</code>), and <code>2026</code> (<code>1002</code>). Any edition number outside{' '}
+          <code>1000..1002</code> MUST return an explicit error.
         </p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Target</th>
-                <th>Tier 1 codegen</th>
-                <th>Tier 2 reflection / runtime</th>
-                <th>Tested notes</th>
+                <th>Editions feature</th>
+                <th>Status</th>
+                <th>OmniBuf handling</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Go</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
                 <td>
-                  1109/1109 conformance; Go Open, Hybrid, and Opaque APIs. Edition 2026 currently
-                  requires <code>google.golang.org/protobuf v1.37.0-rc.1</code> (
-                  <code>v1.36.x</code> stops at 2024).
+                  <code>field_presence</code>
+                </td>
+                <td>Supported</td>
+                <td>
+                  <code>EXPLICIT</code> and <code>IMPLICIT</code> resolve down file, message, oneof,
+                  and field scopes. <code>LEGACY_REQUIRED</code> is rejected.
                 </td>
               </tr>
               <tr>
-                <td>TypeScript / JS</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
                 <td>
-                  1109/1109 conformance across generated codecs, <code>protobuf-es</code>, and{' '}
-                  <code>DescriptorRegistry</code>.
+                  <code>enum_type</code>
+                </td>
+                <td>Open only</td>
+                <td>
+                  <code>OPEN</code> preserves unknown enum integers (including negative values) on
+                  round-trip. <code>CLOSED</code> (local or imported) is rejected.
                 </td>
               </tr>
               <tr>
-                <td>Rust</td>
-                <td>2023, 2024, 2026</td>
                 <td>
-                  2023, 2024, 2026 (<code>buffa_codec</code>)
+                  <code>repeated_field_encoding</code>
                 </td>
+                <td>Supported</td>
                 <td>
-                  1109/1109 conformance via <code>protoc-gen-omnibuf-rs</code> and{' '}
-                  <code>buffa_codec</code>. <code>prost_codec</code> (
-                  <code>prost-reflect 0.16.5</code>) stays <code>proto2</code>/<code>proto3</code>{' '}
-                  only because upstream does not parse Editions.
+                  <code>PACKED</code> and <code>EXPANDED</code> both encode as{' '}
+                  <code>WireArray</code>.
                 </td>
               </tr>
               <tr>
-                <td>Python</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
                 <td>
-                  1109/1109 conformance; byte-identical across generated code,{' '}
-                  <code>google.protobuf 7.36.2</code>, and <code>protobuf-py</code>.
+                  <code>message_encoding</code>
+                </td>
+                <td>Supported</td>
+                <td>
+                  <code>LENGTH_PREFIXED</code> and <code>DELIMITED</code> both encode as{' '}
+                  <code>WireSubMsg</code>. Legacy <code>proto2</code> <code>TYPE_GROUP</code> is
+                  rejected.
                 </td>
               </tr>
               <tr>
-                <td>C++20</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
                 <td>
-                  1109/1109 conformance across generated headers and zero-dependency{' '}
-                  <code>DescriptorPool</code> / <code>DynamicMessage</code> (Release + ASan/UBSan).
+                  <code>utf8_validation</code>
+                </td>
+                <td>Verify only</td>
+                <td>
+                  <code>VERIFY</code> is required on all <code>string</code> fields.{' '}
+                  <code>NONE</code> is rejected everywhere.
                 </td>
               </tr>
               <tr>
-                <td>C99 Nano</td>
-                <td>2023, 2024, 2026</td>
-                <td>Codegen only</td>
                 <td>
-                  15/15 canonical Editions valid vectors and 4/4 invalid cases verified under strict
-                  C99, <code>-fshort-enums</code>, and ASan/UBSan.
+                  <code>json_format</code>
+                </td>
+                <td>Supported</td>
+                <td>
+                  <code>ALLOW</code> and <code>LEGACY_BEST_EFFORT</code> are accepted.
                 </td>
               </tr>
               <tr>
-                <td>Java 21</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
                 <td>
-                  1109/1109 conformance with <code>protobuf-java 4.36.2</code>.
+                  <code>default</code> &amp; extensions
+                </td>
+                <td>Restricted</td>
+                <td>
+                  Zero defaults and custom options under <code>google.protobuf.*Options</code> are
+                  supported. Non-zero defaults (including <code>-0.0</code>) and non-option
+                  extensions are rejected.
                 </td>
               </tr>
               <tr>
-                <td>C# (.NET 8)</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
+                <td>2024 / 2026 language features</td>
+                <td>Supported</td>
                 <td>
-                  1109/1109 conformance with <code>Google.Protobuf 3.36.2</code>, including Edition
-                  2026 C# nullable reference types.
-                </td>
-              </tr>
-              <tr>
-                <td>Swift 6</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
-                <td>
-                  1109/1109 conformance with strict Swift 6 concurrency and{' '}
-                  <code>SwiftProtobufCodec</code>.
-                </td>
-              </tr>
-              <tr>
-                <td>Dart 3</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
-                <td>
-                  1109/1109 conformance with AOT binaries and <code>ProtobufOmniBufCodec</code>.
-                </td>
-              </tr>
-              <tr>
-                <td>PHP 8.3+</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
-                <td>
-                  1109/1109 conformance in both pure PHP and Rust <code>ext-omnibuf</code>. Upstream{' '}
-                  <code>protoc 36.2 --php_out</code> rejects{' '}
-                  <code>message_encoding = DELIMITED</code>, while{' '}
-                  <code>protoc-gen-omnibuf-php</code> supports it.
-                </td>
-              </tr>
-              <tr>
-                <td>Elixir</td>
-                <td>2023, 2024, 2026</td>
-                <td>2023, 2024, 2026</td>
-                <td>
-                  1109/1109 conformance across generated modules, <code>OmniBuf.Protobuf</code>, and
-                  Rustler NIF / pure-Elixir backends.
-                </td>
-              </tr>
-              <tr>
-                <td>Tooling</td>
-                <td colspan="2">2023, 2024, 2026</td>
-                <td>
-                  <code>omnibuf</code> CLI, VS Code, Vim, mitmproxy, and Wireshark load Editions
-                  2023/2024/2026 <code>FileDescriptorSet</code> schemas (<code>.pb</code>,{' '}
-                  <code>.pb.gz</code>, <code>.json</code>); DevTools inspects Field #0 and raw
-                  packets directly.
+                  <code>export</code>/<code>local</code> visibility, naming checks, Go{' '}
+                  <code>API_OPAQUE</code>, Java top-level classes, and C# nullable reference types.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p>
+          All 12 language libraries (Tier 1 codegen and Tier 2 runtime/reflection) and all
+          schema-aware tools (CLI, VS Code, Vim, mitmproxy, Wireshark, DevTools) support Editions
+          2023, 2024, and 2026, with four target-specific notes:
+        </p>
+        <ul>
+          <li>
+            <strong>Go:</strong> Edition 2026 requires{' '}
+            <code>google.golang.org/protobuf v1.37.0-rc.1</code> (<code>v1.36.x</code> stops at
+            2024).
+          </li>
+          <li>
+            <strong>Rust:</strong> <code>protoc-gen-omnibuf-rs</code> and <code>buffa_codec</code>{' '}
+            support Editions 2023 to 2026; <code>prost_codec</code> stays <code>proto2</code>/
+            <code>proto3</code> only because <code>prost-reflect</code> does not parse Editions.
+          </li>
+          <li>
+            <strong>C99 Nano:</strong> Tier 1 codegen only (no reflection runtime).
+          </li>
+          <li>
+            <strong>PHP:</strong> <code>protoc-gen-omnibuf-php</code> supports{' '}
+            <code>message_encoding = DELIMITED</code>, while upstream <code>protoc --php_out</code>{' '}
+            rejects it.
+          </li>
+        </ul>
       </article>
     </div>
 
@@ -1378,7 +1370,7 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
       }
     }
 
-    // Keep Section 6 (Wire Types 6.1-6.11) always expanded, plus expand the active H2's H3 list
+    // Keep Section 6 (Wire Types 6.1-6.7) always expanded, plus expand the active H2's H3 list
     for (const sub of subTocContainers) {
       if (sub.dataset.subtoc === currentH2 || sub.dataset.subtoc === 'sec-6') {
         sub.classList.remove('hidden');
