@@ -45,7 +45,7 @@
       viewBox="0 0 820 316"
       class="hidden md:block w-full h-auto"
       role="img"
-      aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes, ambiguous wire types without schema) and JSON (803 bytes, plain text)."
+      aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes, needs schema to decode) and JSON (803 bytes, human-readable text)."
     >
       <defs>
         <marker
@@ -281,7 +281,7 @@
         font-family="Space Grotesk, sans-serif"
         font-size="12"
       >
-        1-pass encode &middot; 16 explicit wire types &middot; optional Field #0 names
+        Fast encode &amp; decode &middot; inspectable without schema
       </text>
 
       <!-- Output 2: Protobuf -->
@@ -323,7 +323,7 @@
         font-family="Space Grotesk, sans-serif"
         font-size="11.5"
       >
-        ~7% smaller &middot; 2-pass encode &middot; ambiguous without schema
+        Smallest on the wire &middot; needs schema to decode
       </text>
 
       <!-- Output 3: JSON -->
@@ -365,7 +365,7 @@
         font-family="Space Grotesk, sans-serif"
         font-size="11.5"
       >
-        Plain text for curl and jq &middot; repeats keys on every object
+        Human-readable text &middot; slow and bloated
       </text>
     </svg>
 
@@ -502,7 +502,7 @@
         font-family="Space Grotesk, sans-serif"
         font-size="11.5"
       >
-        1-pass encode &middot; 16 wire types &middot; optional Field #0
+        Fast encode &amp; decode &middot; inspectable without schema
       </text>
 
       <!-- Comparison divider -->
@@ -573,7 +573,7 @@
         font-family="Space Grotesk, sans-serif"
         font-size="11"
       >
-        ~7% smaller &middot; 2-pass &middot; ambiguous without schema
+        Smallest on the wire &middot; needs schema to decode
       </text>
 
       <!-- Output 3: JSON -->
@@ -613,7 +613,7 @@
         font-family="Space Grotesk, sans-serif"
         font-size="11"
       >
-        Plain text for curl and jq &middot; repeats keys on every object
+        Human-readable text &middot; slow and bloated
       </text>
     </svg>
   </figure>
