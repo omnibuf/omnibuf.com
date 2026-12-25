@@ -1368,7 +1368,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ctaLabel: 'See full results',
     competitorsLabel: 'libprotobuf, Protobuf (LEB128 Wire), JSON',
     heroSummaryHtml:
-      'The header-only C++20 library decodes <strong>over 2.5x faster</strong> than official <code>libprotobuf</code> and encodes faster across both small and large embedded messages. Zero-copy views read nested string slices <strong>nearly 8x faster</strong> than <code>libprotobuf</code> and splice scalar updates <strong>over 3.5x faster</strong>. Explore the <a href="/cpp" class="doc-link">C++ runtime</a>.',
+      'The header-only C++20 library decodes <strong>over 2x faster</strong> than official <code>libprotobuf</code> and encodes faster across both small and large embedded messages. Zero-copy views read nested string slices <strong>nearly 8x faster</strong> than <code>libprotobuf</code> and splice scalar updates <strong>over 3x faster</strong>. Explore the <a href="/cpp" class="doc-link">C++ runtime</a>.',
     categories: cppBenchmarkCategories,
     butterflyEncodeRows: (cppEncodeCat?.rows ?? []).filter(
       (r) => (r.baseline || !r.highlight) && r.name !== 'Protobuf (LEB128 Wire)',
