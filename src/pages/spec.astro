@@ -709,8 +709,8 @@ WireFloat64  (9): [8B IEEE-754 binary64, little-endian]</code></pre>
           ambiguous on the wire. Signed zero, infinities, and NaN bit patterns are valid in{' '}
           <code>WireFloat32</code> and <code>WireFloat64</code>. Codecs MUST preserve the{' '}
           <code>-0.0</code> sign bit when present (resetting omitted float fields to{' '}
-          <code>+0.0</code> in replace mode), while any quiet NaN bit pattern is equivalent on
-          round-trip.
+          <code>+0.0</code>, or to their declared schema default when explicit presence defines one,
+          in replace mode), while any quiet NaN bit pattern is equivalent on round-trip.
         </p>
         <Code code={fixedExamples} lang="text" />
 
@@ -1269,10 +1269,14 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
                 <td>
                   <code>enum_type</code>
                 </td>
-                <td>Open only</td>
+                <td>Supported</td>
                 <td>
-                  <code>OPEN</code> preserves unknown enum integers (including negative values) on
-                  round-trip. <code>CLOSED</code> (local or imported) is rejected.
+                  <code>OPEN</code> and <code>CLOSED</code> enums both encode as{' '}
+                  <code>WireSint</code>. <code>CLOSED</code> enums default to their first declared
+                  enumerator when no explicit default is set. Tier 1 codecs and integer-backed
+                  runtimes preserve unknown numeric values (including negatives) on round-trip; Tier
+                  2 Protobuf runtimes whose closed-enum types cannot represent unknown numbers skip
+                  unknown closed-enum values without error.
                 </td>
               </tr>
               <tr>
@@ -1317,13 +1321,24 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
               </tr>
               <tr>
                 <td>
-                  <code>default</code> &amp; extensions
+                  <code>default</code>
                 </td>
-                <td>Restricted</td>
+                <td>Supported</td>
                 <td>
-                  Zero defaults and custom options under <code>google.protobuf.*Options</code> are
-                  supported. Non-zero defaults (including <code>-0.0</code>) and non-option
-                  extensions are rejected.
+                  Explicit-presence scalar and enum defaults (including non-zero values,{' '}
+                  <code>-0.0</code>, infinities, NaN, escaped strings/bytes, and closed-enum
+                  first-enumerator defaults) are resolved on read when absent. Present fields are
+                  always written on the wire, even when equal to the default.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <code>extensions</code>
+                </td>
+                <td>Options only</td>
+                <td>
+                  Custom options under <code>google.protobuf.*Options</code> are supported.
+                  Non-option payload extensions and extension ranges are rejected.
                 </td>
               </tr>
               <tr>
