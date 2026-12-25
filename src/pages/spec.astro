@@ -13,7 +13,7 @@ n := int64(u >> 1) ^ -int64(u & 1)`;
 const sec8MetaProtoCode = `syntax = "proto3";
 package omnibuf.v1;
 
-// Written at Field #0 (Tag = 0x19, WireSubMsg = 12) when self-describing mode is enabled.
+// Written at Field #0 (FieldNumber = 0, WireSubMsg = 12; canonically Tag = 0x19) when self-describing mode is enabled.
 message SchemaMeta {
   string type_name = 1;               // Optional message name (e.g. "Location")
   map<uint32, string> fields = 2;     // FieldNumber -> FieldName (e.g. 3 -> "city")
@@ -159,6 +159,7 @@ const subsectionTitles: Record<number, string[]> = {
     'WireMap (14)',
     'WireExtended (15)',
   ],
+  7: ['Lazy Scanning & Validation', 'In-Place Wire Splicing'],
   8: ['SchemaMeta Definition', 'Placement, Inheritance & Merge'],
   11: [
     'Schema Mapping',
@@ -356,8 +357,11 @@ const tocSections = sectionTitles.map((title, index) => ({
           Existing message objects support two decode modes. <strong>Replace</strong> (standard
           unmarshal) resets any omitted field to its default value, and the first occurrence of an
           array or map clears prior contents before any later occurrences in the same packet append
-          or merge. <strong>Merge</strong> keeps omitted fields intact and appends or merges
-          incoming occurrences onto existing values.
+          or merge. A present empty submessage (<code>ByteLen = 0</code>) in Replace mode clears
+          prior fields on the destination submessage while keeping it present and empty.{' '}
+          <strong>Merge</strong> keeps omitted fields intact, preserves existing submessage fields
+          when a present empty submessage arrives (initializing an absent submessage to empty), and
+          appends or merges incoming occurrences onto existing values.
         </p>
         <p>
           Schema-aware decoders apply <code>oneof</code> and explicit-presence rules from their
@@ -368,10 +372,12 @@ const tocSections = sectionTitles.map((title, index) => ({
           <code>WireArray</code> or <code>WireMap</code> on a known collection field whose{' '}
           <code>ElementType</code>, <code>KeyType</code>, or <code>ValueType</code> mismatches the
           schema MUST be rejected with a parse error. In schema-less blind decoding, repeated
-          occurrences of the same field number MUST keep a compatible wire type (with{' '}
+          occurrences of the same field number and sibling elements within a single nested{' '}
+          <code>WireArray</code> or <code>WireMap</code> MUST keep a compatible wire type (with{' '}
           <code>WireBoolFalse (2)</code> and <code>WireBoolTrue (3)</code> sharing the boolean type)
-          and compatible collection element, key, and value types (including nested arrays);
-          conflicting shapes MUST be rejected with a parse error.
+          and compatible recursive collection element, key, and value types (empty nested containers
+          with <code>Count = 0</code> unify with any non-empty sibling shape); conflicting shapes
+          MUST be rejected with a parse error.
         </p>
 
         <h2 id="sec-3">3. Prefix-Varint Encoding</h2>
@@ -538,6 +544,11 @@ const tocSections = sectionTitles.map((title, index) => ({
           numbers use this type. Negative enum values retain their sign.
         </p>
         <Code code={zigZagGoCode} lang="go" />
+        <p>
+          The Go example uses an arithmetic right shift on <code>int64</code>. C and C++
+          implementations SHOULD cast <code>n</code> to <code>uint64_t</code> before shifting left
+          to avoid signed-left-shift undefined behavior.
+        </p>
         <h3 id="sec-4-2">4.2 Examples</h3>
         <div class="table-wrap">
           <table>
@@ -596,9 +607,12 @@ const tocSections = sectionTitles.map((title, index) => ({
         <pre><code>Tag = (FieldNumber &lt;&lt; 4) | WireType</code></pre>
         <p>
           Encode Tag as a Prefix-Varint. Field numbers range from 1 through 536,870,911, while Field
-          #0 is reserved for naming metadata. Protobuf-backed schemas retain protobuf's
-          reserved-field-number rules. Implementations MUST reject out-of-range tags before
-          narrowing them to a language integer type.
+          #0 is reserved for naming metadata. Protobuf-backed schemas retain Protobuf's
+          <code>19000..19999</code> reserved-field-number rule at schema-compile time, while
+          wire-level decoders (including <code>DecodeBlind</code>, <code>SchemaMeta</code> map keys,
+          and unknown-field skipping) MUST accept field numbers <code>19000..19999</code> on the
+          wire. Implementations MUST reject out-of-range tags before narrowing them to a language
+          integer type.
         </p>
         <h3 id="sec-5-1">5.1 Tag Width</h3>
         <div class="table-wrap">
@@ -745,6 +759,9 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
         <p>
           Arrays of arrays set <code>ElementType = 13</code> and arrays of maps set{' '}
           <code>ElementType = 14</code>; each inner element is a complete length-prefixed container.
+          In schema-less blind decoding, sibling inner containers within the same array MUST share a
+          compatible recursive shape (empty inner containers unify with any non-empty sibling; see
+          Section 2).
         </p>
         <Code code={nestedArrayExample} lang="text" />
 
@@ -768,7 +785,9 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           </li>
           <li>
             <code>ValueType</code> accepts any wire type code except <code>3</code>. Nested arrays (
-            <code>13</code>) and maps (<code>14</code>) carry their own length-prefixed headers.
+            <code>13</code>) and maps (<code>14</code>) carry their own length-prefixed headers and
+            follow the same homogeneous sibling-shape rule as nested arrays in blind decoding (see
+            Section 2).
           </li>
           <li>
             <code>Count</code> records the total number of encoded key/value pairs (<code>0</code>{' '}
@@ -793,11 +812,16 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           <code>0..255</code> and its payload) for future types; v1 DRAFT-1 assigns no{' '}
           <code>ExtType</code> codes. Schema-aware codecs and scanners skip unknown extensions by{' '}
           <code>ByteLen</code> (still requiring <code>ByteLen &gt;= 1</code>), whereas a reader
-          explicitly asked to decode an unknown <code>ExtType</code> MUST return an unsupported-type
-          error.
+          explicitly asked to decode an unknown <code>ExtType</code> (such as a top-level{' '}
+          <code>WireExtended</code> field or non-empty <code>WireExtended</code> container in{' '}
+          <code>DecodeBlind</code>) MUST return an unsupported-type error. Empty{' '}
+          <code>WireArray(WireExtended)</code> and <code>WireMap(K, WireExtended)</code> containers
+          with <code>Count = 0</code> contain no <code>ExtType</code> bytes to decode and are
+          accepted by blind readers.
         </p>
 
         <h2 id="sec-7">7. Field Lookup &amp; Validation</h2>
+        <h3 id="sec-7-1">7.1 Lazy Scanning &amp; Validation</h3>
         <p>
           Each tag either fixes the scalar width or precedes a <code>ByteLen</code> Prefix-Varint,
           so a lazy field scanner can step from tag to tag in <code>O(fields)</code> time (
@@ -816,12 +840,40 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           unmarshal MAY skip UTF-8 scanning on unknown non-<code>Field #0</code>{' '}
           <code>WireString</code> fields in <code>O(1)</code> by <code>ByteLen</code>.
         </p>
+        <h3 id="sec-7-2">7.2 In-Place Wire Splicing</h3>
+        <p>
+          Lazy views (such as generated <code>Opaque&lt;T&gt;</code> wrappers) support selective
+          field mutation by copying unmodified contiguous field byte ranges directly from the source
+          packet and re-encoding only mutated fields. Splicing implementations MUST:
+        </p>
+        <ul>
+          <li>
+            Preserve unmutated fields verbatim, including unknown fields and valid{' '}
+            <code>Field #0</code> blocks, and emit each mutated field once while deduplicating any
+            repeated occurrences of that field from concatenated source packets.
+          </li>
+          <li>
+            Insert newly set fields absent from the source packet (preferring ascending field-number
+            order) and adjust container lengths cleanly when a mutated field grows or shrinks across
+            Prefix-Varint width boundaries.
+          </li>
+          <li>
+            Validate the source packet structurally (tags, <code>Field #0</code>, container bounds,
+            nesting depth, and UTF-8 on preserved <code>WireString</code> values) and return an
+            error on malformed input rather than emitting truncated or corrupt bytes.
+          </li>
+          <li>
+            Never mutate the source packet buffer, detaching output writes if the destination buffer
+            aliases the source slice.
+          </li>
+        </ul>
 
         <h2 id="sec-8">8. Optional Naming Metadata (Field #0)</h2>
         <h3 id="sec-8-1">8.1 SchemaMeta Definition</h3>
         <p>
-          Field #0 (<code>Tag = 0x19</code>, <code>FieldNumber = 0</code>,{' '}
-          <code>WireSubMsg = 12</code>) optionally embeds message and field names encoded as an
+          Field #0 (<code>FieldNumber = 0</code>, <code>WireSubMsg = 12</code>; canonically{' '}
+          <code>Tag = 0x19</code>, with non-minimal Prefix-Varint encodings of tag <code>12</code>{' '}
+          also valid per Section 3.3) optionally embeds message and field names encoded as an
           OmniBuf <code>SchemaMeta</code> submessage:
         </p>
         <Code code={sec8MetaProtoCode} lang="proto" />
@@ -831,7 +883,13 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           or nested <code>WireSubMsg</code> containers (including multiple Field #0 blocks in
           concatenated packets) and validate its wire structure even when an external schema is
           present. Any tag with <code>FieldNumber = 0</code> and <code>WireType != 12</code> MUST be
-          rejected at every nesting depth, including inside unknown submessages. Map keys in{' '}
+          rejected at every nesting depth, including inside unknown submessages, and{' '}
+          <code>FieldNumber = 0</code> is forbidden inside <code>SchemaMeta</code> itself regardless
+          of wire type. Unlike general schema-aware decoding (Section 2), known{' '}
+          <code>SchemaMeta</code> fields (<code>#1 type_name</code> as <code>WireString</code>,{' '}
+          <code>#2 fields</code> as <code>WireMap&lt;WireUint, WireString&gt;</code>, and{' '}
+          <code>#3 children</code> as <code>WireMap&lt;WireUint, WireSubMsg&gt;</code>) MUST reject
+          mismatched wire types rather than skipping them. Map keys in{' '}
           <code>SchemaMeta.fields</code> and <code>SchemaMeta.children</code> MUST be valid field
           numbers in <code>1..536,870,911</code> (keys <code>0</code> or{' '}
           <code>&gt; 536,870,911</code> MUST be rejected). Unknown field numbers inside{' '}
@@ -839,14 +897,17 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           <code>WireString</code>) and skipped. Blind readers resolve merged Field #0 metadata
           before emitting field keys (falling back to <code>field_&lt;N&gt;</code> when unnamed),
           MUST NOT let presentation names alter numeric field merging, and MUST reject with a parse
-          error if two present fields resolve to the same name.
+          error if two present fields resolve to the same name (evaluated after{' '}
+          <code>field_&lt;N&gt;</code> fallback, so naming field <code>#1</code> as{' '}
+          <code>"field_2"</code> collides with a present unnamed field <code>#2</code>).
         </p>
         <p>
           In <code>SchemaMeta</code>, <code>children[N]</code> stores the child naming table for
           field <code>N</code> once and propagates automatically through arrays and map values of
           submessages unless overridden by an inner message's own Field #0. Within a single{' '}
           <code>SchemaMeta.children</code> <code>WireMap</code>, duplicate keys obey Section 6.6
-          replacement (last entry wins); across separate Field #0 blocks, later non-empty{' '}
+          replacement (last entry wins). Across repeated <code>#3 children</code> tags within one{' '}
+          <code>SchemaMeta</code> block or across separate Field #0 blocks, later non-empty{' '}
           <code>type_name</code> values win, later <code>fields</code> entries override per field
           number (an empty string <code>""</code> clears an inherited field name back to{' '}
           <code>field_&lt;N&gt;</code>), and <code>children</code> maps merge recursively by field
@@ -905,10 +966,13 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
           <li>
             Field #0 MUST use <code>WireSubMsg</code> (<code>WireType = 12</code>) and contain valid{' '}
             <code>SchemaMeta</code>; any tag with <code>FieldNumber = 0</code> and{' '}
-            <code>WireType != 12</code> MUST be rejected at every nesting depth. Its{' '}
-            <code>fields</code> map uses <code>KeyType = 0x00, ValueType = 0x0A</code>, its{' '}
-            <code>children</code> map uses <code>KeyType = 0x00, ValueType = 0x0C</code>, and keys
-            in both maps MUST lie in <code>1..536,870,911</code>.
+            <code>WireType != 12</code> MUST be rejected at every nesting depth, and{' '}
+            <code>FieldNumber = 0</code> is forbidden inside <code>SchemaMeta</code> itself. Known{' '}
+            <code>SchemaMeta</code> fields (<code>#1</code>, <code>#2</code>, <code>#3</code>) MUST
+            reject mismatched wire types: <code>type_name</code> uses <code>WireString</code>,{' '}
+            <code>fields</code> uses <code>WireMap(0x00, 0x0A)</code>, <code>children</code> uses{' '}
+            <code>WireMap(0x00, 0x0C)</code>, and keys in both maps MUST lie in{' '}
+            <code>1..536,870,911</code>.
           </li>
           <li>
             <strong>Nesting &amp; allocation caps:</strong> root messages start at depth{' '}
@@ -1126,14 +1190,18 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
         <p>
           Backpatched Prefix-Varint widths and field order can vary across encoders, so the runner
           decodes the client's returned <code>omnibuf_payload</code> and compares decoded values for
-          semantic equality while requiring string-keyed <code>WireMap</code> entries to be sorted
-          in unsigned UTF-8 byte order. In <code>TIER_BLIND</code> JSON output, adapters MUST emit
-          exact 64-bit integer values above 2<sup>53</sup> without float64 rounding, format finite
-          floats in <code>[1e-6, 1e21)</code> in decimal fixed-point notation (not scientific
-          notation), and emit map keys in unsigned UTF-8 byte order. Requests with{' '}
-          <code>self_describing = true</code> must return a valid Field #0 <code>SchemaMeta</code>{' '}
-          block. Exact <code>Opaque&lt;T&gt;</code> wire-splicing mutation fixtures are defined in{' '}
-          <code>CONFORMANCE.md</code>. On malformed or hostile input vectors,{' '}
+          semantic equality. Conformance encoders MUST sort all <code>WireMap</code> key types per
+          Section 6.6 (and the runner enforces unsigned UTF-8 byte order on string keys). In{' '}
+          <code>TIER_BLIND</code> JSON output, adapters MUST emit exact 64-bit integer values above
+          2<sup>53</sup> without float64 rounding, format finite floats in <code>[1e-6, 1e21)</code>{' '}
+          in decimal fixed-point notation (not scientific notation), encode <code>WireBytes</code>{' '}
+          as standard base64, stringify non-string <code>WireMap</code> keys as <code>"true"</code>/
+          <code>"false"</code> or base-10 decimal integers, return an error when JSON-encoding
+          non-finite floats (<code>NaN</code> or <code>&plusmn;Infinity</code>), and emit string map
+          keys in unsigned UTF-8 byte order. Requests with <code>self_describing = true</code> must
+          return a valid Field #0 <code>SchemaMeta</code> block. Wire-splicing invariants are
+          specified in Section 7.2, with exact <code>Opaque&lt;T&gt;</code> mutation fixtures
+          defined in <code>CONFORMANCE.md</code>. On malformed or hostile input vectors,{' '}
           <code>TIER_BLIND</code> MUST return a non-empty <code>parse_error</code>, and every tier
           MUST reject the payload cleanly with no crash, panic, or <code>runtime_error</code>.
           Unimplemented optional tiers or message types MAY return a non-empty <code>skipped</code>{' '}
