@@ -426,12 +426,12 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 900,
     methodology: 'Serializes PeerUpdate into a freshly allocated Vec<u8> across every library.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 133, sizeBytes: 366, highlight: true, baseline: true },
-      { name: 'OmniBuf (#[derive(OmniBuf)])', val: 138, sizeBytes: 366, highlight: true },
-      { name: 'buffa (Protobuf)', val: 198, sizeBytes: 341 },
-      { name: 'prost (Protobuf)', val: 241, sizeBytes: 341 },
-      { name: 'rmp-serde (MessagePack)', val: 639, sizeBytes: 626 },
-      { name: 'serde_json', val: 791, sizeBytes: 803 },
+      { name: 'OmniBuf (Generated)', val: 132, sizeBytes: 366, highlight: true, baseline: true },
+      { name: 'OmniBuf (#[derive(OmniBuf)])', val: 134, sizeBytes: 366, highlight: true },
+      { name: 'buffa (Protobuf)', val: 199, sizeBytes: 341 },
+      { name: 'prost (Protobuf)', val: 235, sizeBytes: 341 },
+      { name: 'rmp-serde (MessagePack)', val: 628, sizeBytes: 626 },
+      { name: 'serde_json', val: 780, sizeBytes: 803 },
     ],
   },
   {
@@ -440,12 +440,12 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 1500,
     methodology: 'Decodes &[u8] into a fresh owned PeerUpdate struct and reads all 11 fields.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 319, highlight: true, baseline: true },
-      { name: 'OmniBuf (#[derive(OmniBuf)])', val: 347, highlight: true },
-      { name: 'buffa (Protobuf)', val: 552 },
-      { name: 'prost (Protobuf)', val: 707 },
-      { name: 'rmp-serde (MessagePack)', val: 875 },
-      { name: 'serde_json', val: 1276 },
+      { name: 'OmniBuf (Generated)', val: 332, highlight: true, baseline: true },
+      { name: 'OmniBuf (#[derive(OmniBuf)])', val: 338, highlight: true },
+      { name: 'buffa (Protobuf)', val: 533 },
+      { name: 'prost (Protobuf)', val: 696 },
+      { name: 'rmp-serde (MessagePack)', val: 862 },
+      { name: 'serde_json', val: 1249 },
     ],
   },
   {
@@ -455,11 +455,11 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Borrows a nested &str directly from &[u8] via OpaquePeerUpdate vs buffa PeerUpdateView vs full decode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 77, highlight: true, baseline: true },
-      { name: 'buffa (Protobuf)', val: 374 },
-      { name: 'prost (Protobuf)', val: 693 },
-      { name: 'rmp-serde (MessagePack)', val: 865 },
-      { name: 'serde_json', val: 1274 },
+      { name: 'OmniBuf (Generated)', val: 76, highlight: true, baseline: true },
+      { name: 'buffa (Protobuf)', val: 368 },
+      { name: 'prost (Protobuf)', val: 685 },
+      { name: 'rmp-serde (MessagePack)', val: 856 },
+      { name: 'serde_json', val: 1300 },
     ],
   },
   {
@@ -469,11 +469,11 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Checks a nested city string and splices an incremented 64-bit sequence counter into &[u8] vs decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 224, highlight: true, baseline: true },
-      { name: 'buffa (Protobuf)', val: 729 },
-      { name: 'prost (Protobuf)', val: 957 },
-      { name: 'rmp-serde (MessagePack)', val: 1523 },
-      { name: 'serde_json', val: 2099 },
+      { name: 'OmniBuf (Generated)', val: 219, highlight: true, baseline: true },
+      { name: 'buffa (Protobuf)', val: 730 },
+      { name: 'prost (Protobuf)', val: 944 },
+      { name: 'rmp-serde (MessagePack)', val: 1511 },
+      { name: 'serde_json', val: 2153 },
     ],
   },
   {
@@ -483,12 +483,12 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 4-byte container length pre-sizing vs two-pass encoded_len() in buffa and prost.',
     rows: [
-      { name: 'OmniBuf (#[derive(OmniBuf)])', val: 848, sizeBytes: 39256, highlight: true },
-      { name: 'OmniBuf (Generated)', val: 876, sizeBytes: 39256, highlight: true, baseline: true },
-      { name: 'buffa (Protobuf)', val: 889, sizeBytes: 39227 },
-      { name: 'prost (Protobuf)', val: 923, sizeBytes: 39227 },
-      { name: 'rmp-serde (MessagePack)', val: 1714, sizeBytes: 39508 },
-      { name: 'serde_json', val: 14452, sizeBytes: 39681 },
+      { name: 'OmniBuf (#[derive(OmniBuf)])', val: 914, sizeBytes: 39256, highlight: true },
+      { name: 'buffa (Protobuf)', val: 931, sizeBytes: 39227 },
+      { name: 'OmniBuf (Generated)', val: 958, sizeBytes: 39256, highlight: true, baseline: true },
+      { name: 'prost (Protobuf)', val: 992, sizeBytes: 39227 },
+      { name: 'rmp-serde (MessagePack)', val: 1733, sizeBytes: 39508 },
+      { name: 'serde_json', val: 14524, sizeBytes: 39681 },
     ],
   },
   {
@@ -498,11 +498,11 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 1873, highlight: true, baseline: true },
-      { name: 'buffa (Protobuf)', val: 3710 },
-      { name: 'prost (Protobuf)', val: 4112 },
-      { name: 'rmp-serde (MessagePack)', val: 6530 },
-      { name: 'serde_json', val: 15548 },
+      { name: 'OmniBuf (Generated)', val: 1846, highlight: true, baseline: true },
+      { name: 'buffa (Protobuf)', val: 3689 },
+      { name: 'prost (Protobuf)', val: 4039 },
+      { name: 'rmp-serde (MessagePack)', val: 6412 },
+      { name: 'serde_json', val: 15172 },
     ],
   },
 ];
@@ -613,10 +613,10 @@ export const cppBenchmarkCategories: BenchmarkCategory[] = [
       'Serializes PeerUpdate into a fresh std::vector<uint8_t> against official libprotobuf (C++), an in-tree LEB128 wire codec, and JSON.',
     rows: [
       { name: 'OmniBuf (Generated)', val: 170, sizeBytes: 366, highlight: true, baseline: true },
-      { name: 'OmniBuf (C++ Struct)', val: 206, sizeBytes: 366, highlight: true },
-      { name: 'Protobuf (LEB128 Wire)', val: 213, sizeBytes: 341 },
-      { name: 'Protobuf (libprotobuf)', val: 249, sizeBytes: 341 },
-      { name: 'JSON', val: 465, sizeBytes: 803 },
+      { name: 'OmniBuf (C++ Struct)', val: 204, sizeBytes: 366, highlight: true },
+      { name: 'Protobuf (LEB128 Wire)', val: 212, sizeBytes: 341 },
+      { name: 'Protobuf (libprotobuf)', val: 246, sizeBytes: 341 },
+      { name: 'JSON', val: 471, sizeBytes: 803 },
     ],
   },
   {
@@ -625,11 +625,11 @@ export const cppBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 1500,
     methodology: 'Decodes into a fresh C++20 PeerUpdate struct and touches all 11 fields.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 336, highlight: true, baseline: true },
-      { name: 'OmniBuf (C++ Struct)', val: 390, highlight: true },
-      { name: 'Protobuf (LEB128 Wire)', val: 436 },
-      { name: 'Protobuf (libprotobuf)', val: 832 },
-      { name: 'JSON', val: 1159 },
+      { name: 'OmniBuf (Generated)', val: 328, highlight: true, baseline: true },
+      { name: 'OmniBuf (C++ Struct)', val: 376, highlight: true },
+      { name: 'Protobuf (LEB128 Wire)', val: 430 },
+      { name: 'Protobuf (libprotobuf)', val: 828 },
+      { name: 'JSON', val: 1135 },
     ],
   },
   {
@@ -639,10 +639,10 @@ export const cppBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Returns std::string_view into the packet via OpaquePeerUpdate vs full message decode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 103, highlight: true, baseline: true },
-      { name: 'Protobuf (LEB128 Wire)', val: 454 },
-      { name: 'Protobuf (libprotobuf)', val: 831 },
-      { name: 'JSON', val: 1130 },
+      { name: 'OmniBuf (Generated)', val: 109, highlight: true, baseline: true },
+      { name: 'Protobuf (LEB128 Wire)', val: 434 },
+      { name: 'Protobuf (libprotobuf)', val: 836 },
+      { name: 'JSON', val: 1139 },
     ],
   },
   {
@@ -652,10 +652,10 @@ export const cppBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Checks a nested city string and splices an updated sequence counter via OpaquePeerUpdate vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 291, highlight: true, baseline: true },
-      { name: 'Protobuf (LEB128 Wire)', val: 670 },
-      { name: 'Protobuf (libprotobuf)', val: 1101 },
-      { name: 'JSON', val: 1617 },
+      { name: 'OmniBuf (Generated)', val: 304, highlight: true, baseline: true },
+      { name: 'Protobuf (LEB128 Wire)', val: 650 },
+      { name: 'Protobuf (libprotobuf)', val: 1090 },
+      { name: 'JSON', val: 1611 },
     ],
   },
   {
@@ -665,11 +665,11 @@ export const cppBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion vs Protobuf two-pass sizing.',
     rows: [
-      { name: 'OmniBuf (C++ Struct)', val: 1472, sizeBytes: 39256, highlight: true },
-      { name: 'OmniBuf (Generated)', val: 1508, sizeBytes: 39256, highlight: true, baseline: true },
-      { name: 'Protobuf (LEB128 Wire)', val: 1645, sizeBytes: 39227 },
-      { name: 'Protobuf (libprotobuf)', val: 2668, sizeBytes: 39227 },
-      { name: 'JSON', val: 40102, sizeBytes: 39681 },
+      { name: 'OmniBuf (Generated)', val: 1440, sizeBytes: 39256, highlight: true, baseline: true },
+      { name: 'Protobuf (LEB128 Wire)', val: 1449, sizeBytes: 39227 },
+      { name: 'OmniBuf (C++ Struct)', val: 1516, sizeBytes: 39256, highlight: true },
+      { name: 'Protobuf (libprotobuf)', val: 2541, sizeBytes: 39227 },
+      { name: 'JSON', val: 40074, sizeBytes: 39681 },
     ],
   },
   {
@@ -679,10 +679,10 @@ export const cppBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 1706, highlight: true, baseline: true },
-      { name: 'Protobuf (LEB128 Wire)', val: 3499 },
-      { name: 'Protobuf (libprotobuf)', val: 5762 },
-      { name: 'JSON', val: 27598 },
+      { name: 'OmniBuf (Generated)', val: 1680, highlight: true, baseline: true },
+      { name: 'Protobuf (LEB128 Wire)', val: 3808 },
+      { name: 'Protobuf (libprotobuf)', val: 5784 },
+      { name: 'JSON', val: 27865 },
     ],
   },
 ];
@@ -871,10 +871,10 @@ export const swiftBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 17000,
     methodology: 'Serializes PeerUpdate into a fresh byte buffer in Swift 6 release mode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 274, sizeBytes: 365, highlight: true, baseline: true },
-      { name: 'SwiftProtobuf', val: 1048, sizeBytes: 341 },
-      { name: 'OmniBuf (Struct Schema)', val: 2020, sizeBytes: 365, highlight: true },
-      { name: 'JSON (Foundation)', val: 14550, sizeBytes: 791 },
+      { name: 'OmniBuf (Generated)', val: 273, sizeBytes: 365, highlight: true, baseline: true },
+      { name: 'SwiftProtobuf', val: 1054, sizeBytes: 341 },
+      { name: 'OmniBuf (Struct Schema)', val: 2053, sizeBytes: 365, highlight: true },
+      { name: 'JSON (Foundation)', val: 14104, sizeBytes: 791 },
     ],
   },
   {
@@ -883,10 +883,10 @@ export const swiftBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 18000,
     methodology: 'Decodes raw bytes into a fresh PeerUpdate value and reads all 11 fields.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 785, highlight: true, baseline: true },
-      { name: 'SwiftProtobuf', val: 1805 },
-      { name: 'OmniBuf (Struct Schema)', val: 4413, highlight: true },
-      { name: 'JSON (Foundation)', val: 15834 },
+      { name: 'OmniBuf (Generated)', val: 736, highlight: true, baseline: true },
+      { name: 'SwiftProtobuf', val: 1731 },
+      { name: 'OmniBuf (Struct Schema)', val: 4572, highlight: true },
+      { name: 'JSON (Foundation)', val: 15986 },
     ],
   },
   {
@@ -895,9 +895,9 @@ export const swiftBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 18000,
     methodology: 'Reads a nested city string via OpaquePeerUpdate vs full message decode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 117, highlight: true, baseline: true },
-      { name: 'SwiftProtobuf', val: 1819 },
-      { name: 'JSON (Foundation)', val: 15708 },
+      { name: 'OmniBuf (Generated)', val: 114, highlight: true, baseline: true },
+      { name: 'SwiftProtobuf', val: 1780 },
+      { name: 'JSON (Foundation)', val: 16094 },
     ],
   },
   {
@@ -907,9 +907,9 @@ export const swiftBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Checks a nested city string and splices an updated sequence counter via OpaquePeerUpdate vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 405, highlight: true, baseline: true },
-      { name: 'SwiftProtobuf', val: 2920 },
-      { name: 'JSON (Foundation)', val: 30664 },
+      { name: 'OmniBuf (Generated)', val: 399, highlight: true, baseline: true },
+      { name: 'SwiftProtobuf', val: 2918 },
+      { name: 'JSON (Foundation)', val: 30922 },
     ],
   },
   {
@@ -919,10 +919,10 @@ export const swiftBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 1706, sizeBytes: 39255, highlight: true, baseline: true },
-      { name: 'SwiftProtobuf', val: 2532, sizeBytes: 39227 },
-      { name: 'OmniBuf (Struct Schema)', val: 5148, sizeBytes: 39255, highlight: true },
-      { name: 'JSON (Foundation)', val: 90182, sizeBytes: 39669 },
+      { name: 'OmniBuf (Generated)', val: 1707, sizeBytes: 39255, highlight: true, baseline: true },
+      { name: 'SwiftProtobuf', val: 2560, sizeBytes: 39227 },
+      { name: 'OmniBuf (Struct Schema)', val: 5240, sizeBytes: 39255, highlight: true },
+      { name: 'JSON (Foundation)', val: 89033, sizeBytes: 39669 },
     ],
   },
   {
@@ -932,9 +932,9 @@ export const swiftBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 1176, highlight: true, baseline: true },
-      { name: 'SwiftProtobuf', val: 13692 },
-      { name: 'JSON (Foundation)', val: 144428 },
+      { name: 'OmniBuf (Generated)', val: 1166, highlight: true, baseline: true },
+      { name: 'SwiftProtobuf', val: 13709 },
+      { name: 'JSON (Foundation)', val: 144223 },
     ],
   },
 ];
@@ -1368,7 +1368,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ctaLabel: 'See full results',
     competitorsLabel: 'libprotobuf, Protobuf (LEB128 Wire), JSON',
     heroSummaryHtml:
-      'The header-only C++20 library decodes <strong>over 2x faster</strong> than official <code>libprotobuf</code> and encodes faster across both small and large embedded messages. Zero-copy views read nested string slices <strong>over 8x faster</strong> than <code>libprotobuf</code> and splice scalar updates <strong>nearly 4x faster</strong>. Explore the <a href="/cpp" class="doc-link">C++ runtime</a>.',
+      'The header-only C++20 library decodes <strong>over 2.5x faster</strong> than official <code>libprotobuf</code> and encodes faster across both small and large embedded messages. Zero-copy views read nested string slices <strong>nearly 8x faster</strong> than <code>libprotobuf</code> and splice scalar updates <strong>over 3.5x faster</strong>. Explore the <a href="/cpp" class="doc-link">C++ runtime</a>.',
     categories: cppBenchmarkCategories,
     butterflyEncodeRows: (cppEncodeCat?.rows ?? []).filter(
       (r) => (r.baseline || !r.highlight) && r.name !== 'Protobuf (LEB128 Wire)',
