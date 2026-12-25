@@ -507,7 +507,7 @@ export const rsBenchmarkCategories: BenchmarkCategory[] = [
   },
 ];
 
-// Python results from omnibuf-py/testdata/benchmarks.json (Python 3.14.5, rustc 1.100.1)
+// Python results from omnibuf-py/testdata/benchmarks.json (Python 3.14.5, rustc 1.101.0)
 export const pyBenchmarkCategories: BenchmarkCategory[] = [
   {
     title: 'Full Message Encode Speed',
@@ -516,13 +516,13 @@ export const pyBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes PeerUpdate into fresh bytes across native Rust and C extensions (omnibuf, upb, protobuf-py, msgspec, msgpack, stdlib json).',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 382, sizeBytes: 366, highlight: true, baseline: true },
-      { name: 'OmniBuf (@dataclass)', val: 415, sizeBytes: 366, highlight: true },
-      { name: 'google.protobuf (upb)', val: 445, sizeBytes: 341 },
-      { name: 'msgspec', val: 643, sizeBytes: 634 },
-      { name: 'protobuf-py', val: 954, sizeBytes: 341 },
-      { name: 'msgpack', val: 1702, sizeBytes: 634 },
-      { name: 'json (stdlib)', val: 4893, sizeBytes: 874 },
+      { name: 'OmniBuf (Generated)', val: 367, sizeBytes: 366, highlight: true, baseline: true },
+      { name: 'OmniBuf (@dataclass)', val: 367, sizeBytes: 366, highlight: true },
+      { name: 'google.protobuf (upb)', val: 456, sizeBytes: 341 },
+      { name: 'msgspec', val: 637, sizeBytes: 634 },
+      { name: 'protobuf-py', val: 939, sizeBytes: 341 },
+      { name: 'msgpack', val: 1677, sizeBytes: 634 },
+      { name: 'json (stdlib)', val: 4842, sizeBytes: 874 },
     ],
   },
   {
@@ -532,13 +532,13 @@ export const pyBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Decodes bytes and reads all 11 fields in Python. Accessing every field forces upb to materialize Python strings and sub-messages out of its C arena.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 1702, highlight: true, baseline: true },
-      { name: 'OmniBuf (@dataclass)', val: 1712, highlight: true },
-      { name: 'msgspec', val: 2169 },
-      { name: 'protobuf-py', val: 3393 },
-      { name: 'msgpack', val: 4084 },
-      { name: 'google.protobuf (upb)', val: 4714 },
-      { name: 'json (stdlib)', val: 6374 },
+      { name: 'OmniBuf (Generated)', val: 1753, highlight: true, baseline: true },
+      { name: 'OmniBuf (@dataclass)', val: 1753, highlight: true },
+      { name: 'msgspec', val: 2174 },
+      { name: 'protobuf-py', val: 3246 },
+      { name: 'msgpack', val: 4072 },
+      { name: 'google.protobuf (upb)', val: 4418 },
+      { name: 'json (stdlib)', val: 6171 },
     ],
   },
   {
@@ -547,12 +547,12 @@ export const pyBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 6000,
     methodology: 'OpaquePeerUpdate header-hop lookup vs native C and Rust extension decode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 500, highlight: true, baseline: true },
-      { name: 'google.protobuf (upb)', val: 798 },
-      { name: 'msgspec', val: 1231 },
-      { name: 'protobuf-py', val: 2214 },
-      { name: 'msgpack', val: 2925 },
-      { name: 'json (stdlib)', val: 4876 },
+      { name: 'OmniBuf (Generated)', val: 470, highlight: true, baseline: true },
+      { name: 'google.protobuf (upb)', val: 985 },
+      { name: 'msgspec', val: 1216 },
+      { name: 'protobuf-py', val: 2252 },
+      { name: 'msgpack', val: 2861 },
+      { name: 'json (stdlib)', val: 4828 },
     ],
   },
   {
@@ -562,12 +562,12 @@ export const pyBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Checks a nested city string and splices an updated sequence number vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 762, highlight: true, baseline: true },
-      { name: 'google.protobuf (upb)', val: 1396 },
-      { name: 'msgspec', val: 1884 },
-      { name: 'protobuf-py', val: 3287 },
-      { name: 'msgpack', val: 4552 },
-      { name: 'json (stdlib)', val: 10098 },
+      { name: 'OmniBuf (Generated)', val: 765, highlight: true, baseline: true },
+      { name: 'google.protobuf (upb)', val: 1572 },
+      { name: 'msgspec', val: 1840 },
+      { name: 'protobuf-py', val: 3261 },
+      { name: 'msgpack', val: 4525 },
+      { name: 'json (stdlib)', val: 9953 },
     ],
   },
   {
@@ -577,13 +577,13 @@ export const pyBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes a 39 KiB packet whose 20 KiB and 18 KiB nested strings trigger 4-byte container length pre-sizing.',
     rows: [
-      { name: 'msgspec', val: 1956, sizeBytes: 39516 },
-      { name: 'OmniBuf (@dataclass)', val: 1960, sizeBytes: 39256, highlight: true },
-      { name: 'OmniBuf (Generated)', val: 2131, sizeBytes: 39256, highlight: true, baseline: true },
-      { name: 'google.protobuf (upb)', val: 2372, sizeBytes: 39227 },
-      { name: 'msgpack', val: 3255, sizeBytes: 39516 },
-      { name: 'protobuf-py', val: 3436, sizeBytes: 39227 },
-      { name: 'json (stdlib)', val: 69798, sizeBytes: 39752 },
+      { name: 'OmniBuf (@dataclass)', val: 1736, sizeBytes: 39256, highlight: true },
+      { name: 'OmniBuf (Generated)', val: 1866, sizeBytes: 39256, highlight: true, baseline: true },
+      { name: 'msgspec', val: 1920, sizeBytes: 39516 },
+      { name: 'google.protobuf (upb)', val: 2447, sizeBytes: 39227 },
+      { name: 'msgpack', val: 3051, sizeBytes: 39516 },
+      { name: 'protobuf-py', val: 3352, sizeBytes: 39227 },
+      { name: 'json (stdlib)', val: 70053, sizeBytes: 39752 },
     ],
   },
   {
@@ -593,12 +593,12 @@ export const pyBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Generated)', val: 2472, highlight: true, baseline: true },
-      { name: 'google.protobuf (upb)', val: 4563 },
-      { name: 'msgspec', val: 7256 },
-      { name: 'protobuf-py', val: 13793 },
-      { name: 'msgpack', val: 19081 },
-      { name: 'json (stdlib)', val: 64911 },
+      { name: 'OmniBuf (Generated)', val: 2366, highlight: true, baseline: true },
+      { name: 'google.protobuf (upb)', val: 4940 },
+      { name: 'msgspec', val: 7175 },
+      { name: 'protobuf-py', val: 13614 },
+      { name: 'msgpack', val: 19011 },
+      { name: 'json (stdlib)', val: 65183 },
     ],
   },
 ];
@@ -1020,7 +1020,7 @@ export const dartBenchmarkCategories: BenchmarkCategory[] = [
   },
 ];
 
-// PHP results from omnibuf-php/testdata/benchmarks.json (PHP 8.6.0, Apple M1 Pro)
+// PHP results from omnibuf-php/testdata/benchmarks.json (PHP 8.6.0, rustc 1.101.0, Apple M1 Pro)
 export const phpBenchmarkCategories: BenchmarkCategory[] = [
   {
     title: 'Full Message Encode Speed',
@@ -1029,13 +1029,13 @@ export const phpBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes PeerUpdate into a PHP binary string on PHP 8.6 via the public PHP APIs (marshalOmnibuf / OmniBuf::marshal) with the optional 100% Rust ext-omnibuf extension, PECL google/protobuf (C ext), pure-PHP OmniBuf, pure-PHP google/protobuf, and stdlib JSON.',
     rows: [
-      { name: 'OmniBuf (ext-omnibuf)', val: 333, sizeBytes: 365, highlight: true, baseline: true },
-      { name: 'OmniBuf Attributes (ext-omnibuf)', val: 371, sizeBytes: 366, highlight: true },
+      { name: 'OmniBuf (ext-omnibuf)', val: 344, sizeBytes: 365, highlight: true, baseline: true },
+      { name: 'OmniBuf Attributes (ext-omnibuf)', val: 389, sizeBytes: 366, highlight: true },
       { name: 'google/protobuf (C ext)', val: 394, sizeBytes: 341 },
-      { name: 'JSON (stdlib)', val: 1404, sizeBytes: 803 },
+      { name: 'JSON (stdlib)', val: 1395, sizeBytes: 803 },
       { name: 'OmniBuf (Pure PHP Generated)', val: 4627, sizeBytes: 365, highlight: true },
       { name: 'OmniBuf (Pure PHP Attributes)', val: 11970, sizeBytes: 366, highlight: true },
-      { name: 'google/protobuf (pure PHP)', val: 88004, sizeBytes: 341 },
+      { name: 'google/protobuf (pure PHP)', val: 89342, sizeBytes: 341 },
     ],
   },
   {
@@ -1044,13 +1044,13 @@ export const phpBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 55000,
     methodology: 'Decodes a binary string into a fresh PeerUpdate object and reads all 11 fields.',
     rows: [
-      { name: 'OmniBuf (ext-omnibuf)', val: 1633, highlight: true, baseline: true },
-      { name: 'OmniBuf Attributes (ext-omnibuf)', val: 1732, highlight: true },
-      { name: 'google/protobuf (C ext)', val: 3606 },
-      { name: 'JSON (stdlib)', val: 4246 },
+      { name: 'OmniBuf (ext-omnibuf)', val: 1669, highlight: true, baseline: true },
+      { name: 'OmniBuf Attributes (ext-omnibuf)', val: 1756, highlight: true },
+      { name: 'google/protobuf (C ext)', val: 3612 },
+      { name: 'JSON (stdlib)', val: 4265 },
       { name: 'OmniBuf (Pure PHP Generated)', val: 16399, highlight: true },
       { name: 'OmniBuf (Pure PHP Attributes)', val: 25560, highlight: true },
-      { name: 'google/protobuf (pure PHP)', val: 49657 },
+      { name: 'google/protobuf (pure PHP)', val: 49880 },
     ],
   },
   {
@@ -1059,11 +1059,11 @@ export const phpBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 55000,
     methodology: 'Reads a nested city string via OpaquePeerUpdate vs full message decode.',
     rows: [
-      { name: 'OmniBuf (ext-omnibuf)', val: 404, highlight: true, baseline: true },
-      { name: 'google/protobuf (C ext)', val: 855 },
-      { name: 'JSON (stdlib)', val: 3638 },
+      { name: 'OmniBuf (ext-omnibuf)', val: 400, highlight: true, baseline: true },
+      { name: 'google/protobuf (C ext)', val: 826 },
+      { name: 'JSON (stdlib)', val: 3813 },
       { name: 'OmniBuf (Pure PHP Generated)', val: 6016, highlight: true },
-      { name: 'google/protobuf (pure PHP)', val: 46801 },
+      { name: 'google/protobuf (pure PHP)', val: 46924 },
     ],
   },
   {
@@ -1073,11 +1073,11 @@ export const phpBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Checks a nested city string and splices an updated sequence counter via OpaquePeerUpdate vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (ext-omnibuf)', val: 887, highlight: true, baseline: true },
-      { name: 'google/protobuf (C ext)', val: 1353 },
-      { name: 'JSON (stdlib)', val: 5052 },
+      { name: 'OmniBuf (ext-omnibuf)', val: 879, highlight: true, baseline: true },
+      { name: 'google/protobuf (C ext)', val: 1329 },
+      { name: 'JSON (stdlib)', val: 5096 },
       { name: 'OmniBuf (Pure PHP Generated)', val: 15471, highlight: true },
-      { name: 'google/protobuf (pure PHP)', val: 137191 },
+      { name: 'google/protobuf (pure PHP)', val: 140489 },
     ],
   },
   {
@@ -1089,17 +1089,17 @@ export const phpBenchmarkCategories: BenchmarkCategory[] = [
     rows: [
       {
         name: 'OmniBuf (ext-omnibuf)',
-        val: 1551,
+        val: 1480,
         sizeBytes: 39255,
         highlight: true,
         baseline: true,
       },
-      { name: 'OmniBuf Attributes (ext-omnibuf)', val: 1650, sizeBytes: 39256, highlight: true },
-      { name: 'google/protobuf (C ext)', val: 2043, sizeBytes: 39227 },
+      { name: 'OmniBuf Attributes (ext-omnibuf)', val: 1540, sizeBytes: 39256, highlight: true },
+      { name: 'google/protobuf (C ext)', val: 2071, sizeBytes: 39227 },
       { name: 'OmniBuf (Pure PHP Generated)', val: 8491, sizeBytes: 39255, highlight: true },
       { name: 'OmniBuf (Pure PHP Attributes)', val: 17505, sizeBytes: 39256, highlight: true },
-      { name: 'JSON (stdlib)', val: 25522, sizeBytes: 39681 },
-      { name: 'google/protobuf (pure PHP)', val: 1153155, sizeBytes: 39227 },
+      { name: 'JSON (stdlib)', val: 23444, sizeBytes: 39681 },
+      { name: 'google/protobuf (pure PHP)', val: 1157967, sizeBytes: 39227 },
     ],
   },
   {
@@ -1109,16 +1109,16 @@ export const phpBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (ext-omnibuf)', val: 4334, highlight: true, baseline: true },
-      { name: 'google/protobuf (C ext)', val: 5564 },
+      { name: 'OmniBuf (ext-omnibuf)', val: 4782, highlight: true, baseline: true },
+      { name: 'google/protobuf (C ext)', val: 5665 },
       { name: 'OmniBuf (Pure PHP Generated)', val: 14783, highlight: true },
-      { name: 'JSON (stdlib)', val: 30619 },
-      { name: 'google/protobuf (pure PHP)', val: 1264665 },
+      { name: 'JSON (stdlib)', val: 30647 },
+      { name: 'google/protobuf (pure PHP)', val: 1135498 },
     ],
   },
 ];
 
-// Elixir results from omnibuf-elixir/testdata/benchmarks.json (Elixir 1.18.6 / OTP 27, Apple M1 Pro)
+// Elixir results from omnibuf-elixir/testdata/benchmarks.json (Elixir 1.18.6 / OTP 27, rustc 1.101.0, Apple M1 Pro)
 export const elixirBenchmarkCategories: BenchmarkCategory[] = [
   {
     title: 'Full Message Encode Speed',
@@ -1127,11 +1127,11 @@ export const elixirBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes PeerUpdate to a flat binary on BEAM OTP 27 across optional Rustler NIF (omnibuf-rs), pure-Elixir iodata, OTP 27 :json (stdlib), Jason JSON, and elixir-protobuf.',
     rows: [
-      { name: 'OmniBuf (Rust NIF)', val: 969, sizeBytes: 358, highlight: true, baseline: true },
-      { name: 'OmniBuf (Pure Elixir)', val: 2315, sizeBytes: 358, highlight: true },
-      { name: 'OTP :json (stdlib)', val: 3522, sizeBytes: 803 },
-      { name: 'Jason (JSON)', val: 4908, sizeBytes: 803 },
-      { name: 'elixir-protobuf', val: 6209, sizeBytes: 341 },
+      { name: 'OmniBuf (Rust NIF)', val: 967, sizeBytes: 358, highlight: true, baseline: true },
+      { name: 'OmniBuf (Pure Elixir)', val: 2275, sizeBytes: 358, highlight: true },
+      { name: 'OTP :json (stdlib)', val: 3604, sizeBytes: 803 },
+      { name: 'Jason (JSON)', val: 4938, sizeBytes: 803 },
+      { name: 'elixir-protobuf', val: 5861, sizeBytes: 341 },
     ],
   },
   {
@@ -1140,11 +1140,11 @@ export const elixirBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 7000,
     methodology: 'Decodes a binary into a fresh PeerUpdate struct and reads all 11 fields.',
     rows: [
-      { name: 'OmniBuf (Rust NIF)', val: 1557, highlight: true, baseline: true },
-      { name: 'OmniBuf (Pure Elixir)', val: 4303, highlight: true },
-      { name: 'elixir-protobuf', val: 4307 },
-      { name: 'OTP :json (stdlib)', val: 4531 },
-      { name: 'Jason (JSON)', val: 5707 },
+      { name: 'OmniBuf (Rust NIF)', val: 1590, highlight: true, baseline: true },
+      { name: 'OmniBuf (Pure Elixir)', val: 4332, highlight: true },
+      { name: 'elixir-protobuf', val: 4340 },
+      { name: 'OTP :json (stdlib)', val: 4528 },
+      { name: 'Jason (JSON)', val: 5731 },
     ],
   },
   {
@@ -1153,11 +1153,11 @@ export const elixirBenchmarkCategories: BenchmarkCategory[] = [
     maxVal: 7000,
     methodology: 'Reads a nested city string via PeerUpdate.Opaque vs full message decode.',
     rows: [
-      { name: 'OmniBuf (Rust NIF)', val: 411, highlight: true, baseline: true },
+      { name: 'OmniBuf (Rust NIF)', val: 408, highlight: true, baseline: true },
       { name: 'OmniBuf (Pure Elixir)', val: 1459, highlight: true },
-      { name: 'elixir-protobuf', val: 4333 },
-      { name: 'OTP :json (stdlib)', val: 4645 },
-      { name: 'Jason (JSON)', val: 5935 },
+      { name: 'elixir-protobuf', val: 4384 },
+      { name: 'OTP :json (stdlib)', val: 4588 },
+      { name: 'Jason (JSON)', val: 5783 },
     ],
   },
   {
@@ -1167,11 +1167,11 @@ export const elixirBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Checks a nested city string and splices an updated sequence counter via zero-copy BEAM sub-binaries vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Rust NIF)', val: 1242, highlight: true, baseline: true },
-      { name: 'OmniBuf (Pure Elixir)', val: 4372, highlight: true },
-      { name: 'OTP :json (stdlib)', val: 9835 },
-      { name: 'elixir-protobuf', val: 11408 },
-      { name: 'Jason (JSON)', val: 12807 },
+      { name: 'OmniBuf (Rust NIF)', val: 1114, highlight: true, baseline: true },
+      { name: 'OmniBuf (Pure Elixir)', val: 3545, highlight: true },
+      { name: 'OTP :json (stdlib)', val: 8380 },
+      { name: 'elixir-protobuf', val: 10336 },
+      { name: 'Jason (JSON)', val: 10890 },
     ],
   },
   {
@@ -1181,11 +1181,11 @@ export const elixirBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
     rows: [
-      { name: 'OmniBuf (Rust NIF)', val: 3276, sizeBytes: 39250, highlight: true, baseline: true },
-      { name: 'OmniBuf (Pure Elixir)', val: 3391, sizeBytes: 39250, highlight: true },
-      { name: 'OTP :json (stdlib)', val: 34398, sizeBytes: 39681 },
-      { name: 'Jason (JSON)', val: 87209, sizeBytes: 39681 },
-      { name: 'elixir-protobuf', val: 114033, sizeBytes: 39227 },
+      { name: 'OmniBuf (Rust NIF)', val: 3037, sizeBytes: 39250, highlight: true, baseline: true },
+      { name: 'OmniBuf (Pure Elixir)', val: 3086, sizeBytes: 39250, highlight: true },
+      { name: 'OTP :json (stdlib)', val: 31390, sizeBytes: 39681 },
+      { name: 'Jason (JSON)', val: 81396, sizeBytes: 39681 },
+      { name: 'elixir-protobuf', val: 105097, sizeBytes: 39227 },
     ],
   },
   {
@@ -1195,11 +1195,11 @@ export const elixirBenchmarkCategories: BenchmarkCategory[] = [
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
-      { name: 'OmniBuf (Rust NIF)', val: 5029, highlight: true, baseline: true },
-      { name: 'OmniBuf (Pure Elixir)', val: 6442, highlight: true },
-      { name: 'OTP :json (stdlib)', val: 53080 },
-      { name: 'Jason (JSON)', val: 85914 },
-      { name: 'elixir-protobuf', val: 103810 },
+      { name: 'OmniBuf (Rust NIF)', val: 5157, highlight: true, baseline: true },
+      { name: 'OmniBuf (Pure Elixir)', val: 6430, highlight: true },
+      { name: 'OTP :json (stdlib)', val: 53656 },
+      { name: 'Jason (JSON)', val: 86120 },
+      { name: 'elixir-protobuf', val: 101866 },
     ],
   },
 ];
@@ -1345,13 +1345,13 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ctaLabel: 'See full results',
     competitorsLabel: 'protobuf-py (Rust), upb (C), msgspec (C), msgpack (C), json (C)',
     heroSummaryHtml:
-      'Python&apos;s compiled Rust extension outpaces Google&apos;s C Protobuf backend, msgspec, and stdlib JSON on both encode and decode. Full message decoding finishes <strong>nearly 3x faster</strong> than Google Protobuf, and lazy views read nested fields <strong>nearly 2x faster</strong>. Explore the <a href="/py" class="doc-link">Python runtime</a>.',
+      'Python&apos;s compiled Rust extension outpaces Google&apos;s C Protobuf backend, msgspec, and stdlib JSON on both encode and decode. Full message decoding finishes <strong>over 2x faster</strong> than Google Protobuf, and lazy views read nested fields <strong>over 2x faster</strong>. Explore the <a href="/py" class="doc-link">Python runtime</a>.',
     categories: pyBenchmarkCategories,
     butterflyEncodeRows: primaryAndCompetitors(pyEncodeCat.rows),
     butterflyDecodeRows: primaryAndCompetitors(pyDecodeCat.rows),
     hardwareLines: [
       'CPU: Apple M1 Pro (darwin/arm64)',
-      'Runtime: Python 3.14.5 + rustc 1.100.1',
+      'Runtime: Python 3.14.5 + rustc 1.101.0',
       'Command: just bench',
     ],
     environmentParagraphs: [
@@ -1488,7 +1488,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ctaLabel: 'See full results',
     competitorsLabel: 'google/protobuf (C ext & pure PHP), JSON (C stdlib)',
     heroSummaryHtml:
-      'With the optional pure-Rust <code>ext-omnibuf</code> extension loaded, PHP beats PECL <code>ext-protobuf</code> (C) and C stdlib JSON across all six benchmarks: encoding <strong>over 4x faster</strong> than JSON, decoding <strong>over 2x faster</strong> than <code>ext-protobuf</code>, and reading nested fields <strong>9x faster</strong> than JSON. Without any extension installed, pure-PHP OmniBuf encodes <strong>nearly 19x faster</strong> than pure-PHP Protobuf. Explore the <a href="/php" class="doc-link">PHP runtime</a>.',
+      'With the optional pure-Rust <code>ext-omnibuf</code> extension loaded, PHP beats PECL <code>ext-protobuf</code> (C) and C stdlib JSON across all six benchmarks: encoding <strong>over 4x faster</strong> than JSON, decoding <strong>over 2x faster</strong> than <code>ext-protobuf</code>, and reading nested fields <strong>over 9x faster</strong> than JSON. Without any extension installed, pure-PHP OmniBuf encodes <strong>over 19x faster</strong> than pure-PHP Protobuf. Explore the <a href="/php" class="doc-link">PHP runtime</a>.',
     categories: phpBenchmarkCategories,
     butterflyEncodeRows: primaryAndCompetitors(phpEncodeCat.rows).filter(
       (r) => r.name !== 'google/protobuf (pure PHP)',
@@ -1515,7 +1515,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ctaLabel: 'See full results',
     competitorsLabel: 'elixir-protobuf, OTP :json (stdlib), Jason (JSON)',
     heroSummaryHtml:
-      'On the BEAM, OmniBuf with its optional Rust NIF encodes <strong>over 6x faster</strong> than <code>elixir-protobuf</code> and <strong>over 3x faster</strong> than OTP 27 <code>:json</code>. Lazy views read nested strings <strong>over 10x faster</strong> and splice single-field updates <strong>around 9x faster</strong>. Explore the <a href="/elixir" class="doc-link">Elixir runtime</a>.',
+      'On the BEAM, OmniBuf with its optional Rust NIF encodes <strong>over 6x faster</strong> than <code>elixir-protobuf</code> and <strong>over 3x faster</strong> than OTP 27 <code>:json</code>. Lazy views read nested strings <strong>over 10x faster</strong> and splice single-field updates <strong>over 9x faster</strong>. Explore the <a href="/elixir" class="doc-link">Elixir runtime</a>.',
     categories: elixirBenchmarkCategories,
     butterflyEncodeRows: primaryAndCompetitors(elixirEncodeCat.rows),
     butterflyDecodeRows: primaryAndCompetitors(elixirDecodeCat.rows),
