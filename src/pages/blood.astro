@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
 import LanguageStrip from '../components/LanguageStrip.astro';
 import TypeMappingTable from '../components/TypeMappingTable.astro';
 import Footer from '../components/Footer.astro';
@@ -164,14 +165,17 @@ const bloodFaqJsonLd = {
 
   <main id="main-content">
     <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
-      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
-        OmniBuf <span class="text-[#FF4F18]">for Blood</span>
+      <h1 class="flex items-center gap-3.5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        <LanguageIcon lang="blood" class="w-9 h-9 sm:w-11 sm:h-11 shrink-0" />
+        <span>
+          OmniBuf <span class="text-[#FF4F18]">for Blood</span>
+        </span>
       </h1>
 
       <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-6 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
-            Pure safe Blood runtime for OmniBuf v1 DRAFT-1 with zero dependencies, zero FFI, and{' '}
+            Pure safe Blood runtime for OmniBuf v1 with zero dependencies, zero FFI, and{' '}
             <code>caps: []</code>. Encode structs in one pass with reusable{' '}
             <a href="#encoder-decoder" class="doc-link">
               <code>Encoder</code> and <code>Decoder</code>

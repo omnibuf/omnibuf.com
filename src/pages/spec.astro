@@ -179,8 +179,8 @@ const tocSections = sectionTitles.map((title, index) => ({
 ---
 
 <Layout
-  title="Wire Format Specification v1 DRAFT-1 | OmniBuf"
-  description="OmniBuf v1 DRAFT-1 wire-format specification: explicit 4-bit wire types, Prefix-Varints, composable arrays and maps, merge rules, and byte examples."
+  title="Wire Format Specification v1 | OmniBuf"
+  description="OmniBuf v1 wire-format specification: explicit 4-bit wire types, Prefix-Varints, composable arrays and maps, merge rules, and byte examples."
 >
   <Navbar currentPage="spec" />
 
@@ -188,7 +188,7 @@ const tocSections = sectionTitles.map((title, index) => ({
     <!-- Spec Header -->
     <div class="mb-10 space-y-3">
       <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
-        Wire format specification <span class="text-[#FF4F18]">v1 DRAFT-1</span>
+        Wire format specification <span class="text-[#FF4F18]">v1</span>
       </h1>
       <p class="max-w-[65ch] text-base sm:text-lg text-ink/80 leading-relaxed">
         The byte-level encoding rules for Prefix-Varints, field tags, scalars, containers, Field #0
@@ -293,7 +293,7 @@ const tocSections = sectionTitles.map((title, index) => ({
       <article class="lg:col-span-9 min-w-0 os-window-lg bg-[#FAF8F2] p-6 sm:p-10 lg:p-12 spec-prose">
         <h2 id="sec-1">1. Design Goals &amp; Overview</h2>
         <h3 id="sec-1-1">1.1 Design Goals</h3>
-        <p>OmniBuf v1 DRAFT-1 is a binary wire format for numbered fields:</p>
+        <p>OmniBuf v1 is a binary wire format for numbered fields:</p>
         <ul>
           <li>
             Keep Protobuf field numbers so existing <code>.proto</code> schemas map directly onto
@@ -809,15 +809,14 @@ WireSubMsg (12): [ByteLen: Prefix-Varint][Message field stream]</code></pre>
         <p>
           <code>WireExtended = 15</code> reserves a length-prefixed envelope (
           <code>ByteLen &gt;= 1</code>, covering an unsigned 8-bit <code>ExtType</code> byte in{' '}
-          <code>0..255</code> and its payload) for future types; v1 DRAFT-1 assigns no{' '}
-          <code>ExtType</code> codes. Schema-aware codecs and scanners skip unknown extensions by{' '}
-          <code>ByteLen</code> (still requiring <code>ByteLen &gt;= 1</code>), whereas a reader
-          explicitly asked to decode an unknown <code>ExtType</code> (such as a top-level{' '}
-          <code>WireExtended</code> field or non-empty <code>WireExtended</code> container in{' '}
-          <code>DecodeBlind</code>) MUST return an unsupported-type error. Empty{' '}
-          <code>WireArray(WireExtended)</code> and <code>WireMap(K, WireExtended)</code> containers
-          with <code>Count = 0</code> contain no <code>ExtType</code> bytes to decode and are
-          accepted by blind readers.
+          <code>0..255</code> and its payload) for future types; v1 assigns no <code>ExtType</code>{' '}
+          codes. Schema-aware codecs and scanners skip unknown extensions by <code>ByteLen</code>{' '}
+          (still requiring <code>ByteLen &gt;= 1</code>), whereas a reader explicitly asked to
+          decode an unknown <code>ExtType</code> (such as a top-level <code>WireExtended</code>{' '}
+          field or non-empty <code>WireExtended</code> container in <code>DecodeBlind</code>) MUST
+          return an unsupported-type error. Empty <code>WireArray(WireExtended)</code> and{' '}
+          <code>WireMap(K, WireExtended)</code> containers with <code>Count = 0</code> contain no{' '}
+          <code>ExtType</code> bytes to decode and are accepted by blind readers.
         </p>
 
         <h2 id="sec-7">7. Field Lookup &amp; Validation</h2>
