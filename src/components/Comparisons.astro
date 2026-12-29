@@ -63,9 +63,10 @@ const shortLibLabels: Record<string, string> = {
   'package:protobuf': 'package:protobuf',
   'google/protobuf (C ext)': 'C ext',
   'google-protobuf (C ext)': 'google-protobuf',
-  'Protobuf (LEB128 Wire)': 'LEB128 wire',
-  'Protobuf (GDScript Wire)': 'GDScript wire',
-  'Protobuf (Luau LEB128 Wire)': 'Luau wire',
+  'Protobuf (zig-protobuf)': 'zig-protobuf',
+  'Protobuf (protobuf-c)': 'protobuf-c',
+  'Protobuf (godobuf)': 'godobuf',
+  'Protobuf (protoc-gen-luau)': 'protoc-gen-luau',
   'elixir-protobuf': 'elixir-protobuf',
   'JSON (encoding/json)': 'encoding/json',
   JSON: 'JSON',
@@ -101,14 +102,10 @@ function findOpponentRow(oppKey: string, rows: BenchmarkRow[]): BenchmarkRow | u
     );
     return (
       candidates.find((r) =>
-        /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
+        /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
           r.name,
         ),
-      ) ??
-      candidates.find((r) =>
-        /^Protobuf \((LEB128 Wire|GDScript Wire|Luau LEB128 Wire)\)$/i.test(r.name),
-      ) ??
-      candidates[0]
+      ) ?? candidates[0]
     );
   }
   if (oppKey === 'flatbuffers') {

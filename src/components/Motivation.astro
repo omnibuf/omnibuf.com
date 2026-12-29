@@ -35,14 +35,10 @@ function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
   if (candidates.length === 0) return undefined;
   return (
     candidates.find((r) =>
-      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
+      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
         r.name,
       ),
-    ) ??
-    candidates.find((r) =>
-      /^Protobuf \((LEB128 Wire|GDScript Wire|Luau LEB128 Wire)\)$/i.test(r.name),
-    ) ??
-    candidates[0]
+    ) ?? candidates[0]
   );
 }
 
@@ -62,6 +58,11 @@ function protobufLabelFor(langKey: string): string {
   if (langKey === 'es') return 'protobufjs';
   if (langKey === 'php') return 'ext-protobuf';
   if (langKey === 'rb') return 'google-protobuf';
+  if (langKey === 'zig') return 'zig-protobuf';
+  if (langKey === 'gamemaker') return 'protobuf-c';
+  if (langKey === 'godot') return 'godobuf';
+  if (langKey === 'luau') return 'protoc-gen-luau';
+  if (langKey === 'unreal') return 'libprotobuf';
   return 'Protobuf';
 }
 
