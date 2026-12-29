@@ -1601,6 +1601,121 @@ export const zigBenchmarkCategories: BenchmarkCategory[] = [
   },
 ];
 
+// Blood results from omnibuf-blood/testdata/benchmarks.json (Blood 0.0.26 --opt 3, pkg/proto, std.json, Apple M1 Pro)
+export const bloodBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 700,
+    methodology:
+      'Serializes PeerUpdate in pure safe Blood (caps: [], zero std.Unsafe) into a reused Encoder buffer against Blood official pkg/proto and std.json (@derive(std.Json)).',
+    rows: [
+      {
+        name: 'OmniBuf (Blood)',
+        val: 93,
+        ops: '10,810,810 ops/s',
+        sizeBytes: 358,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (pkg/proto)', val: 109, ops: '9,157,509 ops/s', sizeBytes: 341 },
+      { name: 'JSON (std.json)', val: 617, ops: '1,621,008 ops/s', sizeBytes: 803 },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 1200,
+    methodology:
+      'Decodes raw wire bytes into a Blood PeerUpdate struct and accumulates every field into a live checksum across OmniBuf, pkg/proto, and std.json.',
+    rows: [
+      {
+        name: 'OmniBuf (Blood)',
+        val: 77,
+        ops: '13,037,809 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (pkg/proto)', val: 338, ops: '2,955,082 ops/s' },
+      { name: 'JSON (std.json)', val: 1102, ops: '907,358 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 1200,
+    methodology:
+      'Reads nested location.city directly out of raw bytes via Opaque header hopping vs full message decode.',
+    rows: [
+      {
+        name: 'OmniBuf (Blood)',
+        val: 55,
+        ops: '18,050,541 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (pkg/proto)', val: 339, ops: '2,954,209 ops/s' },
+      { name: 'JSON (std.json)', val: 1095, ops: '913,659 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 1900,
+    methodology:
+      'Checks nested location.city and splices an incremented 64-bit sequence counter via Opaque.splice_u64 vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Blood)',
+        val: 48,
+        ops: '20,746,887 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (pkg/proto)', val: 458, ops: '2,184,837 ops/s' },
+      { name: 'JSON (std.json)', val: 1745, ops: '573,164 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 5600,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages exercise 4-byte Prefix-Varint container lengths.',
+    rows: [
+      {
+        name: 'OmniBuf (Blood)',
+        val: 885,
+        ops: '1,129,943 ops/s',
+        sizeBytes: 39250,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (pkg/proto)', val: 1172, ops: '852,951 ops/s', sizeBytes: 39227 },
+      { name: 'JSON (std.json)', val: 5084, ops: '196,691 ops/s', sizeBytes: 39681 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 9000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via single-pass Opaque.splice_submsg_field vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Blood)',
+        val: 493,
+        ops: '2,028,809 ops/s',
+        sizeBytes: 21893,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (pkg/proto)', val: 2818, ops: '354,811 ops/s', sizeBytes: 21923 },
+      { name: 'JSON (std.json)', val: 8384, ops: '119,274 ops/s', sizeBytes: 23914 },
+    ],
+  },
+];
+
 // Unity results from omnibuf-unity/testdata/benchmarks.json (.NET 8.0.29, Apple M1 Pro)
 export const unityBenchmarkCategories: BenchmarkCategory[] = [
   {
@@ -2261,6 +2376,8 @@ const rbEncodeCat = rbBenchmarkCategories[0];
 const rbDecodeCat = rbBenchmarkCategories[1];
 const zigEncodeCat = zigBenchmarkCategories[0];
 const zigDecodeCat = zigBenchmarkCategories[1];
+const bloodEncodeCat = bloodBenchmarkCategories[0];
+const bloodDecodeCat = bloodBenchmarkCategories[1];
 const unityEncodeCat = unityBenchmarkCategories[0];
 const unityDecodeCat = unityBenchmarkCategories[1];
 const godotEncodeCat = godotBenchmarkCategories[0];
@@ -2616,6 +2733,29 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/benchmarks/src/bench_main.zig" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/src/bench_main.zig</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
+  blood: {
+    key: 'blood',
+    label: 'Blood',
+    shortLabel: 'Blood',
+    headingPrefix: 'Blood',
+    href: '/benchmarks?lang=blood',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'pkg/proto, std.json',
+    heroSummaryHtml:
+      'Pure safe Blood (<code>caps: []</code>, zero <code>std.Unsafe</code>) decodes <strong>over 4x faster</strong> than official <code>pkg/proto</code> and <strong>over 14x faster</strong> than <code>std.json</code>, while encoding faster on both small and 39 KiB nested payloads. Zero-decode Opaque views read nested strings <strong>over 6x faster</strong> and splice updates <strong>nearly 10x faster</strong>. Explore the <a href="/blood" class="doc-link">Blood runtime</a>.',
+    categories: bloodBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(bloodEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(bloodDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Compiler: Blood 0.0.26 (--opt 3)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Compiled with Blood 0.0.26 (<code>--opt 3</code>) on an Apple M1 Pro Mac with zero FFI and zero capabilities (<code>caps: []</code>), comparing <code>omnibuf</code> against Blood&apos;s official first-party <code>pkg/proto</code> and <code>std.json</code> (<code>@derive(std.Json)</code>).',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-blood/blob/main/benchmarks/main.blood" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/main.blood</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-blood/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
   unity: {
     key: 'unity',
     label: 'Unity',
@@ -2748,6 +2888,7 @@ export const languageBenchmarkList: LanguageBenchmarkSuite[] = [
   languageBenchmarks.elixir,
   languageBenchmarks.rb,
   languageBenchmarks.zig,
+  languageBenchmarks.blood,
   languageBenchmarks.unity,
   languageBenchmarks.godot,
   languageBenchmarks.luau,

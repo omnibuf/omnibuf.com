@@ -230,6 +230,20 @@ const LANGUAGE_SEO: Record<LanguageKey, LanguageSeoMeta> = {
       'binary wire format Zig',
     ],
   },
+  blood: {
+    programmingLanguage: 'Blood',
+    runtimePlatform: 'Blood 0.0.26+',
+    keywords: [
+      'OmniBuf Blood',
+      'omnibuf-blood',
+      'Blood binary serialization',
+      'Blood wire format',
+      'Blood package manager',
+      'caps [] safe Blood',
+      'Blood pkg/proto alternative',
+      'zero-decode Blood',
+    ],
+  },
   unity: {
     programmingLanguage: 'C#',
     runtimePlatform: 'Unity 2022.3 LTS / Unity 6 (IL2CPP & netstandard2.1)',

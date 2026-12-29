@@ -273,6 +273,27 @@ export const defaultTypeMappings: Record<LanguageKey, LanguageTypeMapping> = {
     noteHtml:
       'Pass <code>.wire = omnibuf.WireOverride.fixed32</code>, <code>.fixed64</code>, <code>.sfixed32</code>, <code>.sfixed64</code>, <code>.uint</code>, <code>.sint</code>, or <code>.bytes</code> inside <code>pub const omnibuf_fields</code>. Optional fields (<code>?T</code>) omit <code>null</code> on encode.',
   },
+  blood: {
+    title: 'Blood wire type mapping',
+    nativeLabel: 'Blood type',
+    rows: [
+      { nativeType: 'u32 / u64', protoType: 'uint32 / uint64' },
+      { nativeType: 'i32 / i64', protoType: 'sint32 / sint64' },
+      {
+        nativeType: 'u32 / i32 / u64 / i64 (fixed)',
+        protoType: 'fixed32 / sfixed32 / fixed64 / sfixed64',
+      },
+      { nativeType: 'bool', protoType: 'bool' },
+      { nativeType: 'f32 / f64', protoType: 'float / double' },
+      { nativeType: 'String / Span<u8>', protoType: 'string / bytes' },
+      { nativeType: 'Message (trait)', protoType: 'message' },
+      { nativeType: 'Vec<T> / Span<T>', protoType: 'repeated T' },
+      { nativeType: 'Vec<(K, V)>', protoType: 'map<K, V>' },
+      { nativeType: 'Option<T> / Box<T>', protoType: 'optional / recursive message' },
+    ],
+    noteHtml:
+      '<code>Encoder</code> and <code>Decoder</code> expose explicit methods per wire type (<code>write_uint_field</code>, <code>write_sint_field</code>, <code>write_fixed32_field</code>, <code>write_fixed64_field</code>, <code>write_f32_field</code>, <code>write_f64_field</code>) with checked narrowing on 32-bit reads and SIMD UTF-8 validation via <code>std.bytes.validate_utf8</code>.',
+  },
   unity: {
     title: 'Unity C# type defaults',
     nativeLabel: 'Unity / C# type',

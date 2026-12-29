@@ -1,0 +1,472 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+let bloodVersion = '0.1.0';
+const isNewerSemver = (candidate: string, current: string) => {
+  const pa = candidate.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+  const pb = current.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+  }
+  return false;
+};
+try {
+  const res = await fetch('https://api.github.com/repos/omnibuf/omnibuf-blood/releases/latest', {
+    signal: AbortSignal.timeout(4000),
+  });
+  if (res.ok) {
+    const data = (await res.json()) as { tag_name?: string };
+    const latest = (data.tag_name ?? '').replace(/^v/, '').trim();
+    if (
+      /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(latest) &&
+      isNewerSemver(latest, bloodVersion)
+    ) {
+      bloodVersion = latest;
+    }
+  }
+} catch {
+  // Keep fallback version during offline builds
+}
+
+const bloodTag = `v${bloodVersion}`;
+const bloodPkgAddCommand = `blood pkg add --name=omnibuf --tag=${bloodTag} https://github.com/omnibuf/omnibuf-blood.git`;
+
+const bloodPackageSnippet = `Package {
+    name: "my_service"
+    version: "0.1.0"
+    entry: "my_service.main"
+    deps: [
+        Dep {
+            name: "omnibuf"
+            source: .Git {
+                url: "https://github.com/omnibuf/omnibuf-blood.git"
+                tag: "${bloodTag}"
+            }
+        }
+    ]
+}`;
+
+const bloodCodecSnippet = `namespace example
+
+pub fn encode_peer(enc: mut omnibuf.Encoder) -> () fails { omnibuf.Error } {
+    enc.reset()
+    enc.write_uint_field(1u32, 64_512u64)
+    enc.write_string_field(2u32, "edge-rtr-fra01")
+    enc.write_sint_field(4u32, -62i64)
+
+    let loc = enc.begin_submsg_field(9u32)?
+    enc.write_string_field(3u32, "Frankfurt")
+    enc.end_container(loc)
+
+    enc.write_uint_field(11u32, 9_876_543_210u64)
+}
+
+pub fn decode_peer(wire: Span<u8>) -> u64 fails { omnibuf.Error } {
+    let dec = omnibuf.Decoder.new(wire, omnibuf.DecodeOptions.standard())
+    let seq = 0u64
+    while dec.has_more() {
+        let h = dec.next_field()?
+        if h.field_num == 11u32 {
+            seq = dec.read_u64(h.wire_type)?
+        } else {
+            dec.skip(h.wire_type)?
+        }
+    }
+    seq
+}`;
+
+const bloodBudgetSnippet = `let opts = omnibuf.DecodeOptions {
+    max_message_bytes: 65_536usize
+    max_depth: 32usize
+    max_elements: 4_096usize
+    max_alloc_bytes: 262_144usize
+}
+
+// Validate untrusted wire bytes against every budget before touching fields
+omnibuf.validate_message(wire, opts)?`;
+
+const bloodOpaqueSnippet = `let op = omnibuf.Opaque.new()
+
+// Jump past earlier fields by byte length and borrow location.city as a Span<u8>
+let city = op.get_nested_string_slice(wire, 9u32, 3u32)?
+assert std.bytes.eq(city, "Frankfurt")
+
+// Splice a new 64-bit sequence counter without decoding sibling fields
+let patched = omnibuf.Encoder.new()
+op.splice_u64(wire, 11u32, 9_876_543_211u64, mut patched)?
+
+// Grow a nested sub-message field in one pass with automatic parent length update
+let grown = omnibuf.Encoder.new()
+op.splice_submsg_field(wire, 9u32, 3u32, new_city_wire, mut grown)?`;
+
+const bloodBlindSnippet = `// Marshal any omnibuf.Message with trailing Field #0 schema metadata
+let wire = omnibuf.marshal_with_options(
+    event,
+    omnibuf.EncodeOptions { self_describing: true },
+)?
+
+// Inspect arbitrary packets with no schema loaded
+let json = omnibuf.decode_blind_json(wire, omnibuf.DecodeOptions.standard())?`;
+
+const bloodFaqItems = [
+  {
+    id: 'blood-faq-caps',
+    question: 'Does omnibuf-blood require host capabilities or std.Unsafe?',
+    paragraphs: [
+      'No. <code>package.blood</code> declares <code>caps: []</code> with zero external dependencies and zero <code>std.Unsafe</code> blocks anywhere in <code>src/</code>. Pure Blood packages can import <code>omnibuf</code> without requesting filesystem, network, or FFI permissions.',
+    ],
+  },
+  {
+    id: 'blood-faq-conformance',
+    question: 'How is wire compatibility verified against other languages?',
+    paragraphs: [
+      'CI runs 513 cross-language conformance cases via <code>conformance-runner</code> across Linux x86_64, Linux arm64, and macOS arm64. That suite tests 1/2/4/9-byte Prefix-Varint encoding, strict UTF-8 rejection via <code>std.bytes.validate_utf8</code>, canonical boolean arrays, <code>MAX_NESTING_DEPTH = 32</code>, and adversarial memory-amplification payloads. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/languages" class="doc-link">language matrix</a> for coverage across all runtimes.',
+    ],
+  },
+  {
+    id: 'blood-faq-blind',
+    question: 'How does blind JSON inspection resolve field names?',
+    paragraphs: [
+      '<code>omnibuf.decode_blind</code> and <code>omnibuf.decode_blind_json</code> scan for <code>Field #0</code> (<code>omnibuf.v1.SchemaMeta</code>) before decoding values, so trailing metadata resolves earlier fields cleanly. Packets without metadata fall back to <code>field_1</code>, <code>field_2</code>, ... and emit RFC 8785 / ES6 floats, Base64 byte strings, and UTF-8 sorted object keys.',
+    ],
+    codeBlock: bloodBlindSnippet,
+    codeLabel: 'Self-Describing Marshal & Blind JSON',
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const bloodFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: bloodFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Blood: Pure Safe Wire Runtime & Opaque Views"
+  description="Pure safe Blood runtime for OmniBuf v1 with zero dependencies, caps: [], single-pass Encoder, bounded Decoder, and zero-decode Opaque views."
+>
+  <Navbar currentPage="blood" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Blood</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Pure safe Blood runtime for OmniBuf v1 DRAFT-1 with zero dependencies, zero FFI, and{' '}
+            <code>caps: []</code>. Encode structs in one pass with reusable{' '}
+            <a href="#encoder-decoder" class="doc-link">
+              <code>Encoder</code> and <code>Decoder</code>
+            </a>{' '}
+            buffers, guard untrusted inputs with{' '}
+            <a href="#decode-budgets" class="doc-link">
+              explicit <code>DecodeOptions</code> budgets
+            </a>
+            , or patch individual fields straight on wire bytes via{' '}
+            <a href="#opaque-views" class="doc-link">
+              <code>Opaque</code> views
+            </a>
+            .
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-blood"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-blood/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              Latest Release &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-w-0 space-y-3">
+          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+              <div class="text-xs font-medium text-paper/70">Add with blood pkg</div>
+              <button
+                id="blood-pkg-copy-btn"
+                type="button"
+                data-copy={bloodPkgAddCommand}
+                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>blood pkg add --name=omnibuf --tag=<span id="blood-pkg-tag">{bloodTag}</span> https://github.com/omnibuf/omnibuf-blood.git</code></pre>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+              <div class="text-xs font-medium text-paper/70">Or declare in package.blood</div>
+              <button
+                id="blood-manifest-copy-btn"
+                type="button"
+                data-copy={bloodPackageSnippet}
+                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="leading-relaxed whitespace-pre"><code>Package &#123;
+    name: "my_service"
+    version: "0.1.0"
+    entry: "my_service.main"
+    deps: [
+        Dep &#123;
+            name: "omnibuf"
+            source: .Git &#123;
+                url: "https://github.com/omnibuf/omnibuf-blood.git"
+                tag: "<span id="blood-manifest-tag">{bloodTag}</span>"
+            &#125;
+        &#125;
+    ]
+&#125;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Zero capabilities, zero FFI, native speed.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Every byte stays inside safe Blood spans and owned buffers while outperforming
+          Blood&apos;s first-party <code>pkg/proto</code> across all six benchmark workloads.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="encoder-decoder"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Single-pass Encoder and zero-copy Span Decoder
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Reuse a single <code>omnibuf.Encoder</code> across messages via{' '}
+              <code>enc.reset()</code> with zero-memset scratch storage and automatic in-place
+              container backpatching. On decode, <code>omnibuf.Decoder</code> reads straight from a
+              borrowed <code>Span&lt;u8&gt;</code>, decodes 1/2/4/9-byte Prefix-Varints inline, and
+              validates UTF-8 with <code>std.bytes.validate_utf8</code>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Encoder &amp; Decoder</div>
+                <button
+                  type="button"
+                  data-copy={bloodCodecSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={bloodCodecSnippet} lang="rust" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.blood} />
+        </div>
+
+        <div
+          id="decode-budgets"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Bounded decoding and shared DecodeBudget
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Untrusted network packets never trigger unbounded allocations. Every{' '}
+              <code>Decoder</code>, recursive validator, and blind parser threads one shared{' '}
+              <code>DecodeBudget</code> across nested sub-messages, arrays, and maps, capping total
+              message size, nesting depth, element count, and cumulative heap bytes.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">DecodeOptions &amp; Validation</div>
+                <button
+                  type="button"
+                  data-copy={bloodBudgetSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={bloodBudgetSnippet} lang="rust" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="opaque-views"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Zero-decode Opaque lookups and single-pass splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>omnibuf.Opaque</code> skips untouched fields by byte length and returns raw{' '}
+              <code>Span&lt;u8&gt;</code> slices straight into the wire buffer. Mutating a single
+              top-level or nested field with <code>splice_u64</code> or{' '}
+              <code>splice_submsg_field</code> writes the updated length header and copies untouched
+              prefix and suffix spans in one pass, avoiding full struct decode and re-encode.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Opaque Lookup &amp; Single-Pass Splice
+                </div>
+                <button
+                  type="button"
+                  data-copy={bloodOpaqueSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={bloodOpaqueSnippet} lang="rust" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="blood-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Blood questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {bloodFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="rust" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(bloodFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="blood" />
+  </main>
+
+  <Footer />
+
+  <script>
+    const pkgTagEl = document.getElementById('blood-pkg-tag');
+    const pkgCopyBtn = document.getElementById('blood-pkg-copy-btn');
+    const manifestTagEl = document.getElementById('blood-manifest-tag');
+    const manifestCopyBtn = document.getElementById('blood-manifest-copy-btn');
+    if (pkgTagEl && pkgCopyBtn && manifestTagEl && manifestCopyBtn) {
+      const isNewer = (candidate: string, current: string) => {
+        const pa = candidate.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+        const pb = current.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) {
+          if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+        }
+        return false;
+      };
+      void (async () => {
+        try {
+          const res = await fetch(
+            'https://api.github.com/repos/omnibuf/omnibuf-blood/releases/latest',
+          );
+          if (!res.ok) return;
+          const data = (await res.json()) as { tag_name?: string };
+          const raw = (data.tag_name ?? '').replace(/^v/, '').trim();
+          if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(raw)) return;
+          const currentVer = (pkgTagEl.textContent ?? '').replace(/^v/, '').trim() || '0.0.0';
+          if (!isNewer(raw, currentVer)) return;
+          const tag = `v${raw}`;
+          pkgTagEl.textContent = tag;
+          manifestTagEl.textContent = tag;
+          pkgCopyBtn.setAttribute(
+            'data-copy',
+            `blood pkg add --name=omnibuf --tag=${tag} https://github.com/omnibuf/omnibuf-blood.git`,
+          );
+          manifestCopyBtn.setAttribute(
+            'data-copy',
+            `Package {\n    name: "my_service"\n    version: "0.1.0"\n    entry: "my_service.main"\n    deps: [\n        Dep {\n            name: "omnibuf"\n            source: .Git {\n                url: "https://github.com/omnibuf/omnibuf-blood.git"\n                tag: "${tag}"\n            }\n        }\n    ]\n}`,
+          );
+        } catch {
+          // Keep build-time version on network failure
+        }
+      })();
+    }
+  </script>
+</Layout>

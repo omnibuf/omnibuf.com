@@ -13,6 +13,7 @@ export type LanguageKey =
   | 'elixir'
   | 'rb'
   | 'zig'
+  | 'blood'
   | 'unity'
   | 'godot'
   | 'luau'
@@ -219,6 +220,19 @@ export const languages: LanguageEntry[] = [
     shortPackage: 'build.zig.zon (Zig)',
     summary:
       'Zero-dependency Zig comptime codecs, @Vector SIMD kernels, and zero-copy Opaque views.',
+    status: 'experimental',
+  },
+  {
+    key: 'blood',
+    category: 'language',
+    label: 'Blood',
+    shortLabel: 'Blood',
+    href: '/blood',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-blood',
+    packageLabel: 'omnibuf',
+    shortPackage: 'blood pkg (caps: [])',
+    summary:
+      'Pure safe Blood runtime with zero capabilities, single-pass Encoder, and zero-decode Opaque views.',
     status: 'experimental',
   },
   {

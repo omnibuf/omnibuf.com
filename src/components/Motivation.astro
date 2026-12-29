@@ -59,6 +59,7 @@ function protobufLabelFor(langKey: string): string {
   if (langKey === 'php') return 'ext-protobuf';
   if (langKey === 'rb') return 'google-protobuf';
   if (langKey === 'zig') return 'zig-protobuf';
+  if (langKey === 'blood') return 'pkg/proto';
   if (langKey === 'gamemaker') return 'protobuf-c';
   if (langKey === 'godot') return 'godobuf';
   if (langKey === 'luau') return 'protoc-gen-luau';
@@ -482,7 +483,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         </h2>
         <!-- prettier-ignore -->
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-          All 19 language and game engine runtimes run against the cross-language conformance suite, so a packet written in Go decodes the same way in Rust, TypeScript, Zig, Unity, or Godot (Editions 2023/2024/2026, malformed inputs, and decode memory limits are tested there too).
+          All 20 language and game engine runtimes run against the cross-language conformance suite, so a packet written in Go decodes the same way in Rust, TypeScript, Zig, Blood, Unity, or Godot (Editions 2023/2024/2026, malformed inputs, and decode memory limits are tested there too).
         </p>
         <!-- prettier-ignore -->
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed">

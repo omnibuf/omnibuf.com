@@ -59,6 +59,7 @@ test('schema-less omnibuf -c and DecodeBlind examples use field_<N> keys', () =>
     'src/pages/elixir.astro',
     'src/pages/rb.astro',
     'src/pages/zig.astro',
+    'src/pages/blood.astro',
     'src/pages/unity.astro',
     'src/pages/godot.astro',
     'src/pages/luau.astro',
@@ -106,7 +107,7 @@ test('Hero and Comparisons scope benchmark widgets, ARIA tab linkage, and clean 
 
   assert.doesNotMatch(benchmarksData, /canonical 11-field/);
   const summaryMatches = [...benchmarksData.matchAll(/heroSummaryHtml:\s*'([^']+)'/g)];
-  assert.equal(summaryMatches.length, 19);
+  assert.equal(summaryMatches.length, 20);
   for (const [, html] of summaryMatches) {
     assert.doesNotMatch(html, /[0-9]+\.[0-9]+x/);
     assert.doesNotMatch(html, /encoded_len/);
@@ -303,6 +304,7 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
     '/elixir',
     '/rb',
     '/zig',
+    '/blood',
     '/unity',
     '/godot',
     '/luau',
@@ -387,6 +389,7 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     ['/elixir', 'dist/elixir.html'],
     ['/rb', 'dist/rb.html'],
     ['/zig', 'dist/zig.html'],
+    ['/blood', 'dist/blood.html'],
     ['/unity', 'dist/unity.html'],
     ['/godot', 'dist/godot.html'],
     ['/luau', 'dist/luau.html'],

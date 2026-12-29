@@ -1,7 +1,8 @@
 ---
 import {
   benchmarksNavPage,
-  languages,
+  gameEngineRuntimes,
+  languageRuntimes,
   languagesNavPage,
   primaryNavPages,
   specNavPage,
@@ -14,9 +15,9 @@ const linkClass =
 
 <footer class="border-t border-ink/15 bg-[#FAF8F2] pt-12 pb-8 px-4 sm:px-6 no-print">
   <div class="max-w-6xl mx-auto">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
       <!-- Brand Lockup -->
-      <div class="md:col-span-5 space-y-3">
+      <div class="lg:col-span-3 space-y-3">
         <a
           href="/"
           class="inline-flex items-center gap-2 font-bold text-base tracking-tight text-ink rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
@@ -31,7 +32,7 @@ const linkClass =
           />
           <span>OmniBuf</span>
         </a>
-        <p class="text-sm text-ink/75 leading-relaxed max-w-[38ch]">
+        <p class="text-sm text-ink/75 leading-relaxed max-w-[30ch]">
           Fast, self-describing binary wire format for <code>.proto</code> schemas and native
           structs.
         </p>
@@ -39,8 +40,8 @@ const linkClass =
       </div>
 
       <!-- Navigation Columns -->
-      <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
-        <div>
+      <div class="lg:col-span-9 grid grid-cols-2 sm:grid-cols-12 gap-x-6 gap-y-8">
+        <div class="order-1 sm:order-1 col-span-1 sm:col-span-2">
           <div class="text-xs font-semibold text-ink/65 mb-3">Documentation</div>
           <ul class="space-y-2">
             {primaryNavPages.map((p) => (
@@ -63,7 +64,7 @@ const linkClass =
           </ul>
         </div>
 
-        <div>
+        <div class="order-3 sm:order-2 col-span-2 sm:col-span-5">
           <div class="text-xs font-semibold text-ink/65 mb-3">
             <a
               href={languagesNavPage.href}
@@ -72,8 +73,8 @@ const linkClass =
               Languages
             </a>
           </div>
-          <ul class="grid grid-cols-2 gap-x-4 gap-y-2">
-            {languages.map((lang) => (
+          <ul class="grid grid-cols-3 gap-x-4 gap-y-2">
+            {languageRuntimes.map((lang) => (
               <li>
                 <a href={lang.href} class={linkClass}>
                   {lang.shortLabel}
@@ -83,9 +84,29 @@ const linkClass =
           </ul>
         </div>
 
-        <div class="col-span-2 sm:col-span-1">
-          <div class="text-xs font-semibold text-ink/65 mb-3">Tooling &amp; Community</div>
+        <div class="order-2 sm:order-3 col-span-1 sm:col-span-2">
+          <div class="text-xs font-semibold text-ink/65 mb-3">
+            <a
+              href={languagesNavPage.href}
+              class="hover:text-[#FF4F18] hover:underline underline-offset-4 transition-colors"
+            >
+              Game Engines
+            </a>
+          </div>
           <ul class="space-y-2">
+            {gameEngineRuntimes.map((lang) => (
+              <li>
+                <a href={lang.href} class={linkClass}>
+                  {lang.shortLabel}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="order-4 sm:order-4 col-span-2 sm:col-span-3">
+          <div class="text-xs font-semibold text-ink/65 mb-3">Tooling &amp; Community</div>
+          <ul class="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-2">
             {toolingPages.map((tool) => (
               <li>
                 <a href={tool.href} class={linkClass}>

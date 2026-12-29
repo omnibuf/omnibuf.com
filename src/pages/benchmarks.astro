@@ -40,7 +40,7 @@ function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
   if (candidates.length === 0) return undefined;
   return (
     candidates.find((r) =>
-      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
+      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|pkg\/proto|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
         r.name,
       ),
     ) ?? candidates[0]
@@ -216,8 +216,8 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
 ---
 
 <Layout
-  title="Benchmarks & Methodology Across 19 Runtimes | OmniBuf"
-  description="Cross-language OmniBuf benchmarks across 14 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), plus full methodology."
+  title="Benchmarks & Methodology Across 20 Runtimes | OmniBuf"
+  description="Cross-language OmniBuf benchmarks across 15 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), plus full methodology."
 >
   <Navbar currentPage="benchmarks" />
 
