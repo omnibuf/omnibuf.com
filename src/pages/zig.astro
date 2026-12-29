@@ -8,7 +8,7 @@ import Footer from '../components/Footer.astro';
 import { defaultTypeMappings } from '../data/typeMappings';
 
 const zigFetchCommand =
-  'zig fetch --save https://github.com/omnibuf/omnibuf-zig/archive/refs/tags/v0.1.0.tar.gz';
+  'zig fetch --save https://github.com/omnibuf/omnibuf-zig/releases/latest/download/omnibuf-zig.tar.gz';
 
 const zigBuildSnippet = `const omnibuf_dep = b.dependency("omnibuf", .{
     .target = target,
