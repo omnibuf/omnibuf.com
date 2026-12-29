@@ -1,5 +1,23 @@
 export type LanguageKey =
-  'go' | 'es' | 'rs' | 'py' | 'cpp' | 'nano' | 'java' | 'cs' | 'swift' | 'dart' | 'php' | 'elixir';
+  | 'go'
+  | 'es'
+  | 'rs'
+  | 'py'
+  | 'cpp'
+  | 'nano'
+  | 'java'
+  | 'cs'
+  | 'swift'
+  | 'dart'
+  | 'php'
+  | 'elixir'
+  | 'rb'
+  | 'zig'
+  | 'unity'
+  | 'godot'
+  | 'luau'
+  | 'gamemaker'
+  | 'unreal';
 
 export type ToolingPageKey =
   'tooling' | 'tooling-cli' | 'tooling-editors' | 'tooling-devtools' | 'tooling-traffic';
@@ -17,6 +35,7 @@ export type PageKey =
 
 export interface LanguageEntry {
   key: LanguageKey;
+  category: 'language' | 'game';
   label: string;
   shortLabel: string;
   href: string;
@@ -30,6 +49,7 @@ export interface LanguageEntry {
 export const languages: LanguageEntry[] = [
   {
     key: 'go',
+    category: 'language',
     label: 'Go',
     shortLabel: 'Go',
     href: '/go',
@@ -41,6 +61,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'es',
+    category: 'language',
     label: 'TypeScript / JS',
     shortLabel: 'TS / JS',
     href: '/es',
@@ -53,6 +74,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'rs',
+    category: 'language',
     label: 'Rust',
     shortLabel: 'Rust',
     href: '/rs',
@@ -64,6 +86,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'py',
+    category: 'language',
     label: 'Python',
     shortLabel: 'Python',
     href: '/py',
@@ -76,6 +99,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'cpp',
+    category: 'language',
     label: 'C++',
     shortLabel: 'C++',
     href: '/cpp',
@@ -88,6 +112,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'nano',
+    category: 'language',
     label: 'C (Nano)',
     shortLabel: 'C99',
     href: '/nano',
@@ -100,6 +125,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'java',
+    category: 'language',
     label: 'Java',
     shortLabel: 'Java',
     href: '/java',
@@ -111,6 +137,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'cs',
+    category: 'language',
     label: 'C# / .NET',
     shortLabel: 'C#',
     href: '/cs',
@@ -122,6 +149,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'swift',
+    category: 'language',
     label: 'Swift',
     shortLabel: 'Swift',
     href: '/swift',
@@ -133,6 +161,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'dart',
+    category: 'language',
     label: 'Dart',
     shortLabel: 'Dart',
     href: '/dart',
@@ -144,6 +173,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'php',
+    category: 'language',
     label: 'PHP',
     shortLabel: 'PHP',
     href: '/php',
@@ -155,6 +185,7 @@ export const languages: LanguageEntry[] = [
   },
   {
     key: 'elixir',
+    category: 'language',
     label: 'Elixir',
     shortLabel: 'Elixir',
     href: '/elixir',
@@ -165,7 +196,100 @@ export const languages: LanguageEntry[] = [
       'Compile-time OmniBuf.Schema DSL, elixir-protobuf support, and Rustler NIF acceleration.',
     status: 'experimental',
   },
+  {
+    key: 'rb',
+    category: 'language',
+    label: 'Ruby',
+    shortLabel: 'Ruby',
+    href: '/rb',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-rb',
+    packageLabel: 'omnibuf',
+    shortPackage: 'RubyGems (Ruby 3.3+)',
+    summary: 'Declarative Message DSL, google-protobuf bridge, and prebuilt Rust native SIMD gems.',
+    status: 'experimental',
+  },
+  {
+    key: 'zig',
+    category: 'language',
+    label: 'Zig',
+    shortLabel: 'Zig',
+    href: '/zig',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-zig',
+    packageLabel: 'omnibuf-zig',
+    shortPackage: 'build.zig.zon (Zig)',
+    summary:
+      'Zero-dependency Zig comptime codecs, @Vector SIMD kernels, and zero-copy Opaque views.',
+    status: 'experimental',
+  },
+  {
+    key: 'unity',
+    category: 'game',
+    label: 'Unity',
+    shortLabel: 'Unity',
+    href: '/unity',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-unity',
+    packageLabel: 'com.omnibuf.unity',
+    shortPackage: 'UPM & NuGet (IL2CPP)',
+    summary:
+      'IL2CPP-safe netstandard2.1 core, Roslyn source generator, Unity math codecs, and .obuf importer.',
+    status: 'experimental',
+  },
+  {
+    key: 'godot',
+    category: 'game',
+    label: 'Godot',
+    shortLabel: 'Godot',
+    href: '/godot',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-godot',
+    packageLabel: 'addons/omnibuf',
+    shortPackage: 'Godot 4 Addon + GDExt',
+    summary:
+      'C++20 SIMD GDExtension and pure GDScript runtime with Variant codecs and .obuf resources.',
+    status: 'experimental',
+  },
+  {
+    key: 'luau',
+    category: 'game',
+    label: 'Luau / Lua',
+    shortLabel: 'Luau',
+    href: '/luau',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-luau',
+    packageLabel: 'omnibuf/omnibuf',
+    shortPackage: 'Pesde, LuaRocks, Roblox',
+    summary:
+      'Strict --!native Luau buffer runtime for Roblox and Lune plus a Lua 5.4 shim for Love2D and Defold.',
+    status: 'experimental',
+  },
+  {
+    key: 'gamemaker',
+    category: 'game',
+    label: 'GameMaker',
+    shortLabel: 'GameMaker',
+    href: '/gamemaker',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-gamemaker',
+    packageLabel: 'omnibuf-gamemaker.yymps',
+    shortPackage: '.yymps + C99 Native',
+    summary:
+      'Pure GML struct and buffer runtime plus an ISO C99 SIMD native extension bundled as a .yymps package.',
+    status: 'experimental',
+  },
+  {
+    key: 'unreal',
+    category: 'game',
+    label: 'Unreal Engine',
+    shortLabel: 'Unreal',
+    href: '/unreal',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-unreal',
+    packageLabel: 'OmniBuf.uplugin',
+    shortPackage: 'UE 5.3+ C++20 Plugin',
+    summary:
+      'UE5 C++20 plugin with SIMD FString adapters, TArray/TMap traits, SaveGame helpers, and Blueprints.',
+    status: 'experimental',
+  },
 ];
+
+export const languageRuntimes = languages.filter((l) => l.category === 'language');
+export const gameEngineRuntimes = languages.filter((l) => l.category === 'game');
 
 export const primaryNavPages = [
   { href: '/', key: 'home', label: 'Overview' },

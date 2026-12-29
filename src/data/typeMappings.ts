@@ -1,4 +1,5 @@
 import type { TypeMappingRow } from '../components/TypeMappingTable.astro';
+import type { LanguageKey } from './languages';
 
 export interface LanguageTypeMapping {
   title: string;
@@ -7,10 +8,7 @@ export interface LanguageTypeMapping {
   noteHtml: string;
 }
 
-export const defaultTypeMappings: Record<
-  'go' | 'es' | 'rs' | 'py' | 'cpp' | 'nano' | 'java' | 'cs' | 'swift' | 'dart' | 'php' | 'elixir',
-  LanguageTypeMapping
-> = {
+export const defaultTypeMappings: Record<LanguageKey, LanguageTypeMapping> = {
   go: {
     title: 'Go type defaults',
     nativeLabel: 'Go type',
@@ -234,5 +232,143 @@ export const defaultTypeMappings: Record<
     ],
     noteHtml:
       'Each <code>field</code> declaration in <code>use OmniBuf.Schema</code> picks its wire type explicitly (<code>:uint32</code>, <code>:uint64</code>, <code>:sint32</code>, <code>:sint64</code>, <code>:fixed32</code>, <code>:sfixed32</code>, <code>:fixed64</code>, <code>:sfixed64</code>, <code>:float</code>, <code>:double</code>, <code>:string</code>, <code>:bytes</code>). Fields set to <code>nil</code> are omitted on encode.',
+  },
+  rb: {
+    title: 'Ruby type mapping',
+    nativeLabel: 'Ruby type',
+    rows: [
+      { nativeType: 'Integer (:uint32 / :uint64)', protoType: 'uint32 / uint64' },
+      { nativeType: 'Integer (:sint32 / :sint64)', protoType: 'sint32 / sint64' },
+      {
+        nativeType: 'Integer (:fixed32 / :sfixed32 / :fixed64 / :sfixed64)',
+        protoType: 'fixed32 / sfixed32 / fixed64 / sfixed64',
+      },
+      { nativeType: 'true / false (:bool)', protoType: 'bool' },
+      { nativeType: 'Float (:float / :double)', protoType: 'float / double' },
+      { nativeType: 'String (:string)', protoType: 'string' },
+      { nativeType: 'String (ASCII-8BIT, :bytes)', protoType: 'bytes' },
+      { nativeType: 'Integer / Symbol (:enum)', protoType: 'enum' },
+      { nativeType: 'OmniBuf::Message (:message)', protoType: 'message' },
+      { nativeType: 'Array<T> (repeated: true)', protoType: 'repeated T' },
+      { nativeType: 'Hash<K, V> (:map)', protoType: 'map<K, V>' },
+    ],
+    noteHtml:
+      'Each <code>field</code> declaration in <code>OmniBuf::Message</code> selects its wire type explicitly. Recursive message fields accept <code>class_name: :self</code>, and attributes left <code>nil</code> are skipped on encode.',
+  },
+  zig: {
+    title: 'Zig comptime type defaults',
+    nativeLabel: 'Zig type',
+    rows: [
+      { nativeType: 'u8, u16, u32 / u64', protoType: 'uint32 / uint64' },
+      { nativeType: 'i8, i16, i32 / i64', protoType: 'sint32 / sint64' },
+      { nativeType: 'bool', protoType: 'bool' },
+      { nativeType: 'f32 / f64', protoType: 'float / double' },
+      { nativeType: '[]const u8', protoType: 'string (or bytes via .wire = .bytes)' },
+      { nativeType: 'enum', protoType: 'enum' },
+      { nativeType: 'struct (with omnibuf_fields)', protoType: 'message' },
+      { nativeType: '[]const T', protoType: 'repeated T' },
+      { nativeType: '[]const MapEntry(K, V)', protoType: 'map<K, V>' },
+      { nativeType: '?T', protoType: 'optional T' },
+    ],
+    noteHtml:
+      'Pass <code>.wire = omnibuf.WireOverride.fixed32</code>, <code>.fixed64</code>, <code>.sfixed32</code>, <code>.sfixed64</code>, <code>.uint</code>, <code>.sint</code>, or <code>.bytes</code> inside <code>pub const omnibuf_fields</code>. Optional fields (<code>?T</code>) omit <code>null</code> on encode.',
+  },
+  unity: {
+    title: 'Unity C# type defaults',
+    nativeLabel: 'Unity / C# type',
+    rows: [
+      { nativeType: 'byte, ushort, uint / ulong', protoType: 'uint32 / uint64' },
+      { nativeType: 'sbyte, short, int / long', protoType: 'sint32 / sint64' },
+      { nativeType: 'bool', protoType: 'bool' },
+      { nativeType: 'float / double', protoType: 'float / double' },
+      { nativeType: 'string / byte[]', protoType: 'string / bytes' },
+      { nativeType: 'enum', protoType: 'enum' },
+      { nativeType: 'Vector2, Vector3, Vector4, Quaternion', protoType: 'message (Unity math)' },
+      { nativeType: 'Color, Color32, Bounds, Rect', protoType: 'message (Unity math)' },
+      { nativeType: '[OmniBufMessage] partial struct / class', protoType: 'message' },
+      { nativeType: 'T[], List<T>', protoType: 'repeated T' },
+      { nativeType: 'Dictionary<K, V>', protoType: 'map<K, V>' },
+    ],
+    noteHtml:
+      '<code>[OmniBufMessage]</code> and <code>[OmniBufField]</code> run through a <code>netstandard2.0</code> Roslyn source generator at compile time so IL2CPP and AOT builds never need runtime reflection emit. Override integer widths with <code>Wire = OmniBufWireType.Fixed32</code>, <code>Fixed64</code>, <code>Sfixed32</code>, or <code>Sfixed64</code>.',
+  },
+  godot: {
+    title: 'Godot 4 Variant type mapping',
+    nativeLabel: 'Godot type',
+    rows: [
+      { nativeType: 'int (uint / sint / fixed)', protoType: 'uint64 / sint64 / fixed64' },
+      { nativeType: 'bool', protoType: 'bool' },
+      { nativeType: 'float (float32 / float64)', protoType: 'float / double' },
+      { nativeType: 'String', protoType: 'string' },
+      { nativeType: 'PackedByteArray', protoType: 'bytes' },
+      { nativeType: 'Vector2, Vector3, Vector4, Quaternion', protoType: 'message (Variant codec)' },
+      { nativeType: 'Color, Transform3D', protoType: 'message (Variant codec)' },
+      { nativeType: 'Dictionary', protoType: 'message / map' },
+      { nativeType: 'Array, Packed*Array', protoType: 'repeated T' },
+    ],
+    noteHtml:
+      '<code>OmniBufEncoder</code> and <code>OmniBufVariant</code> encode Godot <code>Dictionary</code>, <code>PackedByteArray</code>, and built-in math types directly. Both the pure GDScript runtime and the C++20 SIMD <code>OmniBufNative</code> GDExtension emit identical wire bytes.',
+  },
+  luau: {
+    title: 'Luau / Lua schema type mapping',
+    nativeLabel: 'Luau / Lua type',
+    rows: [
+      {
+        nativeType: 'number (uint32 / sint32 / fixed32 / sfixed32)',
+        protoType: 'uint32 / sint32 / fixed32 / sfixed32',
+      },
+      { nativeType: 'U64 / I64 pair (hi, lo)', protoType: 'uint64 / sint64 / fixed64 / sfixed64' },
+      { nativeType: 'boolean', protoType: 'bool' },
+      { nativeType: 'number (float / double)', protoType: 'float / double' },
+      { nativeType: 'string', protoType: 'string' },
+      { nativeType: 'buffer / string (bytes)', protoType: 'bytes' },
+      {
+        nativeType: 'Vector2, Vector3, CFrame, Color3, UDim2',
+        protoType: 'message (Roblox adapter)',
+      },
+      { nativeType: '{ [string]: any } (defineSchema)', protoType: 'message' },
+      { nativeType: '{ T } (repeated)', protoType: 'repeated T' },
+      { nativeType: '{ [K]: V } (map)', protoType: 'map<K, V>' },
+    ],
+    noteHtml:
+      'Luau numbers are IEEE-754 doubles with 53-bit integer precision, so 64-bit fields use exact <code>hi</code>/<code>lo</code> 32-bit pairs via <code>u64FromDecimal</code> or <code>u64FromNumber</code>. On Love2D and Defold, <code>lua/compat_buffer.lua</code> polyfills Luau&apos;s <code>buffer</code> and <code>bit32</code> APIs.',
+  },
+  gamemaker: {
+    title: 'GameMaker GML type mapping',
+    nativeLabel: 'GML type',
+    rows: [
+      { nativeType: 'real / int64 (uint / sint / fixed)', protoType: 'uint64 / sint64 / fixed64' },
+      { nativeType: 'bool', protoType: 'bool' },
+      { nativeType: 'real (float32 / float64)', protoType: 'float / double' },
+      { nativeType: 'string', protoType: 'string' },
+      { nativeType: 'buffer', protoType: 'bytes' },
+      { nativeType: 'struct ({ ... })', protoType: 'message' },
+      { nativeType: 'array ([ ... ])', protoType: 'repeated T' },
+    ],
+    noteHtml:
+      '<code>omnibuf_encode_struct</code> writes GML structs straight into a GameMaker <code>buffer</code> with optional <code>Field #0</code> names, while <code>OmniBufEncoder</code> picks explicit integer widths (<code>write_uint</code>, <code>write_sint</code>, <code>write_fixed32</code>, <code>write_fixed64</code>).',
+  },
+  unreal: {
+    title: 'Unreal Engine 5 C++20 type defaults',
+    nativeLabel: 'UE5 C++20 type',
+    rows: [
+      { nativeType: 'uint8 .. uint32 / uint64', protoType: 'uint32 / uint64' },
+      { nativeType: 'int8 .. int32 / int64', protoType: 'sint32 / sint64' },
+      { nativeType: 'bool', protoType: 'bool' },
+      { nativeType: 'float / double', protoType: 'float / double' },
+      { nativeType: 'FString, FName', protoType: 'string' },
+      { nativeType: 'TArray<uint8>', protoType: 'bytes' },
+      {
+        nativeType: 'FVector, FVector2D, FVector4, FQuat, FRotator',
+        protoType: 'message (UE5 adapter)',
+      },
+      { nativeType: 'FTransform, FColor, FLinearColor, FGuid', protoType: 'message (UE5 adapter)' },
+      { nativeType: 'StructTraits<T> struct', protoType: 'message' },
+      { nativeType: 'TArray<T>', protoType: 'repeated T' },
+      { nativeType: 'TMap<K, V>', protoType: 'map<K, V>' },
+      { nativeType: 'TOptional<T>, TUniquePtr<T>', protoType: 'optional T' },
+    ],
+    noteHtml:
+      '<code>OmniBufUnrealAdapters.h</code> binds UE5 containers and math types straight to <code>omnibuf::StructTraits&lt;T&gt;</code>. <code>FString</code> validates UTF-16/UTF-32 surrogate pairs into strict UTF-8 on encode, and <code>TMap</code> supports deterministic UTF-8 byte-order sorting.',
   },
 };

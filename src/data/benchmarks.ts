@@ -1230,6 +1230,881 @@ export const nanoBenchmarkCategories: BenchmarkCategory[] = [
   },
 ];
 
+// Ruby results from omnibuf-rb/testdata/benchmarks.json (Ruby 3.4.4, Apple M1 Pro)
+export const rbBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 32000,
+    methodology:
+      'Serializes PeerUpdate into a binary Ruby string across the prebuilt Rust native extension, google-protobuf (C ext), stdlib JSON, and pure-Ruby OmniBuf.',
+    rows: [
+      { name: 'google-protobuf (C ext)', val: 504, ops: '1,982,429 ops/s', sizeBytes: 341 },
+      {
+        name: 'OmniBuf (Native Rust Ext)',
+        val: 819,
+        ops: '1,221,244 ops/s',
+        sizeBytes: 365,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'JSON (stdlib)', val: 1140, ops: '877,131 ops/s', sizeBytes: 803 },
+      {
+        name: 'OmniBuf (Pure Ruby)',
+        val: 29867,
+        ops: '33,482 ops/s',
+        sizeBytes: 365,
+        highlight: true,
+      },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 65000,
+    methodology: 'Decodes raw bytes into a fresh Ruby PeerUpdate instance and reads all 11 fields.',
+    rows: [
+      {
+        name: 'OmniBuf (Native Rust Ext)',
+        val: 3571,
+        ops: '280,021 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'JSON (stdlib)', val: 4884, ops: '204,738 ops/s' },
+      { name: 'google-protobuf (C ext)', val: 11094, ops: '90,139 ops/s' },
+      { name: 'OmniBuf (Pure Ruby)', val: 61895, ops: '16,156 ops/s', highlight: true },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 12000,
+    methodology: 'Reads a nested city string via OmniBuf::Opaque header hopping vs full decode.',
+    rows: [
+      {
+        name: 'OmniBuf (Native Rust Ext)',
+        val: 668,
+        ops: '1,495,999 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'google-protobuf (C ext)', val: 2091, ops: '478,305 ops/s' },
+      { name: 'JSON (stdlib)', val: 3168, ops: '315,610 ops/s' },
+      { name: 'OmniBuf (Pure Ruby)', val: 10862, ops: '92,061 ops/s', highlight: true },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 30000,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter via OmniBuf::Opaque vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Native Rust Ext)',
+        val: 1153,
+        ops: '867,529 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'google-protobuf (C ext)', val: 2769, ops: '361,179 ops/s' },
+      { name: 'JSON (stdlib)', val: 4480, ops: '223,193 ops/s' },
+      { name: 'OmniBuf (Pure Ruby)', val: 27859, ops: '35,896 ops/s', highlight: true },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 42000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (Native Rust Ext)',
+        val: 2558,
+        ops: '390,865 ops/s',
+        sizeBytes: 39255,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'google-protobuf (C ext)', val: 2858, ops: '349,879 ops/s', sizeBytes: 39227 },
+      { name: 'JSON (stdlib)', val: 6065, ops: '164,874 ops/s', sizeBytes: 39681 },
+      {
+        name: 'OmniBuf (Pure Ruby)',
+        val: 38798,
+        ops: '25,774 ops/s',
+        sizeBytes: 39255,
+        highlight: true,
+      },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 40000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Native Rust Ext)',
+        val: 3607,
+        ops: '277,240 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'google-protobuf (C ext)', val: 7853, ops: '127,333 ops/s' },
+      { name: 'JSON (stdlib)', val: 16618, ops: '60,177 ops/s' },
+      { name: 'OmniBuf (Pure Ruby)', val: 36485, ops: '27,409 ops/s', highlight: true },
+    ],
+  },
+];
+
+// Zig results from omnibuf-zig/testdata/benchmarks.json (Zig 0.17.1 ReleaseFast, Apple M1 Pro)
+export const zigBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 1400,
+    methodology:
+      'Serializes PeerUpdate in Zig ReleaseFast using comptime struct codecs and @Vector SIMD against an in-tree LEB128 Protobuf wire codec and std.json.',
+    rows: [
+      {
+        name: 'OmniBuf (Zig Comptime)',
+        val: 108,
+        ops: '9,288,651 ops/s',
+        sizeBytes: 366,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 288, ops: '3,472,195 ops/s', sizeBytes: 341 },
+      { name: 'JSON (std.json)', val: 1166, ops: '857,302 ops/s', sizeBytes: 824 },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 2700,
+    methodology:
+      'Decodes raw wire bytes into a Zig PeerUpdate struct and reads all 11 fields into a checksum.',
+    rows: [
+      {
+        name: 'OmniBuf (Zig Comptime)',
+        val: 124,
+        ops: '8,080,469 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 190, ops: '5,263,619 ops/s' },
+      { name: 'JSON (std.json)', val: 2406, ops: '415,582 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 2700,
+    methodology:
+      'Borrows a nested city slice via zero-copy Opaque header hopping vs full message decode.',
+    rows: [
+      {
+        name: 'OmniBuf (Zig Comptime)',
+        val: 44,
+        ops: '22,717,387 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 188, ops: '5,316,590 ops/s' },
+      { name: 'JSON (std.json)', val: 2404, ops: '415,900 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 4000,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter in place via Opaque vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Zig Comptime)',
+        val: 81,
+        ops: '12,281,562 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 488, ops: '2,047,368 ops/s' },
+      { name: 'JSON (std.json)', val: 3634, ops: '275,215 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 32000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B length header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (Zig Comptime)',
+        val: 1233,
+        ops: '811,259 ops/s',
+        sizeBytes: 39256,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 1972, ops: '507,017 ops/s', sizeBytes: 39227 },
+      { name: 'JSON (std.json)', val: 28617, ops: '34,944 ops/s', sizeBytes: 39702 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 30000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Zig Comptime)',
+        val: 653,
+        ops: '1,531,196 ops/s',
+        sizeBytes: 21935,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 2330, ops: '429,175 ops/s', sizeBytes: 21923 },
+      { name: 'JSON (std.json)', val: 27122, ops: '36,870 ops/s', sizeBytes: 23935 },
+    ],
+  },
+];
+
+// Unity results from omnibuf-unity/testdata/benchmarks.json (.NET 8.0.29, Apple M1 Pro)
+export const unityBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 1100,
+    methodology:
+      'Serializes PeerUpdate with the IL2CPP-safe Roslyn source generator into a fresh byte[] against MessagePack-CSharp, Google.Protobuf, and System.Text.Json.',
+    rows: [
+      {
+        name: 'OmniBuf (Source Generated)',
+        val: 178,
+        ops: '5,603,885 ops/s',
+        sizeBytes: 366,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'MessagePack-CSharp', val: 289, ops: '3,454,963 ops/s', sizeBytes: 626 },
+      { name: 'Google.Protobuf', val: 572, ops: '1,746,976 ops/s', sizeBytes: 341 },
+      { name: 'System.Text.Json', val: 940, ops: '1,063,432 ops/s', sizeBytes: 803 },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 2800,
+    methodology:
+      'Decodes ReadOnlySpan<byte> into a fresh PeerUpdate struct and reads all 11 fields.',
+    rows: [
+      {
+        name: 'OmniBuf (Source Generated)',
+        val: 372,
+        ops: '2,690,262 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'MessagePack-CSharp', val: 856, ops: '1,167,925 ops/s' },
+      { name: 'Google.Protobuf', val: 894, ops: '1,118,330 ops/s' },
+      { name: 'System.Text.Json', val: 2523, ops: '396,283 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 2800,
+    methodology:
+      'Reads a nested city string via generated OmniBufOpaque header hopping vs full message decode.',
+    rows: [
+      {
+        name: 'OmniBuf (Opaque)',
+        val: 77,
+        ops: '13,016,269 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'OmniBuf (Source Generated)', val: 322, ops: '3,107,778 ops/s', highlight: true },
+      { name: 'MessagePack-CSharp', val: 795, ops: '1,257,661 ops/s' },
+      { name: 'Google.Protobuf', val: 823, ops: '1,214,385 ops/s' },
+      { name: 'System.Text.Json', val: 2457, ops: '407,038 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 3800,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter via OmniBufOpaque vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Opaque)',
+        val: 237,
+        ops: '4,222,151 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'OmniBuf (Source Generated)', val: 521, ops: '1,920,101 ops/s', highlight: true },
+      { name: 'MessagePack-CSharp', val: 1126, ops: '888,000 ops/s' },
+      { name: 'Google.Protobuf', val: 1522, ops: '657,227 ops/s' },
+      { name: 'System.Text.Json', val: 3476, ops: '287,684 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 24000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (Source Generated)',
+        val: 3513,
+        ops: '284,689 ops/s',
+        sizeBytes: 39256,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'MessagePack-CSharp', val: 3736, ops: '267,632 ops/s', sizeBytes: 39508 },
+      { name: 'System.Text.Json', val: 7127, ops: '140,306 ops/s', sizeBytes: 39681 },
+      { name: 'Google.Protobuf', val: 21355, ops: '46,827 ops/s', sizeBytes: 39227 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 19000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Opaque)',
+        val: 2219,
+        ops: '450,741 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'OmniBuf (Source Generated)', val: 3812, ops: '262,309 ops/s', highlight: true },
+      { name: 'MessagePack-CSharp', val: 5815, ops: '171,970 ops/s' },
+      { name: 'System.Text.Json', val: 15954, ops: '62,679 ops/s' },
+      { name: 'Google.Protobuf', val: 17006, ops: '58,801 ops/s' },
+    ],
+  },
+];
+
+// Godot 4 results from omnibuf-godot/testdata/benchmarks.json (Godot 4.7.2, Apple M1 Pro)
+export const godotBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 30000,
+    methodology:
+      'Serializes a Godot Dictionary PeerUpdate payload into a PackedByteArray across the C++20 SIMD GDExtension, Godot var_to_bytes, Godot JSON, GDScript Protobuf wire codec, and pure GDScript OmniBuf.',
+    rows: [
+      {
+        name: 'OmniBuf (GDExtension Native)',
+        val: 1438,
+        ops: '695,609 ops/s',
+        sizeBytes: 366,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Godot var_to_bytes', val: 5375, ops: '186,048 ops/s', sizeBytes: 1200 },
+      { name: 'Godot JSON', val: 15659, ops: '63,863 ops/s', sizeBytes: 803 },
+      { name: 'Protobuf (GDScript Wire)', val: 25851, ops: '38,683 ops/s', sizeBytes: 341 },
+      {
+        name: 'OmniBuf (GDScript)',
+        val: 27401,
+        ops: '36,495 ops/s',
+        sizeBytes: 366,
+        highlight: true,
+      },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 60000,
+    methodology:
+      'Decodes a PackedByteArray into a Godot Dictionary and reads all 11 fields in GDScript.',
+    rows: [
+      {
+        name: 'OmniBuf (GDExtension Native)',
+        val: 16317,
+        ops: '61,286 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Godot var_to_bytes', val: 18969, ops: '52,717 ops/s' },
+      { name: 'OmniBuf (GDScript)', val: 28834, ops: '34,681 ops/s', highlight: true },
+      { name: 'Godot JSON', val: 29667, ops: '33,708 ops/s' },
+      { name: 'Protobuf (GDScript Wire)', val: 55629, ops: '17,976 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 46000,
+    methodology:
+      'Reads a nested city string straight from a PackedByteArray via Opaque header hopping vs full Variant or JSON decode.',
+    rows: [
+      {
+        name: 'OmniBuf (GDExtension Native)',
+        val: 221,
+        ops: '4,519,161 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Godot var_to_bytes', val: 5966, ops: '167,617 ops/s' },
+      { name: 'OmniBuf (GDScript)', val: 7627, ops: '131,114 ops/s', highlight: true },
+      { name: 'Godot JSON', val: 16366, ops: '61,102 ops/s' },
+      { name: 'Protobuf (GDScript Wire)', val: 42877, ops: '23,322 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 72000,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter in place via OmniBufNative / OmniBufOpaque vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (GDExtension Native)',
+        val: 424,
+        ops: '2,361,164 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Godot var_to_bytes', val: 11469, ops: '87,194 ops/s' },
+      { name: 'OmniBuf (GDScript)', val: 13189, ops: '75,823 ops/s', highlight: true },
+      { name: 'Godot JSON', val: 34820, ops: '28,719 ops/s' },
+      { name: 'Protobuf (GDScript Wire)', val: 68354, ops: '14,630 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 165000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (GDExtension Native)',
+        val: 7474,
+        ops: '133,806 ops/s',
+        sizeBytes: 39256,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Godot var_to_bytes', val: 81997, ops: '12,196 ops/s', sizeBytes: 40076 },
+      { name: 'Protobuf (GDScript Wire)', val: 104313, ops: '9,587 ops/s', sizeBytes: 39227 },
+      {
+        name: 'OmniBuf (GDScript)',
+        val: 116513,
+        ops: '8,583 ops/s',
+        sizeBytes: 39256,
+        highlight: true,
+      },
+      { name: 'Godot JSON', val: 155126, ops: '6,446 ops/s', sizeBytes: 39681 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 325000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (GDExtension Native)',
+        val: 4437,
+        ops: '225,380 ops/s',
+        sizeBytes: 21935,
+        highlight: true,
+        baseline: true,
+      },
+      {
+        name: 'OmniBuf (GDScript)',
+        val: 82191,
+        ops: '12,167 ops/s',
+        sizeBytes: 21935,
+        highlight: true,
+      },
+      { name: 'Godot var_to_bytes', val: 85910, ops: '11,640 ops/s', sizeBytes: 25640 },
+      { name: 'Godot JSON', val: 213361, ops: '4,687 ops/s', sizeBytes: 24064 },
+      { name: 'Protobuf (GDScript Wire)', val: 309853, ops: '3,227 ops/s', sizeBytes: 21923 },
+    ],
+  },
+];
+
+// Luau results from omnibuf-luau/testdata/benchmarks.json (Luau 0.751 native codegen, Apple M1 Pro)
+export const luauBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 8000,
+    methodology:
+      'Serializes PeerUpdate into a native Luau buffer under --!native codegen against a Luau LEB128 Protobuf wire codec and JSON.',
+    rows: [
+      {
+        name: 'OmniBuf (Luau buffer)',
+        val: 1249,
+        ops: '800,641 ops/s',
+        sizeBytes: 365,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (Luau LEB128 Wire)', val: 4527, ops: '220,897 ops/s', sizeBytes: 341 },
+      { name: 'JSON (Luau)', val: 7279, ops: '137,382 ops/s', sizeBytes: 803 },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 22000,
+    methodology: 'Decodes a Luau buffer into a fresh PeerUpdate table and reads all 11 fields.',
+    rows: [
+      {
+        name: 'OmniBuf (Luau buffer)',
+        val: 1972,
+        ops: '507,099 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (Luau LEB128 Wire)', val: 2500, ops: '400,000 ops/s' },
+      { name: 'JSON (Luau)', val: 20102, ops: '49,746 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 32000,
+    methodology:
+      'Reads a nested city string from a Luau buffer via Opaque header hopping vs full message decode.',
+    rows: [
+      {
+        name: 'OmniBuf (Luau buffer)',
+        val: 462,
+        ops: '2,164,502 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (Luau LEB128 Wire)', val: 3246, ops: '308,071 ops/s' },
+      { name: 'JSON (Luau)', val: 29861, ops: '33,488 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 28000,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter via Opaque vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Luau buffer)',
+        val: 1198,
+        ops: '834,725 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (Luau LEB128 Wire)', val: 6702, ops: '149,209 ops/s' },
+      { name: 'JSON (Luau)', val: 25788, ops: '38,778 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 320000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (Luau buffer)',
+        val: 1742,
+        ops: '574,053 ops/s',
+        sizeBytes: 39255,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (Luau LEB128 Wire)', val: 4825, ops: '207,254 ops/s', sizeBytes: 39227 },
+      { name: 'JSON (Luau)', val: 297171, ops: '3,365 ops/s', sizeBytes: 39681 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 280000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Luau buffer)',
+        val: 1960,
+        ops: '510,204 ops/s',
+        sizeBytes: 21927,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (Luau LEB128 Wire)', val: 28022, ops: '35,686 ops/s', sizeBytes: 21923 },
+      { name: 'JSON (Luau)', val: 256601, ops: '3,897 ops/s', sizeBytes: 23914 },
+    ],
+  },
+];
+
+// GameMaker results from omnibuf-gamemaker/testdata/benchmarks.json (Apple Clang 21.0.0 C99, Apple M1 Pro)
+export const gamemakerBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 2300,
+    methodology:
+      'Serializes PeerUpdate using the ISO C99 native GameMaker extension (libomnibuf_gm) against a C99 LEB128 Protobuf wire codec and JSON.',
+    rows: [
+      {
+        name: 'OmniBuf (GameMaker C99)',
+        val: 144,
+        ops: '6,939,180 ops/s',
+        sizeBytes: 358,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 377, ops: '2,654,341 ops/s', sizeBytes: 341 },
+      { name: 'JSON', val: 2064, ops: '484,545 ops/s', sizeBytes: 821 },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 1200,
+    methodology: 'Decodes wire bytes into a C99 PeerUpdate struct and reads all 11 fields.',
+    rows: [
+      {
+        name: 'OmniBuf (GameMaker C99)',
+        val: 332,
+        ops: '3,011,759 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 433, ops: '2,309,303 ops/s' },
+      { name: 'JSON', val: 1070, ops: '934,851 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 1200,
+    methodology:
+      'Reads a nested city string straight from a buffer via Opaque header hopping vs full message decode.',
+    rows: [
+      {
+        name: 'OmniBuf (GameMaker C99)',
+        val: 51,
+        ops: '19,491,317 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 433, ops: '2,312,037 ops/s' },
+      { name: 'JSON', val: 1063, ops: '940,574 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 3500,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter via Opaque vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (GameMaker C99)',
+        val: 71,
+        ops: '14,017,365 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 811, ops: '1,233,270 ops/s' },
+      { name: 'JSON', val: 3152, ops: '317,285 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 90000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (GameMaker C99)',
+        val: 717,
+        ops: '1,393,964 ops/s',
+        sizeBytes: 39250,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 890, ops: '1,123,776 ops/s', sizeBytes: 39227 },
+      { name: 'JSON', val: 83041, ops: '12,042 ops/s', sizeBytes: 39699 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 60000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (GameMaker C99)',
+        val: 348,
+        ops: '2,873,315 ops/s',
+        sizeBytes: 21893,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 4003, ops: '249,811 ops/s', sizeBytes: 21923 },
+      { name: 'JSON', val: 55340, ops: '18,070 ops/s', sizeBytes: 23932 },
+    ],
+  },
+];
+
+// Unreal Engine 5 results from omnibuf-unreal/testdata/benchmarks.json (Apple Clang 21.0.0 UE5 C++20, Apple M1 Pro)
+export const unrealBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 550,
+    methodology:
+      'Serializes a UE5 PeerUpdate struct (FString, TArray, TMap) into a fresh TArray<uint8> against an in-tree LEB128 Protobuf wire codec and JSON.',
+    rows: [
+      {
+        name: 'OmniBuf (Unreal C++20 Struct)',
+        val: 204,
+        ops: '4,908,533 ops/s',
+        sizeBytes: 366,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 299, ops: '3,346,267 ops/s', sizeBytes: 341 },
+      { name: 'JSON', val: 456, ops: '2,192,570 ops/s', sizeBytes: 803 },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 1800,
+    methodology:
+      'Decodes wire bytes into a fresh UE5 PeerUpdate struct (with FString UTF-8 conversion) and reads all 11 fields.',
+    rows: [
+      {
+        name: 'OmniBuf (Unreal C++20 Struct)',
+        val: 423,
+        ops: '2,361,890 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 954, ops: '1,047,984 ops/s' },
+      { name: 'JSON', val: 1647, ops: '607,306 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 1800,
+    methodology:
+      'Reads a nested city string via zero-copy Opaque header hopping vs full UE5 struct decode.',
+    rows: [
+      {
+        name: 'OmniBuf (Opaque)',
+        val: 58,
+        ops: '17,347,028 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      {
+        name: 'OmniBuf (Unreal C++20 Struct)',
+        val: 418,
+        ops: '2,392,098 ops/s',
+        highlight: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 946, ops: '1,056,990 ops/s' },
+      { name: 'JSON', val: 1632, ops: '612,872 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 2400,
+    methodology:
+      'Checks a nested city string and splices an updated sequence counter via Opaque SaveGame helpers vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Opaque)',
+        val: 223,
+        ops: '4,474,844 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      {
+        name: 'OmniBuf (Unreal C++20 Struct)',
+        val: 641,
+        ops: '1,560,068 ops/s',
+        highlight: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 1271, ops: '787,061 ops/s' },
+      { name: 'JSON', val: 2138, ops: '467,790 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 44000,
+    methodology:
+      'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
+    rows: [
+      {
+        name: 'OmniBuf (Unreal C++20 Struct)',
+        val: 2438,
+        ops: '410,210 ops/s',
+        sizeBytes: 39256,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 27281, ops: '36,656 ops/s', sizeBytes: 39227 },
+      { name: 'JSON', val: 39385, ops: '25,391 ops/s', sizeBytes: 39681 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 34000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Opaque)',
+        val: 876,
+        ops: '1,141,346 ops/s',
+        sizeBytes: 21935,
+        highlight: true,
+        baseline: true,
+      },
+      {
+        name: 'OmniBuf (Unreal C++20 Struct)',
+        val: 4687,
+        ops: '213,334 ops/s',
+        sizeBytes: 21935,
+        highlight: true,
+      },
+      { name: 'Protobuf (LEB128 Wire)', val: 20677, ops: '48,362 ops/s', sizeBytes: 21923 },
+      { name: 'JSON', val: 30389, ops: '32,907 ops/s', sizeBytes: 23914 },
+    ],
+  },
+];
+
 const goSpeedCategories = benchmarkCategories.filter((cat) => cat.unit !== 'B');
 const goEncodeCat = benchmarkCategories.find((cat) => cat.title === 'Full Message Encode Speed');
 const goDecodeCat = benchmarkCategories.find((cat) => cat.title === 'Full Message Decode Speed');
@@ -1255,6 +2130,20 @@ const elixirEncodeCat = elixirBenchmarkCategories[0];
 const elixirDecodeCat = elixirBenchmarkCategories[1];
 const nanoEncodeCat = nanoBenchmarkCategories[0];
 const nanoDecodeCat = nanoBenchmarkCategories[1];
+const rbEncodeCat = rbBenchmarkCategories[0];
+const rbDecodeCat = rbBenchmarkCategories[1];
+const zigEncodeCat = zigBenchmarkCategories[0];
+const zigDecodeCat = zigBenchmarkCategories[1];
+const unityEncodeCat = unityBenchmarkCategories[0];
+const unityDecodeCat = unityBenchmarkCategories[1];
+const godotEncodeCat = godotBenchmarkCategories[0];
+const godotDecodeCat = godotBenchmarkCategories[1];
+const luauEncodeCat = luauBenchmarkCategories[0];
+const luauDecodeCat = luauBenchmarkCategories[1];
+const gamemakerEncodeCat = gamemakerBenchmarkCategories[0];
+const gamemakerDecodeCat = gamemakerBenchmarkCategories[1];
+const unrealEncodeCat = unrealBenchmarkCategories[0];
+const unrealDecodeCat = unrealBenchmarkCategories[1];
 
 const primaryAndCompetitors = (rows: BenchmarkRow[]) =>
   rows.filter((r) => Boolean(r.baseline) || !r.highlight);
@@ -1552,6 +2441,167 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'At <code>-Os</code>, the <code>omnibuf-nano</code> C99 runtime compiles to 12,461 bytes of <code>__TEXT</code> (0 bytes <code>.data</code>/<code>.bss</code>), compared to 11,165 bytes for <code>nanopb</code>. Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-nano/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-nano/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
+  rb: {
+    key: 'rb',
+    label: 'Ruby',
+    shortLabel: 'Ruby',
+    headingPrefix: 'Ruby',
+    href: '/benchmarks?lang=rb',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'google-protobuf (C ext), JSON (stdlib), Pure Ruby',
+    heroSummaryHtml:
+      'With its prebuilt Rust native extension, Ruby decodes <strong>over 3x faster</strong> than <code>google-protobuf</code> (C ext) and beats stdlib JSON on both encode and decode. Opaque views read nested fields <strong>over 3x faster</strong> than Protobuf and splice updates <strong>over 2x faster</strong>. Explore the <a href="/rb" class="doc-link">Ruby runtime</a>.',
+    categories: rbBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(rbEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(rbDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Runtime: Ruby 3.4.4 (+ Rust native ext)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Measured on Ruby 3.4.4 on an Apple M1 Pro Mac comparing the prebuilt Rust SIMD extension (<code>omnibuf_native</code>), pure-Ruby OmniBuf, <code>google-protobuf</code> (C ext), and stdlib <code>JSON</code> across all six <code>PeerUpdate</code> workloads.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-rb/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-rb/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  zig: {
+    key: 'zig',
+    label: 'Zig',
+    shortLabel: 'Zig',
+    headingPrefix: 'Zig',
+    href: '/benchmarks?lang=zig',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'Protobuf (LEB128 Wire), JSON (std.json)',
+    heroSummaryHtml:
+      'In Zig ReleaseFast, comptime OmniBuf codecs encode <strong>over 2x faster</strong> than LEB128 Protobuf and <strong>over 10x faster</strong> than <code>std.json</code>, with full decode finishing <strong>nearly 20x faster</strong> than JSON. Zero-copy views read nested strings <strong>over 4x faster</strong> and splice updates <strong>around 6x faster</strong>. Explore the <a href="/zig" class="doc-link">Zig runtime</a>.',
+    categories: zigBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(zigEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(zigDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Compiler: Zig 0.17.1 (ReleaseFast)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Compiled with Zig 0.17.1 in <code>ReleaseFast</code> mode on an Apple M1 Pro Mac using zero-dependency comptime struct codecs and portable <code>@Vector</code> SIMD kernels against an in-tree LEB128 Protobuf wire codec and <code>std.json</code>.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/src/bench_main.zig" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/bench_main.zig</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  unity: {
+    key: 'unity',
+    label: 'Unity',
+    shortLabel: 'Unity',
+    headingPrefix: 'Unity',
+    href: '/benchmarks?lang=unity',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'MessagePack-CSharp, Google.Protobuf, System.Text.Json',
+    heroSummaryHtml:
+      'The IL2CPP-safe Roslyn source generator for Unity encodes <strong>over 3x faster</strong> and decodes <strong>over 2x faster</strong> than <code>Google.Protobuf</code>, while beating MessagePack-CSharp across all six workloads. Opaque views read nested fields <strong>over 10x faster</strong> than Protobuf and splice updates <strong>over 6x faster</strong>. Explore the <a href="/unity" class="doc-link">Unity runtime</a>.',
+    categories: unityBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(unityEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(unityDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Runtime: .NET 8.0.29 (netstandard2.1 core + Roslyn SG)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Measured on .NET 8.0.29 on an Apple M1 Pro Mac exercising the exact IL2CPP-safe <code>netstandard2.1</code> core library and compile-time Roslyn source generator shipped in <code>com.omnibuf.unity</code> alongside <code>MessagePack-CSharp</code>, <code>Google.Protobuf</code>, and <code>System.Text.Json</code>.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-unity/tree/main/src/OmniBuf.Unity.Benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/OmniBuf.Unity.Benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-unity/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  godot: {
+    key: 'godot',
+    label: 'Godot',
+    shortLabel: 'Godot',
+    headingPrefix: 'Godot 4',
+    href: '/benchmarks?lang=godot',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'Godot var_to_bytes, Godot JSON, Protobuf (GDScript Wire)',
+    heroSummaryHtml:
+      'In Godot 4, the C++20 SIMD GDExtension encodes <strong>nearly 4x faster</strong> than <code>var_to_bytes</code> at under a third of the wire size and <strong>over 10x faster</strong> than Godot JSON. Native Opaque views read nested fields and splice updates <strong>around 27x faster</strong> than <code>var_to_bytes</code>. Explore the <a href="/godot" class="doc-link">Godot 4 runtime</a>.',
+    categories: godotBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(godotEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(godotDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Runtime: Godot 4.7.2 (GDExtension C++20 SIMD + GDScript)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Measured headless inside Godot 4.7.2 on an Apple M1 Pro Mac comparing the C++20 SIMD <code>OmniBufNative</code> GDExtension, pure GDScript OmniBuf, Godot&apos;s built-in <code>var_to_bytes</code> (1,200 B on the wire vs 366 B for OmniBuf), Godot <code>JSON</code>, and a GDScript LEB128 Protobuf codec.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-godot/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-godot/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  luau: {
+    key: 'luau',
+    label: 'Luau / Lua',
+    shortLabel: 'Luau',
+    headingPrefix: 'Luau & Lua',
+    href: '/benchmarks?lang=luau',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'Protobuf (Luau LEB128 Wire), JSON (Luau)',
+    heroSummaryHtml:
+      'Under Luau native codegen, OmniBuf buffer codecs encode <strong>over 3x faster</strong> than LEB128 Protobuf and decode <strong>over 10x faster</strong> than JSON. Lazy Opaque views read nested fields <strong>around 7x faster</strong> than Protobuf and splice updates <strong>over 5x faster</strong>. Explore the <a href="/luau" class="doc-link">Luau / Lua runtime</a>.',
+    categories: luauBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(luauEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(luauDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Runtime: Luau 0.751 (--!native codegen)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Measured under Luau 0.751 with native codegen enabled on an Apple M1 Pro Mac using native Luau <code>buffer</code> operations against a Luau LEB128 Protobuf wire codec and pure-Luau JSON.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-luau/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-luau/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  gamemaker: {
+    key: 'gamemaker',
+    label: 'GameMaker',
+    shortLabel: 'GameMaker',
+    headingPrefix: 'GameMaker',
+    href: '/benchmarks?lang=gamemaker',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'Protobuf (LEB128 Wire), JSON',
+    heroSummaryHtml:
+      'GameMaker&apos;s ISO C99 native extension encodes <strong>over 2x faster</strong> than LEB128 Protobuf and <strong>over 14x faster</strong> than JSON, while decoding <strong>over 3x faster</strong> than JSON. Opaque header hopping reads nested strings <strong>over 8x faster</strong> than Protobuf and splices updates <strong>over 11x faster</strong>. Explore the <a href="/gamemaker" class="doc-link">GameMaker runtime</a>.',
+    categories: gamemakerBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(gamemakerEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(gamemakerDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Compiler: Apple Clang 21.0.0 (ISO C99 Native Extension)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Compiled with Apple Clang 21.0.0 (<code>-O3 -std=c99</code>) on an Apple M1 Pro Mac benchmarking the <code>libomnibuf_gm</code> native extension shipped inside <code>omnibuf-gamemaker.yymps</code> against a C99 LEB128 Protobuf wire codec and JSON.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-gamemaker/tree/main/native/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">native/benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-gamemaker/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  unreal: {
+    key: 'unreal',
+    label: 'Unreal Engine',
+    shortLabel: 'Unreal',
+    headingPrefix: 'Unreal Engine 5',
+    href: '/benchmarks?lang=unreal',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'Protobuf (LEB128 Wire), JSON',
+    heroSummaryHtml:
+      'In Unreal Engine 5, OmniBuf C++20 struct adapters decode <strong>over 2x faster</strong> than LEB128 Protobuf and <strong>nearly 4x faster</strong> than JSON, with large nested encodes running <strong>over 11x faster</strong>. Opaque SaveGame views read nested strings <strong>over 16x faster</strong> and splice updates <strong>over 5x faster</strong>. Explore the <a href="/unreal" class="doc-link">Unreal Engine runtime</a>.',
+    categories: unrealBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(unrealEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(unrealDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Compiler: Apple Clang 21.0.0 (UE5 C++20)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Compiled with Apple Clang 21.0.0 (<code>-O3 -std=c++20</code>) on an Apple M1 Pro Mac exercising the <code>OmniBufUnrealAdapters.h</code> <code>FString</code>, <code>TArray</code>, and <code>TMap</code> adapters and Opaque SaveGame splicer against a LEB128 Protobuf wire codec and JSON.',
+      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-unreal/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-unreal/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
 };
 
 export const languageBenchmarkList: LanguageBenchmarkSuite[] = [
@@ -1567,4 +2617,11 @@ export const languageBenchmarkList: LanguageBenchmarkSuite[] = [
   languageBenchmarks.dart,
   languageBenchmarks.php,
   languageBenchmarks.elixir,
+  languageBenchmarks.rb,
+  languageBenchmarks.zig,
+  languageBenchmarks.unity,
+  languageBenchmarks.godot,
+  languageBenchmarks.luau,
+  languageBenchmarks.gamemaker,
+  languageBenchmarks.unreal,
 ];

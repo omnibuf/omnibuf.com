@@ -1,0 +1,382 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const godotInstallOptions = [
+  {
+    label: 'Download AssetLib ZIP into addons/omnibuf/',
+    command:
+      'curl -LO https://github.com/omnibuf/omnibuf-godot/releases/download/v0.1.0/omnibuf-godot-v0.1.0.zip && unzip omnibuf-godot-v0.1.0.zip -d .',
+  },
+  {
+    label: 'Optional: Build C++20 GDExtension Locally',
+    command: 'just build-ext',
+  },
+];
+
+const gdscriptSnippet = `# Pure GDScript encoder with single-pass container backpatching
+var enc := OmniBufEncoder.new()
+enc.write_uint_field(1, 64512)
+enc.write_string_field(2, "edge-rtr-fra01")
+enc.write_bool_field(3, true)
+var wire: PackedByteArray = enc.to_bytes()
+
+# Godot math types via OmniBufVariant
+var pos_bytes: PackedByteArray = OmniBufVariant.encode_vector3(Vector3(1.0, 2.5, -4.0))
+var pos_res: OmniBufWire.Result = OmniBufVariant.decode_vector3(pos_bytes)
+var restored: Vector3 = pos_res.value`;
+
+const nativeGdExtSnippet = `# C++20 SIMD GDExtension (prebuilt for Linux, macOS Universal, Windows)
+var wire: PackedByteArray = OmniBufNative.encode_dict({
+	"city": "Frankfurt",
+	"rank": 42,
+	"active": true,
+})
+
+# Header-hop into a nested submessage or splice a field in native code
+var city: String = OmniBufNative.opaque_get_nested_string(peer_wire, 9, 3)
+var patched: PackedByteArray = OmniBufNative.opaque_splice_uint(peer_wire, 11, 9876543211)
+var json: String = OmniBufNative.decode_blind_json(wire)`;
+
+const resourceOpaqueSnippet = `# Save and load .obuf resources with Godot math types
+var save_data := {
+	"hero": "Ada",
+	"level": 12,
+	"spawn": Vector3(1.0, 2.0, 3.0),
+	"rotation": Quaternion.IDENTITY,
+	"tint": Color(0.25, 0.5, 0.75, 1.0),
+}
+var pkt: OmniBufPacket = OmniBufPacket.from_dictionary(save_data).value
+ResourceSaver.save(pkt, "user://slot1.obuf")
+
+var loaded: OmniBufPacket = ResourceLoader.load("user://slot1.obuf") as OmniBufPacket
+
+# Pure GDScript Opaque view for O(fields) header-hop reads and splicing
+var view := OmniBufOpaque.new(wire)
+var router: String = view.get_string(2)
+view.set_uint(1, 65001)
+var updated: PackedByteArray = view.marshal(true).value`;
+
+const blindGodotCode = `# Works on any OmniBuf packet (compact packets use field_1, field_2, ... keys)
+var res: OmniBufWire.Result = OmniBufBlind.decode_blind_json(wire)
+if res.ok:
+	print(res.value)`;
+
+const godotFaqItems = [
+  {
+    id: 'godot-faq-vs-var-to-bytes',
+    question: 'Why pick OmniBuf over Godot var_to_bytes, and when do I need GDExtension?',
+    paragraphs: [
+      'Godot&apos;s built-in <code>var_to_bytes</code> is fine right up until a Go, Rust, or C# server needs to read your packet, or you ship a patch that adds a field to a save file. OmniBuf gives you forward-compatible numbered tags, strict UTF-8 and depth checks, and zero-schema debugging.',
+      'The pure GDScript runtime (<code>OmniBufEncoder</code>, <code>OmniBufDecoder</code>, <code>OmniBufOpaque</code>) has zero native dependencies, so it runs straight out of the box on HTML5 Web exports, iOS, and Android. On desktop targets, <code>OmniBufNative</code> loads automatically through <code>addons/omnibuf/omnibuf.gdextension</code> and hands hot-path encoding, blind JSON, and splicing to compiled C++20 SIMD code.',
+    ],
+  },
+  {
+    id: 'godot-faq-blind',
+    question: 'How does schema-less inspection work in GDScript and the Inspector?',
+    paragraphs: [
+      '<code>OmniBufBlind.decode_blind_json</code> and <code>OmniBufNative.decode_blind_json</code> walk the wire tags directly. Compact packets emit deterministic JSON keyed as <code>field_1</code>, <code>field_2</code>, and so on. Packets carrying Field #0 <code>SchemaMeta</code> resolve those numbers back to your original names automatically, both at runtime and inside the Godot Editor Inspector.',
+    ],
+    codeBlock: blindGodotCode,
+    codeLabel: 'GDScript Blind Decode',
+  },
+  {
+    id: 'godot-faq-conformance',
+    question: 'Does the Godot addon pass the cross-language conformance suite?',
+    paragraphs: [
+      'Both the pure GDScript runtime and native extension run against the shared 482-case OmniBuf conformance suite (<code>-tier blind,struct</code>) and pass all 482/482 cases. Godot .NET (C#) projects can pair the math converters in <code>dotnet/</code> with the <a href="/cs" class="doc-link">C# runtime</a> to read and write the exact same <code>.obuf</code> files.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const godotFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: godotFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Godot 4: GDScript & SIMD GDExtension"
+  description="Godot 4 OmniBuf addon with a pure GDScript runtime, C++20 SIMD GDExtension, .obuf ResourceSaver/Loader, Inspector preview, and Opaque views."
+>
+  <Navbar currentPage="godot" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Godot 4</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Godot 4 addon bundling a{' '}
+            <a href="#gdscript-runtime" class="doc-link">
+              pure GDScript runtime
+            </a>{' '}
+            for Web and mobile exports, a prebuilt{' '}
+            <a href="#gdextension-simd" class="doc-link">
+              C++20 SIMD GDExtension
+            </a>{' '}
+            for desktop speed, and native{' '}
+            <a href="#resources-and-opaque" class="doc-link">
+              .obuf ResourceLoader/Saver and Opaque views
+            </a>
+            . Unpack the release ZIP into <code>addons/omnibuf/</code>, then enable{' '}
+            <strong>OmniBuf</strong> under{' '}
+            <strong>Project &rarr; Project Settings &rarr; Plugins</strong>.
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-godot"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-godot/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              AssetLib Release ZIP &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3 min-w-0">
+          {godotInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Pure GDScript portability, native C++20 speed.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Every component speaks the exact same{' '}
+          <a href="/spec" class="doc-link">
+            OmniBuf v1 wire format
+          </a>{' '}
+          as your backend services.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="gdscript-runtime"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Pure GDScript runtime and Godot math types
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>OmniBufEncoder</code>, <code>OmniBufDecoder</code>, and{' '}
+              <code>OmniBufVariant</code> live as plain <code>.gd</code> scripts under{' '}
+              <code>addons/omnibuf/</code>. They implement TZCNT Prefix-Varints, single-pass
+              container length backpatching, strict UTF-8 validation, and{' '}
+              <code>MaxNestingDepth = 32</code> directly over <code>PackedByteArray</code>.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>OmniBufVariant</code> handles <code>Vector2</code>, <code>Vector3</code>,{' '}
+              <code>Vector4</code>, <code>Quaternion</code>, <code>Color</code>, and{' '}
+              <code>Transform3D</code> cleanly. Zero native shared libraries needed, so HTML5 Web
+              and mobile exports work right away.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  OmniBufEncoder &amp; OmniBufVariant
+                </div>
+                <button
+                  type="button"
+                  data-copy={gdscriptSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={gdscriptSnippet} lang="gdscript" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.godot} />
+        </div>
+
+        <div
+          id="gdextension-simd"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Prebuilt C++20 SIMD GDExtension via OmniBufNative
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              GDScript is convenient, right up until you serialize large multiplayer snapshots every
+              frame. <code>OmniBufNative</code> compiles the header-only{' '}
+              <a href="/cpp" class="doc-link">
+                C++20 runtime
+              </a>{' '}
+              directly against Godot 4&apos;s C ABI with ARM64 NEON and x86-64 AVX2/SSE2 SIMD, with
+              no giant <code>godot-cpp</code> checkout required.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Release ZIP archives bundle prebuilt binaries for Linux (<code>x86_64</code> and{' '}
+              <code>arm64</code>), macOS Universal (<code>arm64</code>/<code>x86_64</code>), and
+              Windows (<code>x86_64</code>) wired through{' '}
+              <code>addons/omnibuf/omnibuf.gdextension</code>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">OmniBufNative GDExtension API</div>
+                <button
+                  type="button"
+                  data-copy={nativeGdExtSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={nativeGdExtSnippet} lang="gdscript" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="resources-and-opaque"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              .obuf ResourceSaver, Inspector plugin, and Opaque splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Turn on the plugin and Godot registers a custom <code>ResourceFormatSaver</code>,{' '}
+              <code>ResourceFormatLoader</code>, and <code>EditorInspectorPlugin</code> for{' '}
+              <code>.obuf</code> files. Save an <code>OmniBufPacket</code> straight to{' '}
+              <code>user://</code> with <code>ResourceSaver.save</code>, then inspect its contents
+              right inside the Godot Editor.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>OmniBufOpaque</code> hops field tags in O(fields) time so you can grab a single
+              string or splice an updated counter straight into the packet bytes and leave the rest
+              of the payload untouched.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  .obuf Resource &amp; OmniBufOpaque
+                </div>
+                <button
+                  type="button"
+                  data-copy={resourceOpaqueSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={resourceOpaqueSnippet} lang="gdscript" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="godot-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Godot 4 questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {godotFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="gdscript" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(godotFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="godot" />
+  </main>
+
+  <Footer />
+</Layout>

@@ -1,0 +1,420 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const luauInstallOptions = [
+  {
+    label: 'Pesde (Roblox / Lune / Luau)',
+    command: 'pesde add omnibuf/omnibuf',
+  },
+  {
+    label: 'LuaRocks (Lua 5.4 / Love2D)',
+    command: 'luarocks install omnibuf',
+  },
+];
+
+const luauSchemaSnippet = `--!strict
+--!native
+local OmniBuf = require("./src")
+
+local PlayerSchema = OmniBuf.defineSchema("PlayerSnapshot", {
+	{ id = 1, name = "user_id", kind = "uint64" },
+	{ id = 2, name = "username", kind = "string" },
+	{ id = 3, name = "health", kind = "sint32" },
+	{ id = 4, name = "alive", kind = "bool" },
+})
+
+local player = {
+	user_id = OmniBuf.u64FromDecimal("18446744073709551610"),
+	username = "Builder99",
+	health = 100,
+	alive = true,
+}
+
+-- Direct buffer encoding for RemoteEvent payloads
+local packet = OmniBuf.encodeForRemote(PlayerSchema, player)
+local decoded = OmniBuf.decodeFromRemote(PlayerSchema, packet)
+
+-- Base64 string with 4 MB guard for Roblox DataStore
+local dsValue = OmniBuf.encodeForDataStore(PlayerSchema, player, {
+	selfDescribing = true,
+})`;
+
+const luauRobloxTypesSnippet = `local posBuf = OmniBuf.roblox.encodeVector3(Vector3.new(10, 20, 30))
+local pos = OmniBuf.roblox.decodeVector3(posBuf)
+
+local cfBuf = OmniBuf.roblox.encodeCFrame(CFrame.new(0, 5, 0))
+local colorBuf = OmniBuf.roblox.encodeColor3(Color3.new(1, 0.31, 0.09))
+local uiBuf = OmniBuf.roblox.encodeUDim2(UDim2.new(0.5, 0, 0, 48))`;
+
+const luauOpaqueSnippet = `local view = OmniBuf.newOpaque(packet)
+local username = view:getString(2)
+local inventory = view:getSubMsg(5)
+
+-- Single-field fast path avoids patch table allocations
+view:setSint32(3, 85)
+local patched = view:marshal(true)`;
+
+const lua54ShimSnippet = `local omnibuf = require("omnibuf")
+
+local enc = omnibuf.Encoder.new()
+enc:writeTag(1, omnibuf.WireType.Uint)
+enc:writeVarint(42)
+enc:writeTag(2, omnibuf.WireType.String)
+enc:writeString("defold-client")
+local buf = enc:toBuffer()
+
+local dec = omnibuf.Decoder.new(buf)
+while dec:hasMore() do
+	local fieldNum, wireType = dec:readTag()
+	if fieldNum == 1 and wireType == omnibuf.WireType.Uint then
+		local lo, _hi = dec:readVarint64()
+	elseif fieldNum == 2 and wireType == omnibuf.WireType.String then
+		local name = dec:readString()
+	end
+end`;
+
+const luauBlindSnippet = `local packet = PlayerSchema:encode(player, { selfDescribing = true })
+local tableView = OmniBuf.decodeBlind(packet)
+local json = OmniBuf.decodeBlindJson(packet)`;
+
+const luauFaqItems = [
+  {
+    id: 'luau-faq-int64',
+    question: 'How does omnibuf-luau keep 64-bit integers exact inside Luau doubles?',
+    paragraphs: [
+      'Luau numbers are IEEE-754 64-bit floats, which lose integer precision above <code>2^53 - 1</code> (<code>9,007,199,254,740,991</code>). Plain numbers silently round snowflake IDs and 64-bit timestamps.',
+      '<code>omnibuf-luau</code> represents 64-bit values as <code>{ lo, hi, signed }</code> unsigned 32-bit pairs (<code>Int64</code>), backed by <code>u64FromDecimal</code>, <code>i64FromDecimal</code>, and <code>u64ToDecimal</code>. Full 64-bit precision stays intact across <code>uint64</code>, <code>int64</code>, <code>fixed64</code>, <code>sfixed64</code>, and 64-bit ZigZag.',
+    ],
+  },
+  {
+    id: 'luau-faq-conformance',
+    question: 'Does omnibuf-luau pass the cross-language conformance suite?',
+    paragraphs: [
+      'Yes. CI runs 482 cross-language conformance cases through Lune alongside dedicated Lua 5.4 tests on every commit. Prefix-varints, strict UTF-8 checks, <code>MAX_NESTING_DEPTH = 32</code>, and deterministic map sorting match the <a href="/spec" class="doc-link">wire specification</a> byte for byte. Check <a href="/benchmarks" class="doc-link">benchmarks</a> for <code>PeerUpdate</code> timings.',
+    ],
+  },
+  {
+    id: 'luau-faq-blind',
+    question: 'Can I inspect an OmniBuf buffer with no schema in Luau?',
+    paragraphs: [
+      'Call <code>OmniBuf.decodeBlind(buf)</code> or <code>OmniBuf.decodeBlindJson(buf)</code>. Every wire tag encodes its type directly, so arbitrary packets decode straight into Luau tables or UTF-8 key-sorted JSON. Unnamed fields default to <code>field_1</code>, <code>field_2</code>, ... while buffers encoded with <code>{ selfDescribing = true }</code> resolve real names from <code>Field #0</code> metadata anywhere in the packet.',
+    ],
+    codeBlock: luauBlindSnippet,
+    codeLabel: 'Blind Inspection',
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const luauFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: luauFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Luau & Lua: Roblox Buffers & Opaque Splicing"
+  description="Strict Luau buffer codec for Roblox and Lune plus a Lua 5.4 shim for Love2D and Defold. Exact 64-bit ints, Roblox types, and Opaque views."
+>
+  <Navbar currentPage="luau" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Luau &amp; Lua</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            A <code>--!strict</code> <code>--!native</code> Luau <code>buffer</code> runtime for
+            Roblox and Lune, plus a portable{' '}
+            <a href="#lua54-shim" class="doc-link">
+              Lua 5.4 / LuaJIT shim
+            </a>{' '}
+            for Love2D and Defold. Pack{' '}
+            <a href="#luau-runtime" class="doc-link">
+              typed schemas and Roblox math types
+            </a>{' '}
+            into compact binary packets, or patch live state in place with{' '}
+            <a href="#opaque-views" class="doc-link">
+              <code>OpaqueView</code>
+            </a>
+            .
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-luau"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://pesde.dev/packages/omnibuf/omnibuf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              Pesde Package &rarr;
+            </a>
+            <a
+              href="https://luarocks.org/modules/sudorandom/omnibuf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              LuaRocks Module &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-w-0 space-y-3">
+          {luauInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
+            </div>
+          ))}
+
+          <p class="text-xs sm:text-sm text-ink/75 leading-relaxed px-1">
+            On Rojo or Defold? Grab the pre-packaged <code>omnibuf-luau-&lt;tag&gt;.zip</code> from{' '}
+            <a
+              href="https://github.com/omnibuf/omnibuf-luau/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="doc-link"
+            >
+              GitHub Releases
+            </a>
+            : Rojo projects map <code>src/</code> into <code>ReplicatedStorage.OmniBuf</code>, and
+            Defold projects can reference the zip URL straight inside <code>game.project</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Native Luau buffers, game datatypes, and portable Lua 5.4.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Zero external dependencies on Luau, Lua 5.4, Love2D, or Defold, emitting identical v1
+          DRAFT-1 bytes across every game client and backend server.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="luau-runtime"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Strict Luau buffer runtime and Roblox helpers
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Every module in <code>src/</code> compiles under <code>--!strict</code> and{' '}
+              <code>--!native</code> straight on Luau's native <code>buffer</code> and{' '}
+              <code>bit32</code> APIs. <code>defineSchema</code> pre-compiles dense field
+              descriptors and an ascending-order fast decode loop, while{' '}
+              <code>encodeForRemote</code> and <code>encodeForDataStore</code> wrap{' '}
+              <code>RemoteEvent</code> buffers and 4 MB Base64 <code>DataStore</code> payloads.{' '}
+              <code>OmniBuf.roblox</code> adds compact encoders for <code>Vector2</code>,{' '}
+              <code>Vector3</code>, <code>CFrame</code>, <code>Color3</code>, and <code>UDim2</code>{' '}
+              (with pure-Luau mocks for headless Lune runs).
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3.5 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  defineSchema, RemoteEvent &amp; DataStore
+                </div>
+                <button
+                  type="button"
+                  data-copy={luauSchemaSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={luauSchemaSnippet} lang="lua" theme="github-dark" />
+            </div>
+
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Roblox Vector3, CFrame, Color3 &amp; UDim2
+                </div>
+                <button
+                  type="button"
+                  data-copy={luauRobloxTypesSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={luauRobloxTypesSnippet} lang="lua" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.luau} />
+        </div>
+
+        <div
+          id="opaque-views"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Zero-alloc OpaqueView header-hopping and splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Game servers relay state snapshots constantly and rarely need to hydrate every Lua
+              table inside a packet. <code>OmniBuf.newOpaque(packet)</code> hops field headers
+              directly on the raw <code>buffer</code> in <code>O(fields)</code> time. Single-field
+              mutations use an inline slot that skips patch-table allocation entirely: update a
+              field, call <code>marshal(true)</code>, and untouched sibling spans copy verbatim via{' '}
+              <code>buffer.copy</code>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">OpaqueView Read &amp; Splice</div>
+                <button
+                  type="button"
+                  data-copy={luauOpaqueSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={luauOpaqueSnippet} lang="lua" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="lua54-shim"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Lua 5.4, Love2D, and Defold compatibility shim
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Outside Roblox? <code>lua/omnibuf.lua</code> runs on standard Lua 5.4, Love2D, and
+              Defold on top of <code>lua/compat_buffer.lua</code>, which polyfills{' '}
+              <code>buffer</code> and <code>bit32</code> using <code>string.pack</code> plus
+              pure-Lua IEEE-754 fallbacks for LuaJIT. Same wire spec, so a Defold or Love2D client
+              talks straight to Go, Rust, or Zig servers.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  lua/omnibuf.lua (Lua 5.4 / Defold)
+                </div>
+                <button
+                  type="button"
+                  data-copy={lua54ShimSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={lua54ShimSnippet} lang="lua" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="luau-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Luau &amp; Lua questions.
+        </h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {luauFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="lua" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(luauFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="luau" />
+  </main>
+
+  <Footer />
+</Layout>

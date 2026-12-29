@@ -1,0 +1,424 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const unityInstallOptions = [
+  {
+    label: 'Unity Package Manager (Git URL)',
+    prefix: '',
+    command: 'https://github.com/omnibuf/omnibuf-unity.git#upm',
+  },
+  {
+    label: 'NuGet Core Runtime (.NET / Headless Server)',
+    prefix: '$ ',
+    command: 'dotnet add package OmniBuf.Unity.Core',
+  },
+  {
+    label: 'NuGet Roslyn Source Generator',
+    prefix: '$ ',
+    command: 'dotnet add package OmniBuf.Unity.SourceGenerator',
+  },
+];
+
+const sourceGenSnippet = `using OmniBuf;
+using UnityEngine;
+
+[OmniBufMessage(TypeName = "PlayerTransform", GenerateOpaque = true)]
+public partial struct PlayerTransform
+{
+    [OmniBufField(1, Name = "entity_id")]
+    public uint EntityId;
+
+    [OmniBufField(2, Name = "position")]
+    public Vector3 Position;
+
+    [OmniBufField(3, Name = "rotation")]
+    public Quaternion Rotation;
+
+    [OmniBufField(4, Name = "tint")]
+    public Color32 Tint;
+}
+
+var tx = new PlayerTransform
+{
+    EntityId = 42u,
+    Position = new Vector3(1.5f, 0f, -8.25f),
+    Rotation = Quaternion.identity,
+    Tint = new Color32(255, 128, 64, 255),
+};
+
+byte[] packet = PlayerTransform.MarshalOmniBuf(tx);
+PlayerTransform copy = PlayerTransform.UnmarshalOmniBuf(packet);`;
+
+const mathAssetSnippet = `using OmniBuf;
+using UnityEngine;
+
+[OmniBufMessage(TypeName = "SceneChunk", GenerateOpaque = true)]
+public sealed partial class SceneChunk
+{
+    [OmniBufField(1, Name = "chunk_id")]
+    public ulong ChunkId { get; set; }
+
+    [OmniBufField(2, Name = "name")]
+    public string Name { get; set; } = string.Empty;
+
+    [OmniBufField(3, Name = "bounds")]
+    public Bounds ChunkBounds { get; set; }
+
+    [OmniBufField(4, Name = "viewport")]
+    public Rect Viewport { get; set; }
+
+    [OmniBufField(5, Name = "waypoints")]
+    public Vector2[] Waypoints { get; set; } = System.Array.Empty<Vector2>();
+}
+
+// Write a self-describing .obuf file that Unity's Inspector can preview
+byte[] wire = chunk.MarshalOmniBuf(new MarshalOptions(selfDescribing: true));
+System.IO.File.WriteAllBytes("Assets/Saves/forest-01.obuf", wire);`;
+
+const opaqueUnitySnippet = `using OmniBuf;
+
+// Generated OpaqueSceneChunk hops field headers straight in the raw byte span
+var saveView = new OpaqueSceneChunk(wire);
+ulong id = saveView.ChunkId;
+string zone = saveView.Name;
+
+// Patch save header metadata and keep untouched nested fields intact
+saveView.ChunkId = 99UL;
+saveView.Name = "forest-02-expanded";
+if (saveView.TryMarshal(out byte[] patched, out string? err))
+{
+    System.IO.File.WriteAllBytes(savePath, patched);
+}`;
+
+const blindUnityCode = `using OmniBuf;
+
+// Compact packets decode to field_1, field_2, ... keys; Field #0 restores names
+byte[] wire = PlayerTransform.MarshalOmniBuf(tx, new MarshalOptions(selfDescribing: true));
+string json = OmniBufBlind.DecodeBlindJson(wire);`;
+
+const unityFaqItems = [
+  {
+    id: 'unity-faq-il2cpp',
+    question: 'How does this handle Unity 2022.3, Unity 6, Unity 7 CoreCLR, and IL2CPP?',
+    paragraphs: [
+      'Unity still splits its world across runtimes. Unity 2022.3 LTS and Unity 6 LTS compile against .NET Standard 2.1, while iOS, consoles, and WebGL compile everything ahead of time under IL2CPP. Runtime <code>Reflection.Emit</code> and dynamic <code>System.Linq.Expressions</code> compilation blow up there, which is annoying when you just want fast binary saves.',
+      '<code>OmniBuf.Unity.Core</code> multi-targets <code>netstandard2.1</code> and <code>net8.0</code> with zero external NuGet dependencies, so the exact same package runs on Unity 2022.3 LTS, Unity 6 LTS, Unity 7 CoreCLR, and headless .NET 8 game servers. All serialization logic gets emitted at compile time by the <code>netstandard2.0</code> Roslyn incremental source generator, so IL2CPP strips nothing you need and never touches runtime reflection.',
+    ],
+  },
+  {
+    id: 'unity-faq-blind',
+    question: 'What does OmniBufBlind output on a compact save file?',
+    paragraphs: [
+      'Every OmniBuf tag carries its own 4-bit wire type. On a compact packet, <code>OmniBufBlind.DecodeBlind</code> and <code>OmniBufBlind.DecodeBlindJson</code> fall back to deterministic keys named <code>field_1</code>, <code>field_2</code>, and so on. Pass <code>new MarshalOptions(selfDescribing: true)</code> on encode to embed Field #0 <code>SchemaMeta</code> so both the Unity Inspector and the <code>omnibuf</code> CLI print your actual C# field names.',
+    ],
+    codeBlock: blindUnityCode,
+    codeLabel: 'Blind Inspection',
+  },
+  {
+    id: 'unity-faq-conformance',
+    question: 'Are Unity packets wire-compatible with Go, Rust, and C++ servers?',
+    paragraphs: [
+      'Byte for byte. The repository runs the shared cross-language conformance runner across <code>-tier blind,struct</code> and passes all 482/482 test cases with zero skips. That covers TZCNT Prefix-Varints, strict RFC 3629 UTF-8 validation, <code>MaxNestingDepth = 32</code>, negative-zero floats, and canonical UTF-8 map key ordering, so a save or snapshot encoded in Unity decodes cleanly in any other OmniBuf runtime.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const unityFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: unityFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Unity: IL2CPP-Safe Source Generator"
+  description="Zero-dependency OmniBuf runtime for Unity 2022.3, Unity 6, and Unity 7 CoreCLR: Roslyn source generation, math codecs, and Opaque save views."
+>
+  <Navbar currentPage="unity" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Unity</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Zero-dependency binary serialization for Unity 2022.3 LTS, Unity 6 LTS, and Unity 7
+            CoreCLR. Write plain C# structs with{' '}
+            <a href="#source-generator" class="doc-link">
+              compile-time Roslyn codegen
+            </a>
+            , serialize{' '}
+            <a href="#math-and-inspector" class="doc-link">
+              Unity math types and .obuf assets
+            </a>
+            , and inspect or patch save headers with{' '}
+            <a href="#opaque-saves" class="doc-link">
+              zero-decode Opaque views
+            </a>
+            . Zero reflection. IL2CPP-safe out of the box.
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-unity"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://www.nuget.org/packages/OmniBuf.Unity.Core"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              NuGet Package &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-unity/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              Latest Release &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3 min-w-0">
+          {unityInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code>{opt.prefix && <span class="text-paper/75 select-none">{opt.prefix}</span>}{opt.command}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Built for IL2CPP and Unity&apos;s asset pipeline.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          No external NuGet graph, no runtime reflection, and full wire parity with the{' '}
+          <a href="/spec" class="doc-link">
+            OmniBuf v1 wire spec
+          </a>
+          .
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="source-generator"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Compile-time Roslyn incremental source generator
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Mark any <code>partial struct</code>, <code>partial class</code>, or record with{' '}
+              <code>[OmniBufMessage]</code> and <code>[OmniBufField]</code>. The{' '}
+              <code>netstandard2.0</code> Roslyn analyzer emits direct static{' '}
+              <code>MarshalOmniBuf</code> and <code>UnmarshalOmniBuf</code> methods during
+              compilation, plus diagnostics if you duplicate a field tag or forget{' '}
+              <code>partial</code>.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Generated code runs straight over <code>ReadOnlySpan&lt;byte&gt;</code> with zero
+              reflection emit. It compiles cleanly under IL2CPP on mobile, console, and WebGL builds
+              while sharing the exact same <code>netstandard2.1;net8.0</code> core library with
+              Unity 7 CoreCLR and .NET 8 servers.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">[OmniBufMessage] Partial Struct</div>
+                <button
+                  type="button"
+                  data-copy={sourceGenSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={sourceGenSnippet} lang="csharp" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.unity} />
+        </div>
+
+        <div
+          id="math-and-inspector"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Unity math codecs and .obuf Inspector previews
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              The UPM package (<code>Packages/com.omnibuf.unity</code>) ships built-in wire codecs
+              for <code>Vector2</code>, <code>Vector3</code>, <code>Vector4</code>,{' '}
+              <code>Quaternion</code>, <code>Color</code>, <code>Color32</code>, <code>Bounds</code>
+              , and <code>Rect</code>. Each one encodes as a standard OmniBuf submessage, so
+              non-Unity backends read your coordinates as regular numeric fields.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Drop any <code>.obuf</code> file into <code>Assets/</code> and{' '}
+              <code>OmniBufScriptedImporter</code> validates the wire framing on import, wrapping
+              the bytes in an <code>OmniBufAsset</code>. Click it in the Editor and the custom
+              Inspector shows byte size, embedded Field #0 type metadata, and a live blind JSON
+              preview with a one-click copy button.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Unity Math Fields &amp; .obuf Asset
+                </div>
+                <button
+                  type="button"
+                  data-copy={mathAssetSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={mathAssetSnippet} lang="csharp" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="opaque-saves"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Opaque save-file header hopping and splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              A save-slot menu shouldn&apos;t deserialize megabytes of world state just to grab a
+              slot title and timestamp. Set <code>GenerateOpaque = true</code> on your message and
+              the generator emits a companion <code>Opaque*</code> view backed by pinned-pointer
+              header hopping in <code>OmniBufOpaque</code>.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Reads jump straight past untargeted containers using their byte-length prefixes. Write
+              a new value to a header field and <code>TryMarshal</code> splices the replacement
+              bytes directly into the buffer, keeping untouched submessages and collections
+              byte-for-byte intact.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Generated Opaque View &amp; Field Splice
+                </div>
+                <button
+                  type="button"
+                  data-copy={opaqueUnitySnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={opaqueUnitySnippet} lang="csharp" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="unity-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Unity questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {unityFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="csharp" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(unityFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="unity" />
+  </main>
+
+  <Footer />
+</Layout>

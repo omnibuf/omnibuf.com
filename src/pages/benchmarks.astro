@@ -35,15 +35,19 @@ function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
       /protobuf|prost|buffa|libprotobuf|upb|swiftprotobuf|package:protobuf|elixir-protobuf|nanopb/i.test(
         r.name,
       ) &&
-      !/pure php|leb128 wire|vtprotobuf safe/i.test(r.name),
+      !/pure php|vtprotobuf safe/i.test(r.name),
   );
   if (candidates.length === 0) return undefined;
   return (
     candidates.find((r) =>
-      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
+      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
         r.name,
       ),
-    ) ?? candidates[0]
+    ) ??
+    candidates.find((r) =>
+      /^Protobuf \((LEB128 Wire|GDScript Wire|Luau LEB128 Wire)\)$/i.test(r.name),
+    ) ??
+    candidates[0]
   );
 }
 
@@ -66,6 +70,7 @@ function shortCompetitorName(name: string | null): string {
     .replace(/^([^(]+) \(JSON\)$/i, '$1')
     .replace(/^google\.protobuf \(upb\)$/i, 'google.protobuf (upb)')
     .replace(/^google\/protobuf \(C ext\)$/i, 'ext-protobuf')
+    .replace(/^google-protobuf \(C ext\)$/i, 'google-protobuf')
     .replace(/^OTP :json \(stdlib\)$/i, 'OTP :json')
     .replace(/^json \(stdlib\)$/i, 'stdlib json')
     .replace(/^encoding\/json$/i, 'encoding/json');
@@ -215,8 +220,8 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
 ---
 
 <Layout
-  title="Benchmarks & Methodology Across 12 Languages | OmniBuf"
-  description="Cross-language OmniBuf benchmarks across Go, TypeScript, Rust, Python, C++20, C99, Java, C#, Swift, Dart, PHP, and Elixir, plus full methodology."
+  title="Benchmarks & Methodology Across 19 Runtimes | OmniBuf"
+  description="Cross-language OmniBuf benchmarks across 14 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), plus full methodology."
 >
   <Navbar currentPage="benchmarks" />
 

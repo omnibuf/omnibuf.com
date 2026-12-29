@@ -1,5 +1,5 @@
 ---
-import { languages, type PageKey } from '../data/languages';
+import { gameEngineRuntimes, languageRuntimes, type PageKey } from '../data/languages';
 import LanguageIcon from './LanguageIcon.astro';
 
 interface Props {
@@ -19,7 +19,9 @@ const { currentPage = 'home', id, narrow = false } = Astro.props;
   ]}
 >
   <div class="flex flex-wrap items-baseline justify-between gap-3 mb-6">
-    <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">Language implementations</h2>
+    <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+      Language &amp; engine runtimes
+    </h2>
     <span class="font-mono text-xs text-ink/65">
       v1 DRAFT-1 &middot;{' '}
       <a
@@ -33,44 +35,94 @@ const { currentPage = 'home', id, narrow = false } = Astro.props;
     </span>
   </div>
 
-  <!-- Clean Language Index -->
-  <div
-    class:list={[
-      'grid gap-2.5 mb-8',
-      narrow ? 'sm:grid-cols-2 md:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
-    ]}
-  >
-    {languages.map((lang) => {
-      const isCurrent = currentPage === lang.key;
-      return (
-        <a
-          href={lang.href}
-          aria-current={isCurrent ? 'page' : undefined}
-          class:list={[
-            'group px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]',
-            isCurrent
-              ? 'bench-row-omni text-ink'
-              : 'bg-[#FAF8F2] border-ink/15 text-ink hover:bg-[#EDE8DC] hover:border-ink/30',
-          ]}
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
-            <div class="text-sm font-semibold truncate flex items-center gap-2 min-w-0">
-              {isCurrent && (
-                <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
-              )}
-              <span class="truncate group-hover:text-accent transition-colors">{lang.label}</span>
-            </div>
-          </div>
-          <span
-            class="text-sm text-ink/60 group-hover:text-accent transition-colors shrink-0"
-            aria-hidden="true"
+  <!-- Languages -->
+  <div class="mb-6">
+    <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-ink/65 mb-2.5">
+      Languages
+    </h3>
+    <div
+      class:list={[
+        'grid gap-2.5',
+        narrow ? 'sm:grid-cols-2 md:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
+      ]}
+    >
+      {languageRuntimes.map((lang) => {
+        const isCurrent = currentPage === lang.key;
+        return (
+          <a
+            href={lang.href}
+            aria-current={isCurrent ? 'page' : undefined}
+            class:list={[
+              'group px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]',
+              isCurrent
+                ? 'bench-row-omni text-ink'
+                : 'bg-[#FAF8F2] border-ink/15 text-ink hover:bg-[#EDE8DC] hover:border-ink/30',
+            ]}
           >
-            &rarr;
-          </span>
-        </a>
-      );
-    })}
+            <div class="flex items-center gap-3 min-w-0">
+              <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
+              <div class="text-sm font-semibold truncate flex items-center gap-2 min-w-0">
+                {isCurrent && (
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
+                )}
+                <span class="truncate group-hover:text-accent transition-colors">{lang.label}</span>
+              </div>
+            </div>
+            <span
+              class="text-sm text-ink/60 group-hover:text-accent transition-colors shrink-0"
+              aria-hidden="true"
+            >
+              &rarr;
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+
+  <!-- Game Engines -->
+  <div class="mb-8">
+    <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-ink/65 mb-2.5">
+      Game engines
+    </h3>
+    <div
+      class:list={[
+        'grid gap-2.5',
+        narrow ? 'sm:grid-cols-2 md:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5',
+      ]}
+    >
+      {gameEngineRuntimes.map((lang) => {
+        const isCurrent = currentPage === lang.key;
+        return (
+          <a
+            href={lang.href}
+            aria-current={isCurrent ? 'page' : undefined}
+            class:list={[
+              'group px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]',
+              isCurrent
+                ? 'bench-row-omni text-ink'
+                : 'bg-[#FAF8F2] border-ink/15 text-ink hover:bg-[#EDE8DC] hover:border-ink/30',
+            ]}
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
+              <div class="text-sm font-semibold truncate flex items-center gap-2 min-w-0">
+                {isCurrent && (
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
+                )}
+                <span class="truncate group-hover:text-accent transition-colors">{lang.label}</span>
+              </div>
+            </div>
+            <span
+              class="text-sm text-ink/60 group-hover:text-accent transition-colors shrink-0"
+              aria-hidden="true"
+            >
+              &rarr;
+            </span>
+          </a>
+        );
+      })}
+    </div>
   </div>
 
   <!-- Core Documentation Links -->

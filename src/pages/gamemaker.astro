@@ -1,0 +1,369 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const gamemakerInstallOptions = [
+  {
+    label: 'Download .yymps Local Package',
+    command:
+      'curl -LO https://github.com/omnibuf/omnibuf-gamemaker/releases/download/v0.1.0/omnibuf-gamemaker-v0.1.0.yymps',
+  },
+  {
+    label: 'Optional: Build .yymps From Source',
+    command: 'just build && just pack-yymps',
+  },
+];
+
+const gmlStructSnippet = `// Drop-in binary replacement for json_stringify / json_parse
+var _player = {
+    id: 42,
+    name: "Aria",
+    hp: -15,
+    pos: { x: 128.5, y: 64.25 },
+    tags: ["knight", "party-1"]
+};
+
+// Pass true to embed Field #0 names inline for self-describing saves
+var _buf = omnibuf_encode_struct(_player, true);
+var _decoded = omnibuf_decode_struct(_buf);
+buffer_delete(_buf);`;
+
+const nativeGmSnippet = `// Zero-copy C99 native FFI over buffer_get_address(_buf)
+if (omnibuf_native_validate(_buf)) {
+    var _res = omnibuf_native_decode_blind(_buf);
+    if (_res.ok) {
+        show_debug_message(_res.value);
+    }
+}
+
+// Encode a GML struct straight through libomnibuf_gm
+var _enc_res = omnibuf_native_encode_struct(_player, true);
+if (_enc_res.ok) {
+    var _wire_buf = _enc_res.value;
+    buffer_save(_wire_buf, "slot1.obuf");
+    buffer_delete(_wire_buf);
+}`;
+
+const opaqueGmSnippet = `// Lazy header-hop read on a nested submessage field
+var _view = new OmniBufOpaque(_buf);
+var _loc = _view.get_submsg(9);
+var _city = _loc.get_string(3);
+
+// Splice a single uint64 field straight into the raw buffer
+var _enc = new OmniBufEncoder(16);
+_enc.write_uint(11, _view.get_uint(11) + int64(1));
+var _repl = _enc.finish_buffer();
+var _updated = _view.splice_raw(11, _repl, _enc.length);
+_enc.destroy();
+buffer_delete(_repl);`;
+
+const blindGmCode = `// Compact packets decode to field_1, field_2, ... keys; Field #0 restores names
+var _res = omnibuf_decode_blind_json(_buf);
+if (_res.ok) {
+    show_debug_message(_res.value);
+}`;
+
+const gamemakerFaqItems = [
+  {
+    id: 'gm-faq-pure-vs-native',
+    question: 'When should I use pure GML scripts vs the C99 native extension?',
+    paragraphs: [
+      'The pure GML scripts (<code>scr_omnibuf_*</code>) work on every GameMaker 2024.x+ export target, including HTML5, GX.games, mobile, and consoles. Zero native libraries, zero platform headaches. For typical save files and turn-based packets, pure GML is already pretty fast and way smaller on disk than <code>json_stringify</code>.',
+      'On Windows, macOS, and Linux desktop builds, <code>ext_omnibuf_native</code> loads <code>libomnibuf_gm</code> and operates straight on raw GameMaker buffers via <code>buffer_get_address</code>. Use it on heavy telemetry streams, large save validation, or fast blind JSON conversion.',
+    ],
+  },
+  {
+    id: 'gm-faq-blind',
+    question: 'How does omnibuf_decode_blind handle packets with no schema?',
+    paragraphs: [
+      '<code>omnibuf_decode_blind</code> and <code>omnibuf_decode_blind_json</code> read every 4-bit wire type directly off the buffer. Compact packets map numbered fields to <code>field_1</code>, <code>field_2</code>, and so on. Packets encoded with Field #0 metadata (like <code>omnibuf_encode_struct(_data, true)</code>) restore your original GML struct property names automatically.',
+    ],
+    codeBlock: blindGmCode,
+    codeLabel: 'Blind Inspection in GML',
+  },
+  {
+    id: 'gm-faq-conformance',
+    question: 'Is the GameMaker runtime tested against the cross-language spec?',
+    paragraphs: [
+      '<code>native/conformance/conformance_gm.c</code> runs against the language-independent OmniBuf conformance runner across <code>-tier blind,struct</code> and passes all 482/482 cases with zero skipped, including ASan and UBSan sanitizer runs. A binary buffer saved in GameMaker decodes cleanly with the CLI or any backend language.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const gamemakerFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: gamemakerFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for GameMaker: Pure GML & C99 Extension"
+  description="Binary OmniBuf runtime for GameMaker 2024+: pure GML struct buffers, a C99 SIMD native extension, .yymps package, and Opaque packet splicing."
+>
+  <Navbar currentPage="gamemaker" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for GameMaker</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Drop-in binary serialization for GameMaker 2024+. Ships as a single <code>.yymps</code>{' '}
+            local package with a{' '}
+            <a href="#gml-runtime" class="doc-link">
+              pure GML struct runtime
+            </a>{' '}
+            for HTML5, GX.games, mobile, and consoles, an optional{' '}
+            <a href="#c99-extension" class="doc-link">
+              ISO C99 SIMD native extension
+            </a>{' '}
+            for desktop targets, and{' '}
+            <a href="#opaque-splicing" class="doc-link">
+              OmniBufOpaque buffer splicing
+            </a>
+            . Download the <code>.yymps</code> file and import it via{' '}
+            <strong>Tools &rarr; Import Local Package</strong>.
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-gamemaker"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-gamemaker/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              Download .yymps Release &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3 min-w-0">
+          {gamemakerInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Compact binary buffers, zero JSON bloat.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Everything works straight on native GameMaker buffers and matches the{' '}
+          <a href="/spec" class="doc-link">
+            OmniBuf v1 wire spec
+          </a>
+          .
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="gml-runtime"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Pure GML struct and buffer runtime
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Most GameMaker saves start out as <code>json_stringify</code> dumped into a file, then
+              grow until parsing lags the menu and floating-point text eats half the save quota.{' '}
+              <code>omnibuf_encode_struct</code> and <code>omnibuf_decode_struct</code> give you a
+              compact binary buffer directly from plain GML structs while optionally keeping
+              property names inline via Field #0.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              The <code>scr_omnibuf_*</code> scripts are 100% pure GML, so they export cleanly to
+              HTML5, GX.games, iOS, Android, and consoles with no native dependencies.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Pure GML Struct Serialization</div>
+                <button
+                  type="button"
+                  data-copy={gmlStructSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={gmlStructSnippet} lang="javascript" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.gamemaker} />
+        </div>
+
+        <div
+          id="c99-extension"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              ISO C99 SIMD native extension via libomnibuf_gm
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Desktop builds on Linux, macOS, and Windows can hand raw buffer pointers straight to{' '}
+              <code>libomnibuf_gm</code> via GameMaker&apos;s <code>buffer_get_address</code> FFI.
+              Strict ISO C99 code with SIMD UTF-8 validation handles validation, blind JSON
+              decoding, and field splicing at native speed.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              The wrapper scripts in <code>ext_omnibuf_native</code> take normal GML buffer IDs and
+              return structured <code>ok</code> / <code>value</code> results, so you never manually
+              juggle raw pointers or error strings.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">ext_omnibuf_native C99 FFI</div>
+                <button
+                  type="button"
+                  data-copy={nativeGmSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={nativeGmSnippet} lang="javascript" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="opaque-splicing"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              OmniBufOpaque header-hop reads and splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>new OmniBufOpaque(_buf)</code> scans wire tags straight inside your GameMaker
+              buffer and hops past untargeted length-prefixed containers in one jump. You can pull a
+              nested string or bump a sequence counter and splice it back in with{' '}
+              <code>splice_raw</code>, skipping a full struct rebuild entirely.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  OmniBufOpaque Lookup &amp; Splice
+                </div>
+                <button
+                  type="button"
+                  data-copy={opaqueGmSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={opaqueGmSnippet} lang="javascript" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="gamemaker-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">GameMaker questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {gamemakerFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="javascript" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(gamemakerFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="gamemaker" />
+  </main>
+
+  <Footer />
+</Layout>

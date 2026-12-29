@@ -30,15 +30,19 @@ function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
     (r) =>
       !(r.baseline || r.highlight) &&
       /protobuf|buffa|prost|nanopb|swiftprotobuf|elixir-protobuf|package:protobuf/i.test(r.name) &&
-      !/pure php|leb128 wire|vtprotobuf safe/i.test(r.name),
+      !/pure php|vtprotobuf safe/i.test(r.name),
   );
   if (candidates.length === 0) return undefined;
   return (
     candidates.find((r) =>
-      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
+      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
         r.name,
       ),
-    ) ?? candidates[0]
+    ) ??
+    candidates.find((r) =>
+      /^Protobuf \((LEB128 Wire|GDScript Wire|Luau LEB128 Wire)\)$/i.test(r.name),
+    ) ??
+    candidates[0]
   );
 }
 
@@ -57,6 +61,7 @@ function protobufLabelFor(langKey: string): string {
   if (langKey === 'nano') return 'nanopb';
   if (langKey === 'es') return 'protobufjs';
   if (langKey === 'php') return 'ext-protobuf';
+  if (langKey === 'rb') return 'google-protobuf';
   return 'Protobuf';
 }
 
@@ -211,12 +216,12 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         </p>
       </div>
 
-      <!-- 12-Language Benchmark Proof Matrix -->
+      <!-- 19-Runtime Benchmark Proof Matrix -->
       <div id="speed" class="scroll-mt-16 pt-2 space-y-3" data-home-bench>
         <div class="flex flex-wrap items-baseline justify-between gap-3">
           <p class="text-sm text-ink/75 max-w-[62ch]">
             Full 11-field <code>PeerUpdate</code> encode and decode across all{' '}
-            {benchmarkPreviews.length} languages (Apple M1 Pro). Each cell stacks every tested
+            {benchmarkPreviews.length} runtimes (Apple M1 Pro). Each cell stacks every tested
             format, fastest at top; shorter bars are faster.
           </p>
           <a href="/benchmarks" class="doc-link text-sm shrink-0">
@@ -248,7 +253,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
             </span>
           </div>
 
-          <!-- 12-Language Small-Multiples Butterfly Grid (no bar labels) -->
+          <!-- 19-Runtime Small-Multiples Butterfly Grid (no bar labels) -->
           <div
             aria-label="Benchmarks by language"
             class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-px bg-[var(--border-subtle)]"
@@ -476,7 +481,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         </h2>
         <!-- prettier-ignore -->
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-          All 12 runtimes run against the same 1109-case conformance suite, so a packet written in Go decodes the same way in Rust, TypeScript, Python, or C99 (Editions 2023/2024/2026, malformed inputs, and decode memory limits are tested there too).
+          All 19 language and game engine runtimes run against the cross-language conformance suite, so a packet written in Go decodes the same way in Rust, TypeScript, Zig, Unity, or Godot (Editions 2023/2024/2026, malformed inputs, and decode memory limits are tested there too).
         </p>
         <!-- prettier-ignore -->
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed">

@@ -3,33 +3,37 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
-import { languages } from '../data/languages';
+import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languages';
 ---
 
 <Layout
-  title="12 Language Runtimes & Code Generators | OmniBuf"
-  description="OmniBuf runtimes for Go, TypeScript, Rust, Python, C++20, C99, Java, C#, Swift, Dart, PHP, and Elixir, verified by a 1109-case conformance suite."
+  title="19 Language & Game Engine Runtimes | OmniBuf"
+  description="OmniBuf runtimes for 14 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), verified by the cross-language conformance suite."
 >
   <Navbar currentPage="languages" />
 
   <main id="main-content">
     <section class="pt-8 pb-8 sm:pt-10 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto space-y-3">
       <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
-        Language implementations
+        Languages &amp; game engines
       </h1>
       <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
         All {languages.length} runtimes implement the same{' '}
         <a href="/spec" class="doc-link">
           v1 DRAFT-1 wire format
         </a>{' '}
-        and pass the same 1109-case conformance suite. Packets encoded in one language decode
-        identically in any other.
+        and are verified by the cross-language <code>conformance-runner</code> suite. Packets
+        encoded in one language or game engine decode identically in any other.
       </p>
     </section>
 
-    <section class="pb-14 sm:pb-20 px-4 sm:px-6 max-w-6xl mx-auto">
+    <section class="pb-12 sm:pb-14 px-4 sm:px-6 max-w-6xl mx-auto space-y-4">
+      <div class="flex items-baseline justify-between gap-3">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">Languages</h2>
+        <span class="font-mono text-xs text-ink/65">{languageRuntimes.length} runtimes</span>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {languages.map((lang) => (
+        {languageRuntimes.map((lang) => (
           <a
             href={lang.href}
             class="group bg-[#FAF8F2] border border-ink/15 hover:border-ink/40 rounded-lg p-5 flex flex-col justify-between gap-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
@@ -38,9 +42,42 @@ import { languages } from '../data/languages';
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3.5 min-w-0">
                   <LanguageIcon lang={lang.key} class="w-10 h-10 shrink-0" />
-                  <h2 class="text-base sm:text-lg font-bold tracking-tight text-ink group-hover:text-accent transition-colors truncate">
+                  <h3 class="text-base sm:text-lg font-bold tracking-tight text-ink group-hover:text-accent transition-colors truncate">
                     {lang.label}
-                  </h2>
+                  </h3>
+                </div>
+                <span
+                  class="text-sm text-ink/60 group-hover:text-accent transition-colors shrink-0"
+                  aria-hidden="true"
+                >
+                  &rarr;
+                </span>
+              </div>
+              <p class="text-sm text-ink/80 leading-relaxed">{lang.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-14 sm:pb-20 px-4 sm:px-6 max-w-6xl mx-auto space-y-4">
+      <div class="flex items-baseline justify-between gap-3 pt-6 border-t border-ink/15">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">Game engines</h2>
+        <span class="font-mono text-xs text-ink/65">{gameEngineRuntimes.length} platforms</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {gameEngineRuntimes.map((lang) => (
+          <a
+            href={lang.href}
+            class="group bg-[#FAF8F2] border border-ink/15 hover:border-ink/40 rounded-lg p-5 flex flex-col justify-between gap-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
+          >
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <LanguageIcon lang={lang.key} class="w-10 h-10 shrink-0" />
+                  <h3 class="text-base sm:text-lg font-bold tracking-tight text-ink group-hover:text-accent transition-colors truncate">
+                    {lang.label}
+                  </h3>
                 </div>
                 <span
                   class="text-sm text-ink/60 group-hover:text-accent transition-colors shrink-0"

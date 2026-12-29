@@ -62,6 +62,10 @@ const shortLibLabels: Record<string, string> = {
   SwiftProtobuf: 'SwiftProtobuf',
   'package:protobuf': 'package:protobuf',
   'google/protobuf (C ext)': 'C ext',
+  'google-protobuf (C ext)': 'google-protobuf',
+  'Protobuf (LEB128 Wire)': 'LEB128 wire',
+  'Protobuf (GDScript Wire)': 'GDScript wire',
+  'Protobuf (Luau LEB128 Wire)': 'Luau wire',
   'elixir-protobuf': 'elixir-protobuf',
   'JSON (encoding/json)': 'encoding/json',
   JSON: 'JSON',
@@ -72,6 +76,10 @@ const shortLibLabels: Record<string, string> = {
   'JSON (Foundation)': 'Foundation',
   'dart:convert (JSON)': 'dart:convert',
   'JSON (stdlib)': 'stdlib',
+  'JSON (std.json)': 'std.json',
+  'Godot JSON': 'Godot JSON',
+  'JSON (Luau)': 'Luau JSON',
+  'Godot var_to_bytes': 'var_to_bytes',
   'OTP :json (stdlib)': 'OTP :json',
   MessagePack: 'vmihailenco',
   '@msgpack/msgpack': '@msgpack/msgpack',
@@ -89,14 +97,18 @@ function findOpponentRow(oppKey: string, rows: BenchmarkRow[]): BenchmarkRow | u
       (r) =>
         /protobuf|buffa|prost|nanopb|swiftprotobuf|elixir-protobuf|package:protobuf/i.test(
           r.name,
-        ) && !/pure php|leb128 wire|vtprotobuf safe/i.test(r.name),
+        ) && !/pure php|vtprotobuf safe/i.test(r.name),
     );
     return (
       candidates.find((r) =>
-        /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
+        /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb)/i.test(
           r.name,
         ),
-      ) ?? candidates[0]
+      ) ??
+      candidates.find((r) =>
+        /^Protobuf \((LEB128 Wire|GDScript Wire|Luau LEB128 Wire)\)$/i.test(r.name),
+      ) ??
+      candidates[0]
     );
   }
   if (oppKey === 'flatbuffers') {

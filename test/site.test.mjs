@@ -57,6 +57,13 @@ test('schema-less omnibuf -c and DecodeBlind examples use field_<N> keys', () =>
     'src/pages/dart.astro',
     'src/pages/php.astro',
     'src/pages/elixir.astro',
+    'src/pages/rb.astro',
+    'src/pages/zig.astro',
+    'src/pages/unity.astro',
+    'src/pages/godot.astro',
+    'src/pages/luau.astro',
+    'src/pages/gamemaker.astro',
+    'src/pages/unreal.astro',
   ]) {
     const page = readRepoFile(langFile);
     assert.match(page, /field_1/);
@@ -99,7 +106,7 @@ test('Hero and Comparisons scope benchmark widgets, ARIA tab linkage, and clean 
 
   assert.doesNotMatch(benchmarksData, /canonical 11-field/);
   const summaryMatches = [...benchmarksData.matchAll(/heroSummaryHtml:\s*'([^']+)'/g)];
-  assert.equal(summaryMatches.length, 12);
+  assert.equal(summaryMatches.length, 19);
   for (const [, html] of summaryMatches) {
     assert.doesNotMatch(html, /[0-9]+\.[0-9]+x/);
     assert.doesNotMatch(html, /encoded_len/);
@@ -294,6 +301,13 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
     '/dart',
     '/php',
     '/elixir',
+    '/rb',
+    '/zig',
+    '/unity',
+    '/godot',
+    '/luau',
+    '/gamemaker',
+    '/unreal',
     '/tooling',
     '/tooling/cli',
     '/tooling/editors',
@@ -371,6 +385,13 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     ['/dart', 'dist/dart.html'],
     ['/php', 'dist/php.html'],
     ['/elixir', 'dist/elixir.html'],
+    ['/rb', 'dist/rb.html'],
+    ['/zig', 'dist/zig.html'],
+    ['/unity', 'dist/unity.html'],
+    ['/godot', 'dist/godot.html'],
+    ['/luau', 'dist/luau.html'],
+    ['/gamemaker', 'dist/gamemaker.html'],
+    ['/unreal', 'dist/unreal.html'],
     ['/tooling', 'dist/tooling.html'],
     ['/tooling/cli', 'dist/tooling/cli.html'],
     ['/tooling/editors', 'dist/tooling/editors.html'],

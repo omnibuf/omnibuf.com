@@ -2,7 +2,9 @@
 import {
   benchmarksNavPage,
   cliNavPage,
+  gameEngineRuntimes,
   getGitHubUrlForPage,
+  languageRuntimes,
   languages,
   languagesNavPage,
   primaryNavPages,
@@ -59,7 +61,8 @@ const activePageLabel =
   (activeLang ? `Languages: ${activeLang.shortLabel}` : 'Menu');
 
 const githubUrl = getGitHubUrlForPage(currentPage);
-const isMultiColDropdown = languages.length >= 5;
+const langColFiller = (3 - (languageRuntimes.length % 3)) % 3;
+const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
 ---
 
 <header class="sticky top-0 z-50 bg-[#FAF8F2] border-b border-ink/15 no-print select-none">
@@ -171,54 +174,77 @@ const isMultiColDropdown = languages.length >= 5;
           </button>
 
           <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2 z-50">
-            <div
-              class:list={[
-                'bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden',
-                isMultiColDropdown
-                  ? 'w-[26rem] grid grid-cols-2'
-                  : 'w-64 divide-y divide-ink/10 py-1',
-              ]}
-            >
-              {languages.map((lang, idx) => {
-                const isActive = currentPage === lang.key;
-                const totalRows = Math.ceil(languages.length / 2);
-                const rowIdx = Math.floor(idx / 2);
-                const cellBorders = isMultiColDropdown
-                  ? [
-                      idx % 2 === 0 ? 'border-r border-ink/10' : '',
-                      rowIdx < totalRows - 1 ? 'border-b border-ink/10' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')
-                  : '';
-                return (
-                  <a
-                    href={lang.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    class={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none ${cellBorders} ${
-                      isActive
-                        ? 'bg-[#EDE8DC] text-ink font-semibold'
-                        : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
-                    }`}
-                  >
-                    <div class="min-w-0">
-                      <div class="truncate font-semibold">{lang.label}</div>
-                      <div class="font-mono text-xs font-normal truncate text-ink/65">
-                        {lang.shortPackage}
+            <div class="w-[36rem] bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden">
+              <div class="px-3.5 py-1.5 bg-[#EDE8DC]/60 border-b border-ink/10 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/65">
+                Languages
+              </div>
+              <div class="grid grid-cols-3 gap-px bg-ink/10">
+                {languageRuntimes.map((lang) => {
+                  const isActive = currentPage === lang.key;
+                  return (
+                    <a
+                      href={lang.href}
+                      aria-current={isActive ? 'page' : undefined}
+                      class={`flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none ${
+                        isActive
+                          ? 'bg-[#EDE8DC] text-ink font-semibold'
+                          : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
+                      }`}
+                    >
+                      <div class="min-w-0">
+                        <div class="truncate font-semibold">{lang.label}</div>
+                        <div class="font-mono text-[11px] font-normal truncate text-ink/65">
+                          {lang.shortPackage}
+                        </div>
                       </div>
-                    </div>
-                    {isActive && (
-                      <span
-                        class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </a>
-                );
-              })}
-              {isMultiColDropdown && languages.length % 2 === 1 && (
-                <div class="bg-[#FAF8F2]" aria-hidden="true" />
-              )}
+                      {isActive && (
+                        <span
+                          class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </a>
+                  );
+                })}
+                {Array.from({ length: langColFiller }).map(() => (
+                  <div class="bg-[#FAF8F2]" aria-hidden="true" />
+                ))}
+              </div>
+              <div class="px-3.5 py-1.5 bg-[#EDE8DC]/60 border-y border-ink/10 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/65">
+                Game Engines
+              </div>
+              <div class="grid grid-cols-3 gap-px bg-ink/10">
+                {gameEngineRuntimes.map((lang) => {
+                  const isActive = currentPage === lang.key;
+                  return (
+                    <a
+                      href={lang.href}
+                      aria-current={isActive ? 'page' : undefined}
+                      class={`flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none ${
+                        isActive
+                          ? 'bg-[#EDE8DC] text-ink font-semibold'
+                          : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
+                      }`}
+                    >
+                      <div class="min-w-0">
+                        <div class="truncate font-semibold">{lang.label}</div>
+                        <div class="font-mono text-[11px] font-normal truncate text-ink/65">
+                          {lang.shortPackage}
+                        </div>
+                      </div>
+                      {isActive && (
+                        <span
+                          class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </a>
+                  );
+                })}
+                {Array.from({ length: gameColFiller }).map(() => (
+                  <div class="bg-[#FAF8F2]" aria-hidden="true" />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -352,7 +378,32 @@ const isMultiColDropdown = languages.length >= 5;
             )}
           </a>
           <div class="grid grid-cols-2 divide-x divide-ink/10">
-            {languages.map((lang) => {
+            {languageRuntimes.map((lang) => {
+              const isActive = currentPage === lang.key;
+              return (
+                <a
+                  href={lang.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  class={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
+                    isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
+                  }`}
+                >
+                  <span class="truncate">{lang.shortLabel}</span>
+                  {isActive && (
+                    <span
+                      class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </div>
+          <div class="px-3.5 pt-2 pb-1 text-xs font-semibold text-ink/70 bg-[#EDE8DC]/50">
+            Game Engines
+          </div>
+          <div class="grid grid-cols-2 divide-x divide-ink/10">
+            {gameEngineRuntimes.map((lang) => {
               const isActive = currentPage === lang.key;
               return (
                 <a
@@ -627,11 +678,29 @@ const isMultiColDropdown = languages.length >= 5;
         </a>
       </div>
       <div>
-        <div class="text-xs font-medium text-ink/65 px-0.5 mb-1.5">Language Implementations</div>
+        <div class="text-xs font-medium text-ink/65 px-0.5 mb-1.5">Languages</div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {languages.map((lang, idx) => (
+          {languageRuntimes.map((lang, idx) => (
             <a
               id={`search-opt-${idx + 3}`}
+              href={lang.href}
+              role="option"
+              aria-selected="false"
+              data-search-item
+              class="block p-2 rounded-md border border-ink/15 hover:border-ink/35 transition"
+            >
+              <div class="text-xs font-semibold text-ink">{lang.label}</div>
+              <div class="font-mono text-xs text-ink/65 truncate">{lang.shortPackage}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div class="text-xs font-medium text-ink/65 px-0.5 mb-1.5">Game Engines</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {gameEngineRuntimes.map((lang, idx) => (
+            <a
+              id={`search-opt-${idx + 3 + languageRuntimes.length}`}
               href={lang.href}
               role="option"
               aria-selected="false"

@@ -1,0 +1,404 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const rubyInstallOptions = [
+  {
+    label: 'Install via RubyGems',
+    command: 'gem install omnibuf',
+  },
+  {
+    label: 'Add with Bundler',
+    command: 'bundle add omnibuf',
+  },
+];
+
+const rubyMessageDslSnippet = `require "omnibuf"
+
+class Node
+  include OmniBuf::Message
+
+  message_name "Node"
+  field 1, :id, :uint32
+  field 2, :city, :string
+  field 3, :active, :bool
+  field 4, :tags, :array, of: :string
+end
+
+node = Node.new(id: 300, city: "FRA", active: true, tags: %w[edge eu])
+wire = node.to_omnibuf(deterministic: true, self_describing: true)
+
+decoded = Node.unmarshal(wire)`;
+
+const rubyProtoCodecSnippet = `require "omnibuf"
+require "peer_update_pb"
+
+pb_msg = Omnibuf::Bench::PeerUpdate.new(
+  sequence: 42,
+  peer_id: "edge-fra-01"
+)
+
+# Works with OmniBuf.marshal/unmarshal or OmniBuf::ProtoCodec directly
+wire = OmniBuf.marshal(pb_msg, deterministic: true)
+decoded = OmniBuf.unmarshal(wire, Omnibuf::Bench::PeerUpdate)`;
+
+const rubyNativeSnippet = `require "omnibuf"
+
+puts OmniBuf.native? # => true on prebuilt Linux/macOS Ruby 3.3 & 3.4 gems
+
+# Force pure Ruby for a single block (or set OMNIBUF_PURE_RUBY=1)
+pure_wire = OmniBuf.with_pure_ruby do
+  node.to_omnibuf(deterministic: true)
+end`;
+
+const rubyOpaqueSnippet = `view = OmniBuf::Opaque.new(wire)
+city = view.get_string(2)
+location = view.opaque_submessage(5)
+
+view.splice_field(2, :string, "Berlin")
+view.delete_field(4)
+updated_wire = view.marshal`;
+
+const rubyBlindSnippet = `wire = node.to_omnibuf(self_describing: true)
+data = OmniBuf.decode_blind(wire)
+json = OmniBuf.decode_blind_json(wire)`;
+
+const rubyFaqItems = [
+  {
+    id: 'rb-faq-native',
+    question: 'Does the Ruby gem require a Rust compiler at install time?',
+    paragraphs: [
+      'No. RubyGems ships prebuilt native platform gems for Linux (<code>x86_64</code>, <code>aarch64</code>) and macOS (<code>arm64</code>, <code>x86_64</code>) covering Ruby 3.3 and 3.4, compiled from <code>ext/omnibuf_native</code>.',
+      'On an unsupported target, or any time you set <code>OMNIBUF_PURE_RUBY=1</code>, the gem falls back to the pure-Ruby engine automatically. You can check <code>OmniBuf.native?</code> at runtime or force pure Ruby inside a block via <code>OmniBuf.with_pure_ruby</code>.',
+    ],
+  },
+  {
+    id: 'rb-faq-conformance',
+    question: 'How does omnibuf-rb verify wire parity across both backends?',
+    paragraphs: [
+      'CI runs the shared 768-case cross-language conformance suite against both the Rust SIMD extension and pure Ruby (<code>OMNIBUF_PURE_RUBY=1</code>). That covers TZCNT prefix-varints, reserved marker rejection, strict RFC 3629 UTF-8, canonical collection booleans, <code>MAX_NESTING_DEPTH = 32</code>, and <code>google-protobuf</code> Editions parity. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/benchmarks" class="doc-link">benchmarks</a> for format rules and throughput numbers.',
+    ],
+  },
+  {
+    id: 'rb-faq-blind',
+    question: 'How does OmniBuf.decode_blind inspect schema-less packets?',
+    paragraphs: [
+      'Every field tag carries its 4-bit wire type on the wire. <code>OmniBuf.decode_blind</code> and <code>OmniBuf.decode_blind_json</code> read arbitrary packets straight into Ruby hashes or deterministic UTF-8 sorted JSON. Unnamed fields come back as <code>field_1</code>, <code>field_2</code>, ... while packets written with <code>self_describing: true</code> resolve real names from <code>Field #0</code> metadata (even if a metadata block trails the packet).',
+    ],
+    codeBlock: rubyBlindSnippet,
+    codeLabel: 'Blind Inspection',
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const rubyFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: rubyFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Ruby: Message DSL, Protobuf & Rust SIMD"
+  description="Use OmniBuf in Ruby 3.3+: declarative Message DSL, google-protobuf bridge, lazy Opaque splicing, and prebuilt Rust SIMD native gems."
+>
+  <Navbar currentPage="rb" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Ruby</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            A Ruby 3.3+ gem with zero required runtime dependencies and a prebuilt Rust SIMD fast
+            path baked in. Define plain Ruby classes with the{' '}
+            <a href="#message-dsl" class="doc-link">
+              <code>OmniBuf::Message</code> DSL
+            </a>
+            , bridge existing{' '}
+            <a href="#google-protobuf" class="doc-link">
+              <code>google-protobuf</code> messages
+            </a>
+            , or splice fields directly through{' '}
+            <a href="#opaque-views" class="doc-link">
+              lazy <code>OmniBuf::Opaque</code> views
+            </a>
+            .
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-rb"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://rubygems.org/gems/omnibuf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              RubyGems Package &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 min-w-0 space-y-3">
+          {rubyInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Plain Ruby classes, Protobuf interop, and Rust speed.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Every path speaks v1 DRAFT-1 bytes on Ruby 3.3 and newer, with identical output across the
+          Rust native extension and pure Ruby.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="message-dsl"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Declarative OmniBuf::Message DSL
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Include <code>OmniBuf::Message</code> in a normal Ruby class and declare field
+              numbers, names, and wire kinds inline. No codegen step to wire into Rake. Scalars,
+              nested messages, recursive types (<code>class_name: :self</code>), arrays, maps, and{' '}
+              <code>oneof</code> groups all work out of the box.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">OmniBuf::Message Class</div>
+                <button
+                  type="button"
+                  data-copy={rubyMessageDslSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={rubyMessageDslSnippet} lang="ruby" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.rb} />
+        </div>
+
+        <div
+          id="google-protobuf"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              google-protobuf bridge via OmniBuf::ProtoCodec
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Have existing <code>google-protobuf</code> classes in your app? Pass any{' '}
+              <code>Google::Protobuf::MessageExts</code> object straight into{' '}
+              <code>OmniBuf.marshal</code> or <code>OmniBuf.unmarshal</code>.{' '}
+              <code>OmniBuf::ProtoCodec</code> caches descriptor metadata per class and supports
+              Protobuf Editions 2023, 2024, and 2026 alongside proto2 and proto3.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">OmniBuf::ProtoCodec</div>
+                <button
+                  type="button"
+                  data-copy={rubyProtoCodecSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={rubyProtoCodecSnippet} lang="ruby" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="native-extension"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Rust native SIMD extension with pure-Ruby fallback
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Prebuilt platform gems ship compiled <code>ext/omnibuf_native</code> binaries for
+              Linux (<code>x86_64</code>, <code>aarch64</code>) and macOS (<code>arm64</code>,{' '}
+              <code>x86_64</code>) on Ruby 3.3 and 3.4. Under the hood, the Rust <code>cdylib</code>{' '}
+              uses a backward-writing <code>RevBuf</code>, NEON/SSE2 ASCII and boolean checks, and
+              cached Ruby ivar IDs. No native binary on your host, or need to test pure Ruby? Set{' '}
+              <code>OMNIBUF_PURE_RUBY=1</code> and the pure-Ruby engine takes over automatically.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3.5 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Native &amp; Pure-Ruby Toggle</div>
+                <button
+                  type="button"
+                  data-copy={rubyNativeSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={rubyNativeSnippet} lang="ruby" theme="github-dark" />
+            </div>
+
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Force Pure Ruby via Environment</div>
+                <button
+                  type="button"
+                  data-copy="OMNIBUF_PURE_RUBY=1 bundle exec rspec"
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>OMNIBUF_PURE_RUBY=1 bundle exec rspec</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="opaque-views"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Lazy OmniBuf::Opaque inspection and splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Proxies and background workers rarely care about every field in a message.{' '}
+              <code>OmniBuf::Opaque</code> hops field headers in <code>O(fields)</code> time so you
+              can pull one string, step into a nested submessage via <code>opaque_submessage</code>,
+              or stage edits with <code>splice_field</code> and <code>delete_field</code>. On{' '}
+              <code>marshal</code>, untouched byte ranges copy verbatim straight into the output.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">OmniBuf::Opaque Splice</div>
+                <button
+                  type="button"
+                  data-copy={rubyOpaqueSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={rubyOpaqueSnippet} lang="ruby" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="rb-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Ruby questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {rubyFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="ruby" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(rubyFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="rb" />
+  </main>
+
+  <Footer />
+</Layout>

@@ -1,0 +1,419 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const zigFetchCommand =
+  'zig fetch --save https://github.com/omnibuf/omnibuf-zig/archive/refs/tags/v0.1.0.tar.gz';
+
+const zigBuildSnippet = `const omnibuf_dep = b.dependency("omnibuf", .{
+    .target = target,
+    .optimize = optimize,
+});
+exe.root_module.addImport("omnibuf", omnibuf_dep.module("omnibuf"));`;
+
+const zigComptimeSnippet = `const std = @import("std");
+const omnibuf = @import("omnibuf");
+
+const PeerEvent = struct {
+    pub const omnibuf_type_name = "PeerEvent";
+    pub const omnibuf_fields = .{
+        .asn = .{ .id = 1, .name = "asn" },
+        .router_id = .{ .id = 2, .name = "router_id" },
+        .rssi_dbm = .{ .id = 4, .name = "rssi_dbm", .wire = omnibuf.WireOverride.sint },
+    };
+
+    asn: u32 = 0,
+    router_id: []const u8 = "",
+    rssi_dbm: i32 = 0,
+};
+
+pub fn roundtrip(allocator: std.mem.Allocator) !void {
+    const wire = try omnibuf.marshal(allocator, PeerEvent{
+        .asn = 64512,
+        .router_id = "edge-rtr-fra01",
+        .rssi_dbm = -62,
+    });
+    defer allocator.free(wire);
+
+    // Zero-copy decode: router_id borrows directly from wire
+    var borrowed = try omnibuf.unmarshalBorrowed(allocator, PeerEvent, wire);
+    defer omnibuf.deinitBorrowed(allocator, &borrowed);
+}`;
+
+const zigZeroAllocSnippet = `var stack_buf: [256]u8 = undefined;
+
+// Comptime struct marshal straight into a stack slice
+const packet = try omnibuf.marshalBuf(&stack_buf, PeerEvent{
+    .asn = 64512,
+    .router_id = "edge-rtr-fra01",
+    .rssi_dbm = -62,
+});
+
+// Low-level single-pass FixedBufferEncoder with container backpatching
+var enc = omnibuf.FixedBufferEncoder.init(&stack_buf);
+try enc.writeUint(1, 64512);
+try enc.writeString(2, "edge-rtr-fra01");
+try enc.writeSint(4, -62);
+const raw = enc.written();`;
+
+const zigSimdFastPathSnippet = `// Exact wire size computed at runtime from comptime field layout
+const n = try omnibuf.exactWireSize(event);
+
+// Decode with explicit safety budgets on untrusted network bytes
+var decoded = try omnibuf.unmarshalWithOptions(allocator, PeerEvent, wire, .{
+    .max_depth = omnibuf.MAX_NESTING_DEPTH,
+    .max_elements = 4096,
+    .max_message_bytes = 64 * 1024,
+});
+defer omnibuf.deinitDecoded(allocator, &decoded);`;
+
+const zigOpaqueSnippet = `const view = omnibuf.Opaque.init(wire);
+const router = view.getString(2).?; // zero-copy slice into wire
+
+// Encode just the replacement field on the stack
+var field_buf: [64]u8 = undefined;
+var fenc = omnibuf.FixedBufferEncoder.init(&field_buf);
+try fenc.writeString(2, "edge-rtr-ber02");
+
+// Zero-alloc splice directly into a caller-owned output slice
+var out_buf: [256]u8 = undefined;
+const updated = try view.spliceFieldBuf(&out_buf, 2, fenc.written());`;
+
+const zigBlindSnippet = `const wire = try omnibuf.marshalWithOptions(
+    allocator,
+    event,
+    .{ .self_describing = true },
+);
+defer allocator.free(wire);
+
+const json = try omnibuf.decodeBlindJson(allocator, wire);
+defer allocator.free(json);`;
+
+const zigFaqItems = [
+  {
+    id: 'zig-faq-allocators',
+    question: 'How do explicit allocators and zero-alloc paths work?',
+    paragraphs: [
+      'Nothing allocates behind your back. <code>marshal</code>, <code>unmarshal</code>, and <code>decodeBlind</code> take a standard <code>std.mem.Allocator</code> (pair them with an <code>ArenaAllocator</code> for one-shot cleanup, or call <code>deinitDecoded</code> and <code>deinitBorrowed</code> explicitly).',
+      'Hot paths that forbid heap calls can use <code>marshalBuf</code>, <code>FixedBufferEncoder</code>, <code>Opaque</code> lookups, and <code>spliceFieldBuf</code> straight on caller-owned stack slices.',
+    ],
+  },
+  {
+    id: 'zig-faq-conformance',
+    question: 'Does omnibuf-zig pass the cross-language conformance suite?',
+    paragraphs: [
+      'Yes. CI runs 482 cross-language conformance cases covering blind inspection and struct codecs in both Debug and ReleaseFast builds on Zig 0.17.1. That checks reserved prefix-varint rejection, strict UTF-8 validation, <code>MAX_NESTING_DEPTH = 32</code>, canonical <code>0x00</code>/<code>0x01</code> container booleans, and trailing-byte rejection. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/languages" class="doc-link">language matrix</a> for full coverage.',
+    ],
+  },
+  {
+    id: 'zig-faq-blind',
+    question: 'How does decodeBlind inspect packets with no struct definition?',
+    paragraphs: [
+      '<code>omnibuf.decodeBlind</code> and <code>omnibuf.decodeBlindJson</code> run a preliminary scan for <code>Field #0</code> (<code>omnibuf.v1.SchemaMeta</code>) so even trailing metadata resolves earlier fields. Fields lacking metadata default to <code>field_1</code>, <code>field_2</code>, ... and JSON output emits exact 64-bit integers, Ryu shortest floats via <code>std.fmt.float.render</code>, Base64 bytes, and UTF-8 byte-ordered keys.',
+    ],
+    codeBlock: zigBlindSnippet,
+    codeLabel: 'Blind JSON Inspection',
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const zigFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: zigFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Zig: Comptime Reflection & Zero-Copy Opaque"
+  description="Pure Zig OmniBuf runtime with comptime struct reflection, @Vector NEON/SSE2 SIMD, zero-alloc FixedBufferEncoder, and zero-copy Opaque views."
+>
+  <Navbar currentPage="zig" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Zig</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Pure Zig implementation of OmniBuf v1 DRAFT-1 with zero external dependencies, targeting
+            Zig 0.17.1. Reflect plain structs at build time with{' '}
+            <a href="#comptime-structs" class="doc-link">
+              <code>comptime</code> metadata
+            </a>
+            , let{' '}
+            <a href="#simd-fast-path" class="doc-link">
+              <code>@Vector</code> SIMD
+            </a>{' '}
+            validate and unpack hot loops, or stay off the heap completely with{' '}
+            <a href="#opaque-views" class="doc-link">
+              <code>FixedBufferEncoder</code> and <code>Opaque</code> views
+            </a>
+            .
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-zig"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-zig/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              Latest Release &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-w-0 space-y-3">
+          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+              <div class="text-xs font-medium text-paper/70">Fetch into build.zig.zon</div>
+              <button
+                type="button"
+                data-copy={zigFetchCommand}
+                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{zigFetchCommand}</code></pre>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+              <div class="text-xs font-medium text-paper/70">Wire module in build.zig</div>
+              <button
+                type="button"
+                data-copy={zigBuildSnippet}
+                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <Code code={zigBuildSnippet} lang="zig" theme="github-dark" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Zero codegen, explicit memory, hardware vectors.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Zig's <code>comptime</code> generates specialized codecs directly from your struct
+          definitions, keeping runtime overhead flat.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="comptime-structs"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Comptime struct reflection and zero-alloc buffers
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Add <code>pub const omnibuf_fields</code> to any struct and <code>comptime</code>{' '}
+              bakes tag bytes and exact-size encoders right into your binary. <code>marshal</code>{' '}
+              makes one exact allocation, and <code>unmarshalBorrowed</code> slices strings and
+              bytes straight out of the input buffer. Want zero heap calls? Hand a stack array to{' '}
+              <code>marshalBuf</code> or write fields manually via <code>FixedBufferEncoder</code>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3.5 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  omnibuf_fields &amp; unmarshalBorrowed
+                </div>
+                <button
+                  type="button"
+                  data-copy={zigComptimeSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={zigComptimeSnippet} lang="zig" theme="github-dark" />
+            </div>
+
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Zero-Alloc marshalBuf &amp; FixedBufferEncoder
+                </div>
+                <button
+                  type="button"
+                  data-copy={zigZeroAllocSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={zigZeroAllocSnippet} lang="zig" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.zig} />
+        </div>
+
+        <div
+          id="simd-fast-path"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              @Vector NEON/SSE2 SIMD and canonical ascending decode
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>src/simd.zig</code> uses portable <code>@Vector(16, u8)</code>,{' '}
+              <code>@Vector(16, u32)</code>, and <code>@Vector(16, i32)</code> kernels that lower
+              directly to ARM64 NEON and x86_64 SSE2/AVX2 instructions, with overlapping SWAR tails
+              for inputs under 16 bytes. On decode, the comptime codec runs a two-phase canonical
+              ascending fast path that matches expected tags in order and unpacks 1-byte varint
+              arrays in vector chunks. Out-of-order fields, unknown tags, or <code>Field #0</code>{' '}
+              headers drop cleanly into the general tag-switch decoder.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Exact Sizing &amp; DecodeOptions Budgets
+                </div>
+                <button
+                  type="button"
+                  data-copy={zigSimdFastPathSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={zigSimdFastPathSnippet} lang="zig" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="opaque-views"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Zero-copy Opaque views and spliceFieldBuf
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Packet routers and telemetry relays often touch one field and forward the rest.{' '}
+              <code>omnibuf.Opaque.init(raw)</code> hops field headers in <code>O(1)</code> per
+              field via branchless <code>@ctz</code> skips and returns slices pointing directly into{' '}
+              <code>raw</code>. Call <code>spliceField</code> for a single exact heap allocation, or{' '}
+              <code>spliceFieldBuf</code> to rewrite a field straight into a stack buffer while
+              untouched spans copy via <code>@memcpy</code>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Opaque Lookup &amp; spliceFieldBuf
+                </div>
+                <button
+                  type="button"
+                  data-copy={zigOpaqueSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={zigOpaqueSnippet} lang="zig" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="zig-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Zig questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {zigFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="zig" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(zigFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="zig" />
+  </main>
+
+  <Footer />
+</Layout>

@@ -1,0 +1,422 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const unrealInstallOptions = [
+  {
+    label: 'Extract UE5 Plugin ZIP into Plugins/OmniBuf',
+    prefix: '$ ',
+    command:
+      'curl -LO https://github.com/omnibuf/omnibuf-unreal/releases/download/v0.1.0/OmniBuf-UE5-v0.1.0.zip && unzip OmniBuf-UE5-v0.1.0.zip -d Plugins/OmniBuf',
+  },
+  {
+    label: 'Or Add as a Git Submodule',
+    prefix: '$ ',
+    command: 'git submodule add https://github.com/omnibuf/omnibuf-unreal.git Plugins/OmniBuf',
+  },
+  {
+    label: 'Module Dependency (.Build.cs)',
+    prefix: '',
+    command:
+      'PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "OmniBuf" });',
+  },
+];
+
+const unrealStructSnippet = `#include "OmniBufUnrealAdapters.h"
+
+struct FPlayerState {
+  uint32 PlayerId = 0;
+  FString DisplayName;
+  FName Faction;
+  FTransform SpawnTransform;
+  TArray<FString> Tags;
+  TMap<FString, uint64> Stats;
+  TOptional<FVector> Waypoint;
+  FGuid SessionId;
+};
+
+template <>
+struct omnibuf::StructTraits<FPlayerState> {
+  static constexpr std::string_view type_name = "game.PlayerState";
+  static constexpr auto fields() {
+    using T = FPlayerState;
+    return std::make_tuple(
+        omnibuf::field<1, &T::PlayerId>("player_id"),
+        omnibuf::field<2, &T::DisplayName>("display_name"),
+        omnibuf::field<3, &T::Faction>("faction"),
+        omnibuf::field<4, &T::SpawnTransform>("spawn_transform"),
+        omnibuf::field<5, &T::Tags>("tags"),
+        omnibuf::field<6, &T::Stats>("stats"),
+        omnibuf::field<7, &T::Waypoint>("waypoint"),
+        omnibuf::field<8, &T::SessionId>("session_id"));
+  }
+};
+
+auto Encoded = omnibuf::unreal::Marshal(State, {.self_describing = true});
+
+FPlayerState Decoded;
+auto Status = omnibuf::unreal::Unmarshal(Encoded.value(), Decoded);`;
+
+const unrealSaveSnippet = `#include "OmniBufSaveGame.h"
+
+// Auto mode embeds Field #0 in dev/editor builds and drops it in UE_BUILD_SHIPPING
+FOmniBufSaveHeader Header{
+    .SchemaVersion = 3,
+    .SlotName = TEXT("slot_ironman_1"),
+    .SavedUnixSeconds = 1767000000,
+    .BuildTag = TEXT("1.4.2-rc1"),
+    .PlaytimeSeconds = 7420,
+};
+SaveObj->SaveStruct(PlayerState, Header, EOmniBufSaveMode::Auto);
+
+// Read save slot metadata via Opaque header-hop (skips the inner Payload blob)
+auto Meta = SaveObj->ReadMetadataOpaque();
+
+// Patch header fields in place and keep untouched world-state bytes verbatim
+FOmniBufSaveMetadataPatch Patch;
+Patch.PlaytimeSeconds = 7950;
+Patch.BuildTag = TEXT("1.4.3");
+auto PatchStatus = SaveObj->PatchMetadataOpaque(Patch);`;
+
+const unrealBlueprintSnippet = `#include "OmniBufBlueprintLibrary.h"
+
+FString JsonText;
+FString Error;
+
+// Callable from both C++ and Blueprint graphs
+bool bOk = UOmniBufBlueprintLibrary::DecodeBlindToJson(SaveObj->OmniBufData, JsonText, Error);
+
+// Inspect Field #0 type name and field-number map on self-describing packets
+TMap<int32, FString> FieldNames;
+FString TypeName;
+UOmniBufBlueprintLibrary::InspectFieldNames(SaveObj->OmniBufData, FieldNames, TypeName, Error);`;
+
+const blindUnrealCode = `#include "OmniBufBlueprintLibrary.h"
+
+// Compact packets decode to field_1, field_2, ... keys; Field #0 restores names
+FString JsonOut;
+FString ErrOut;
+UOmniBufBlueprintLibrary::DecodeBlindToJson(PacketBytes, JsonOut, ErrOut);
+
+// Reverse path: JSON with field_1..field_N or named keys -> OmniBuf binary
+TArray<uint8> ReEncoded;
+UOmniBufBlueprintLibrary::EncodeJsonToOmniBuf(JsonOut, ReEncoded, ErrOut, true);`;
+
+const unrealFaqItems = [
+  {
+    id: 'unreal-faq-cpp20',
+    question: 'What UE5 version is required, and how does just sync-cpp work?',
+    paragraphs: [
+      '<code>OmniBuf.Build.cs</code> targets <code>CppStandardVersion.Cpp20</code>, which ships cleanly in Unreal Engine 5.3 and newer. The plugin vendors the standalone header-only <a href="/cpp" class="doc-link">omnibuf-cpp</a> headers under <code>Source/OmniBuf/ThirdParty/omnibuf/include</code>, so there is no external static library to build across Windows, Linux, and macOS toolchains.',
+      'Run <code>just sync-cpp</code> to refresh those vendored headers straight from <code>omnibuf-cpp</code>. Local CI skips UnrealBuildTool completely: a standalone CMake target builds against lightweight UE5 type shims (<code>tests/ue_shims/</code>), so unit tests, ASan/UBSan checks, and benchmarks finish in a few seconds.',
+    ],
+  },
+  {
+    id: 'unreal-faq-blind',
+    question: 'How does blind JSON inspection behave in Blueprints and shipping builds?',
+    paragraphs: [
+      '<code>UOmniBufBlueprintLibrary::DecodeBlindToJson</code> decodes any valid OmniBuf packet into canonical RFC 8259 JSON. Shipping builds written in compact mode produce deterministic <code>field_1</code>, <code>field_2</code>, ... keys, while development and editor builds under <code>EOmniBufSaveMode::Auto</code> carry Field #0 metadata so your real field names show up right away. <code>EncodeJsonToOmniBuf</code> maps <code>field_N</code> keys straight back to their field numbers too.',
+    ],
+    codeBlock: blindUnrealCode,
+    codeLabel: 'Blueprint Library JSON Bridge',
+  },
+  {
+    id: 'unreal-faq-conformance',
+    question: 'Is the Unreal plugin verified against the 482-case conformance suite?',
+    paragraphs: [
+      '<code>tests/conformance_unreal.cpp</code> executes the full cross-language OmniBuf conformance runner across <code>-tier blind,struct</code> and passes all 482/482 cases under both Release and Debug ASan/UBSan builds. That keeps <code>FString</code> UTF-16/UTF-32 surrogate handling, canonical <code>TMap</code> UTF-8 key sorting, and Opaque splices wire-identical to every other OmniBuf runtime.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const unrealFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: unrealFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Unreal Engine 5: C++20 & Blueprints"
+  description="Unreal Engine 5.3+ C++20 OmniBuf plugin with FString SIMD transcoding, StructTraits adapters, UOmniBufSaveGame Opaque splicing, and Blueprints."
+>
+  <Navbar currentPage="unreal" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+        OmniBuf <span class="text-[#FF4F18]">for Unreal Engine 5</span>
+      </h1>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Header-driven C++20 plugin for Unreal Engine 5.3+. Map native UE5 structs and containers
+            with{' '}
+            <a href="#ue5-adapters" class="doc-link">
+              compile-time StructTraits adapters
+            </a>
+            , inspect or splice save headers with{' '}
+            <a href="#savegame-opaque" class="doc-link">
+              UOmniBufSaveGame Opaque helpers
+            </a>
+            , and expose blind packet debugging directly to designers through{' '}
+            <a href="#blueprint-library" class="doc-link">
+              UOmniBufBlueprintLibrary
+            </a>
+            . Zero libprotobuf or Abseil archives to link.
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-unreal"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-unreal/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              UE5 Plugin Release &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3 min-w-0">
+          {unrealInstallOptions.map((opt) => (
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">{opt.label}</div>
+                <button
+                  type="button"
+                  data-copy={opt.command}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="leading-relaxed whitespace-pre"><code>{opt.prefix && <span class="text-paper/75 select-none">{opt.prefix}</span>}{opt.command}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Native UE5 types straight to OmniBuf wire bytes.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Built on the zero-dependency{' '}
+          <a href="/cpp" class="doc-link">
+            C++20 OmniBuf runtime
+          </a>{' '}
+          and wire-compatible with every other language in the{' '}
+          <a href="/languages" class="doc-link">
+            OmniBuf ecosystem
+          </a>
+          .
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="ue5-adapters"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              UE 5.3+ C++20 StructTraits adapters and SIMD FString transcoding
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>OmniBufUnrealAdapters.h</code> plugs UE5&apos;s core types straight into{' '}
+              <code>omnibuf::StructTraits&lt;T&gt;</code>. <code>FString</code> uses ARM64 NEON and
+              x86-64 SSE2 paths to transcode UTF-16 directly to and from wire UTF-8 with zero
+              intermediate heap buffers, enforcing strict surrogate-pair validation along the way.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>FName</code>, <code>TArray</code>, <code>TMap</code> (with deterministic UTF-8
+              key sorting), <code>TOptional</code>, <code>FVector</code>, <code>FQuat</code>,{' '}
+              <code>FTransform</code>, <code>FColor</code>, and <code>FGuid</code> all serialize out
+              of the box. Wire errors return <code>omnibuf::Result&lt;T&gt;</code> values, so they
+              never throw C++ exceptions inside Unreal.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  OmniBufUnrealAdapters.h StructTraits
+                </div>
+                <button
+                  type="button"
+                  data-copy={unrealStructSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={unrealStructSnippet} lang="cpp" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.unreal} />
+        </div>
+
+        <div
+          id="savegame-opaque"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              UOmniBufSaveGame and Opaque header splicing
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>UOmniBufSaveGame</code> wraps your game state in a top-level{' '}
+              <code>FOmniBufSaveHeader</code> envelope (<code>schema_version</code>,{' '}
+              <code>slot_name</code>, <code>saved_unix_seconds</code>, <code>build_tag</code>,{' '}
+              <code>playtime_seconds</code>, and the inner <code>payload</code> blob). Under{' '}
+              <code>EOmniBufSaveMode::Auto</code>, development and editor builds embed Field #0
+              metadata for instant inspection, while <code>UE_BUILD_SHIPPING</code> flips to compact
+              wire mode automatically.
+            </p>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>ReadMetadataOpaque()</code> hops directly across fields #1..#5 and skips the
+              inner payload completely. <code>PatchMetadataOpaque()</code> updates header fields in
+              place via <code>omnibuf::try_splice_fields</code> and copies the world-state bytes
+              straight through.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  UOmniBufSaveGame &amp; Opaque Splice
+                </div>
+                <button
+                  type="button"
+                  data-copy={unrealSaveSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={unrealSaveSnippet} lang="cpp" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="blueprint-library"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Blueprint inspection and validation nodes
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>UOmniBufBlueprintLibrary</code> exposes four Blueprint-callable nodes backed by
+              the same C++ core tested in headless CI: <code>DecodeBlindToJson</code>,{' '}
+              <code>EncodeJsonToOmniBuf</code>, <code>ValidateOmniBufPacket</code>, and{' '}
+              <code>InspectFieldNames</code>. QA tools and editor widgets can dump or validate raw
+              save packets right from a Blueprint graph.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">UOmniBufBlueprintLibrary</div>
+                <button
+                  type="button"
+                  data-copy={unrealBlueprintSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={unrealBlueprintSnippet} lang="cpp" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="unreal-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Unreal Engine 5 questions.
+        </h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {unrealFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="cpp" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(unrealFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="unreal" />
+  </main>
+
+  <Footer />
+</Layout>
