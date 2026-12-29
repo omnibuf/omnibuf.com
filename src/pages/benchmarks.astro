@@ -267,26 +267,26 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             <button
               type="button"
               role="tab"
-              id="view-tab-language"
-              data-view-tab="language"
+              id="view-tab-compare"
+              data-view-tab="compare"
               aria-selected="true"
-              aria-controls="view-panel-language"
+              aria-controls="view-panel-compare"
               tabindex="0"
               class="seg-tab px-2.5 py-1.5 sm:py-1 whitespace-nowrap"
             >
-              By language
+              Compare languages
             </button>
             <button
               type="button"
               role="tab"
-              id="view-tab-compare"
-              data-view-tab="compare"
+              id="view-tab-language"
+              data-view-tab="language"
               aria-selected="false"
-              aria-controls="view-panel-compare"
+              aria-controls="view-panel-language"
               tabindex="-1"
               class="seg-tab px-2.5 py-1.5 sm:py-1 whitespace-nowrap"
             >
-              Compare languages
+              By language
             </button>
           </div>
 
@@ -297,7 +297,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             data-language-subtabs
             role="tablist"
             aria-label="Select language runtime"
-            class="flex items-center gap-1 overflow-x-auto pt-1.5 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
+            class="hidden items-center gap-1 overflow-x-auto pt-1.5 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
           >
             {languageBenchmarkList.map((suite, idx) => (
               <button
@@ -320,7 +320,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             data-compare-subtabs
             role="tablist"
             aria-label="Select benchmark workload"
-            class="hidden items-center gap-1 overflow-x-auto pt-1.5 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
+            class="flex items-center gap-1 overflow-x-auto pt-1.5 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
           >
             {crossLangPanels.map((panel, idx) => (
               <button
@@ -346,7 +346,6 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         role="tabpanel"
         aria-labelledby="view-tab-compare"
         data-view-panel="compare"
-        class="hidden"
       >
         {crossLangPanels.map((panel, pIdx) => (
           <div
@@ -484,6 +483,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         role="tabpanel"
         aria-labelledby="view-tab-language"
         data-view-panel="language"
+        class="hidden"
       >
         {languageBenchmarkList.map((suite, sIdx) => {
           const langMeta = langMetaByKey.get(suite.key);
@@ -789,7 +789,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       .map((btn) => btn.getAttribute('data-bench-tab'))
       .filter(Boolean);
 
-    let activeView = 'language';
+    let activeView = 'compare';
     let activeBench = validBenchSlugs[0] || 'decode';
     let activeLang = validLangKeys[0] || 'go';
 
@@ -803,7 +803,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       url.hash = '';
       if (activeView === 'compare') {
         url.searchParams.delete('lang');
-        url.searchParams.set('view', 'compare');
+        url.searchParams.delete('view');
         if (activeBench !== 'decode') {
           url.searchParams.set('bench', activeBench);
         } else {
@@ -812,11 +812,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       } else {
         url.searchParams.delete('view');
         url.searchParams.delete('bench');
-        if (activeLang !== 'go') {
-          url.searchParams.set('lang', activeLang);
-        } else {
-          url.searchParams.delete('lang');
-        }
+        url.searchParams.set('lang', activeLang);
       }
       const nextUrl = url.pathname + url.search;
       if (push && nextUrl !== window.location.pathname + window.location.search) {
@@ -900,12 +896,12 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
 
     viewTabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        applyView(tab.getAttribute('data-view-tab') || 'language', true, false);
+        applyView(tab.getAttribute('data-view-tab') || 'compare', true, false);
         scrollToResultsTopIfStuck();
       });
     });
     wireArrowNav(viewTabs, (tab) => {
-      applyView(tab.getAttribute('data-view-tab') || 'language', true, false);
+      applyView(tab.getAttribute('data-view-tab') || 'compare', true, false);
       scrollToResultsTopIfStuck();
     });
 
@@ -958,12 +954,11 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       const paramView = (params.get('view') || '').toLowerCase();
       const paramBench = (params.get('bench') || hashBench).toLowerCase();
 
-      if (paramView === 'compare' || validBenchSlugs.includes(paramBench)) {
-        if (validBenchSlugs.includes(paramBench)) {
-          applyBench(paramBench, false);
-        }
-        applyView('compare', false);
-      } else {
+      if (
+        paramView === 'language' ||
+        validLangKeys.includes(paramLang) ||
+        validLangKeys.includes(hashLang)
+      ) {
         if (validLangKeys.includes(paramLang)) {
           applyLang(paramLang, false);
         } else if (validLangKeys.includes(hashLang)) {
@@ -972,6 +967,13 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
           applyLang('go', false);
         }
         applyView('language', false);
+      } else {
+        if (validBenchSlugs.includes(paramBench)) {
+          applyBench(paramBench, false);
+        } else {
+          applyBench('decode', false);
+        }
+        applyView('compare', false);
       }
     }
 
