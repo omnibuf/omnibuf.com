@@ -15,7 +15,10 @@ const zigBuildSnippet = `const omnibuf_dep = b.dependency("omnibuf", .{
     .target = target,
     .optimize = optimize,
 });
-exe.root_module.addImport("omnibuf", omnibuf_dep.module("omnibuf"));`;
+exe.root_module.addImport(
+    "omnibuf",
+    omnibuf_dep.module("omnibuf"),
+);`;
 
 const zigComptimeSnippet = `const std = @import("std");
 const omnibuf = @import("omnibuf");
@@ -203,7 +206,7 @@ const zigFaqJsonLd = {
                 Copy
               </button>
             </div>
-            <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>{zigFetchCommand}</code></pre>
+            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code><span class="text-paper/75 select-none">$ </span>{zigFetchCommand}</code></pre>
           </div>
 
           <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">

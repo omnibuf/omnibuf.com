@@ -39,18 +39,18 @@ const bloodTag = `v${bloodVersion}`;
 const bloodPkgAddCommand = `blood pkg add --name=omnibuf --tag=${bloodTag} https://github.com/omnibuf/omnibuf-blood.git`;
 
 const bloodPackageSnippet = `Package {
-    name: "my_service"
-    version: "0.1.0"
-    entry: "my_service.main"
-    deps: [
-        Dep {
-            name: "omnibuf"
-            source: .Git {
-                url: "https://github.com/omnibuf/omnibuf-blood.git"
-                tag: "${bloodTag}"
-            }
-        }
-    ]
+  name: "my_service"
+  version: "0.1.0"
+  entry: "my_service.main"
+  deps: [
+    Dep {
+      name: "omnibuf"
+      source: .Git {
+        url: "https://github.com/omnibuf/omnibuf-blood.git"
+        tag: "${bloodTag}"
+      }
+    }
+  ]
 }`;
 
 const bloodCodecSnippet = `namespace example
@@ -223,7 +223,7 @@ const bloodFaqJsonLd = {
                 Copy
               </button>
             </div>
-            <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>blood pkg add --name=omnibuf --tag=<span id="blood-pkg-tag">{bloodTag}</span> https://github.com/omnibuf/omnibuf-blood.git</code></pre>
+            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code><span class="text-paper/75 select-none">$ </span>blood pkg add --name=omnibuf --tag=<span id="blood-pkg-tag">{bloodTag}</span> https://github.com/omnibuf/omnibuf-blood.git</code></pre>
           </div>
 
           <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
@@ -238,19 +238,19 @@ const bloodFaqJsonLd = {
                 Copy
               </button>
             </div>
-            <pre class="leading-relaxed whitespace-pre"><code>Package &#123;
-    name: "my_service"
-    version: "0.1.0"
-    entry: "my_service.main"
-    deps: [
-        Dep &#123;
-            name: "omnibuf"
-            source: .Git &#123;
-                url: "https://github.com/omnibuf/omnibuf-blood.git"
-                tag: "<span id="blood-manifest-tag">{bloodTag}</span>"
-            &#125;
-        &#125;
-    ]
+            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code>Package &#123;
+  name: "my_service"
+  version: "0.1.0"
+  entry: "my_service.main"
+  deps: [
+    Dep &#123;
+      name: "omnibuf"
+      source: .Git &#123;
+        url: "https://github.com/omnibuf/omnibuf-blood.git"
+        tag: "<span id="blood-manifest-tag">{bloodTag}</span>"
+      &#125;
+    &#125;
+  ]
 &#125;</code></pre>
           </div>
         </div>
@@ -465,7 +465,7 @@ const bloodFaqJsonLd = {
           );
           manifestCopyBtn.setAttribute(
             'data-copy',
-            `Package {\n    name: "my_service"\n    version: "0.1.0"\n    entry: "my_service.main"\n    deps: [\n        Dep {\n            name: "omnibuf"\n            source: .Git {\n                url: "https://github.com/omnibuf/omnibuf-blood.git"\n                tag: "${tag}"\n            }\n        }\n    ]\n}`,
+            `Package {\n  name: "my_service"\n  version: "0.1.0"\n  entry: "my_service.main"\n  deps: [\n    Dep {\n      name: "omnibuf"\n      source: .Git {\n        url: "https://github.com/omnibuf/omnibuf-blood.git"\n        tag: "${tag}"\n      }\n    }\n  ]\n}`,
           );
         } catch {
           // Keep build-time version on network failure

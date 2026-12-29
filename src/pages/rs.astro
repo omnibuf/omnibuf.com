@@ -273,7 +273,7 @@ const rsFaqJsonLd = {
                 Copy
               </button>
             </div>
-            <pre class="leading-relaxed whitespace-pre"><code><span class="text-paper/75 select-none">$ </span>cargo add omnibuf</code></pre>
+            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code><span class="text-paper/75 select-none">$ </span>cargo add omnibuf</code></pre>
           </div>
 
           {cargoFeatureOptions.map((opt) => (
@@ -290,7 +290,7 @@ const rsFaqJsonLd = {
                   Copy
                 </button>
               </div>
-              <pre class="leading-relaxed whitespace-pre"><code>{opt.prefix}<span data-cargo-version>{crateVersion}</span>{opt.suffix}</code></pre>
+              <pre class="leading-relaxed whitespace-pre-wrap break-words"><code>{opt.prefix}<span data-cargo-version>{crateVersion}</span>{opt.suffix}</code></pre>
             </div>
           ))}
         </div>

@@ -46,7 +46,10 @@ try {
 }
 
 const swiftInstallSnippet = `dependencies: [
-    .package(url: "https://github.com/omnibuf/omnibuf-swift.git", from: "${swiftVersion}"),
+    .package(
+        url: "https://github.com/omnibuf/omnibuf-swift.git",
+        from: "${swiftVersion}"
+    ),
 ]`;
 
 const structSwiftSnippet = `import OmniBuf
@@ -202,8 +205,11 @@ const swiftFaqJsonLd = {
                 Copy
               </button>
             </div>
-            <pre class="leading-relaxed whitespace-pre"><code>dependencies: [
-    .package(url: "https://github.com/omnibuf/omnibuf-swift.git", from: "<span id="swift-spm-version">{swiftVersion}</span>"),
+            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code>dependencies: [
+    .package(
+        url: "https://github.com/omnibuf/omnibuf-swift.git",
+        from: "<span id="swift-spm-version">{swiftVersion}</span>"
+    ),
 ]</code></pre>
           </div>
         </div>
@@ -443,7 +449,7 @@ const swiftFaqJsonLd = {
           verEl.textContent = raw;
           copyBtn.setAttribute(
             'data-copy',
-            `dependencies: [\n    .package(url: "https://github.com/omnibuf/omnibuf-swift.git", from: "${raw}"),\n]`,
+            `dependencies: [\n    .package(\n        url: "https://github.com/omnibuf/omnibuf-swift.git",\n        from: "${raw}"\n    ),\n]`,
           );
         } catch {
           // Keep build-time version on network failure
