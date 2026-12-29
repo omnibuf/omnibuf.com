@@ -14,19 +14,57 @@ let codec = OmniBufCodec::<PingRequest, PingResponse>::default();
 let self_describing = OmniBufCodec::<PingRequest, PingResponse>::self_describing();`;
 import { defaultTypeMappings } from '../data/typeMappings';
 
+let crateVersion = '0.1.0';
+const isNewerSemver = (candidate: string, current: string) => {
+  const pa = candidate.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+  const pb = current.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+  }
+  return false;
+};
+try {
+  const res = await fetch('https://crates.io/api/v1/crates/omnibuf', {
+    headers: { 'User-Agent': 'omnibuf.com-build (https://omnibuf.com)' },
+    signal: AbortSignal.timeout(4000),
+  });
+  if (res.ok) {
+    const data = (await res.json()) as {
+      crate?: { max_stable_version?: string; max_version?: string };
+    };
+    const latest = (data.crate?.max_stable_version ?? data.crate?.max_version ?? '').trim();
+    if (
+      /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(latest) &&
+      isNewerSemver(latest, crateVersion)
+    ) {
+      crateVersion = latest;
+    }
+  }
+} catch {
+  // Keep fallback version during offline builds
+}
+
 const cargoFeatureOptions = [
   {
+    id: 'rs-cargo-default',
     label: 'Cargo.toml · Default: derive + buffa + prost',
-    snippet: 'omnibuf = "0.1"',
+    prefix: 'omnibuf = "',
+    suffix: '"',
+    snippet: `omnibuf = "${crateVersion}"`,
   },
   {
+    id: 'rs-cargo-buffa',
     label: 'Cargo.toml · buffa + #[derive(OmniBuf)] only',
-    snippet:
-      'omnibuf = { version = "0.1", default-features = false, features = ["derive", "buffa"] }',
+    prefix: 'omnibuf = { version = "',
+    suffix: '", default-features = false, features = ["derive", "buffa"] }',
+    snippet: `omnibuf = { version = "${crateVersion}", default-features = false, features = ["derive", "buffa"] }`,
   },
   {
+    id: 'rs-cargo-wire',
     label: 'Cargo.toml · Pure wire, opaque splicing & blind decode',
-    snippet: 'omnibuf = { version = "0.1", default-features = false }',
+    prefix: 'omnibuf = { version = "',
+    suffix: '", default-features = false }',
+    snippet: `omnibuf = { version = "${crateVersion}", default-features = false }`,
   },
 ];
 
@@ -241,12 +279,14 @@ const rsFaqJsonLd = {
                 <button
                   type="button"
                   data-copy={opt.snippet}
+                  data-cargo-copy-prefix={opt.prefix}
+                  data-cargo-copy-suffix={opt.suffix}
                   class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
                 >
                   Copy
                 </button>
               </div>
-              <Code code={opt.snippet} lang="toml" theme="github-dark" />
+              <pre class="leading-relaxed whitespace-pre"><code>{opt.prefix}<span data-cargo-version>{crateVersion}</span>{opt.suffix}</code></pre>
             </div>
           ))}
         </div>
@@ -554,4 +594,42 @@ const rsFaqJsonLd = {
   </main>
 
   <Footer />
+
+  <script>
+    const verEls = [...document.querySelectorAll<HTMLElement>('[data-cargo-version]')];
+    const copyBtns = [...document.querySelectorAll<HTMLElement>('[data-cargo-copy-prefix]')];
+    if (verEls.length > 0 && copyBtns.length > 0) {
+      const isNewer = (candidate: string, current: string) => {
+        const pa = candidate.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+        const pb = current.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) {
+          if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+        }
+        return false;
+      };
+      void (async () => {
+        try {
+          const res = await fetch('https://crates.io/api/v1/crates/omnibuf');
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            crate?: { max_stable_version?: string; max_version?: string };
+          };
+          const raw = (data.crate?.max_stable_version ?? data.crate?.max_version ?? '').trim();
+          if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(raw)) return;
+          const currentVer = (verEls[0]?.textContent ?? '').trim() || '0.0.0';
+          if (!isNewer(raw, currentVer)) return;
+          for (const el of verEls) {
+            el.textContent = raw;
+          }
+          for (const btn of copyBtns) {
+            const prefix = btn.getAttribute('data-cargo-copy-prefix') ?? '';
+            const suffix = btn.getAttribute('data-cargo-copy-suffix') ?? '';
+            btn.setAttribute('data-copy', `${prefix}${raw}${suffix}`);
+          }
+        } catch {
+          // Keep build-time version on network failure
+        }
+      })();
+    }
+  </script>
 </Layout>

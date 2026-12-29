@@ -14,6 +14,7 @@ import {
   type PageKey,
 } from '../data/languages';
 import Breadcrumbs from './Breadcrumbs.astro';
+import LanguageIcon from './LanguageIcon.astro';
 
 interface Props {
   currentPage?: PageKey;
@@ -174,7 +175,7 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
           </button>
 
           <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2 z-50">
-            <div class="w-[36rem] bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden">
+            <div class="w-[42rem] bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden">
               <div class="px-3.5 py-1.5 bg-[#EDE8DC] border-b border-ink/15 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/80">
                 Languages
               </div>
@@ -191,10 +192,13 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
                           : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
                       }`}
                     >
-                      <div class="min-w-0">
-                        <div class="truncate font-semibold">{lang.label}</div>
-                        <div class="font-mono text-[11px] font-normal truncate text-ink/65">
-                          {lang.shortPackage}
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="truncate font-semibold">{lang.label}</div>
+                          <div class="font-mono text-[11px] font-normal truncate text-ink/65">
+                            {lang.shortPackage}
+                          </div>
                         </div>
                       </div>
                       {isActive && (
@@ -226,10 +230,13 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
                           : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
                       }`}
                     >
-                      <div class="min-w-0">
-                        <div class="truncate font-semibold">{lang.label}</div>
-                        <div class="font-mono text-[11px] font-normal truncate text-ink/65">
-                          {lang.shortPackage}
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="truncate font-semibold">{lang.label}</div>
+                          <div class="font-mono text-[11px] font-normal truncate text-ink/65">
+                            {lang.shortPackage}
+                          </div>
                         </div>
                       </div>
                       {isActive && (
@@ -384,11 +391,14 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
                 <a
                   href={lang.href}
                   aria-current={isActive ? 'page' : undefined}
-                  class={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
+                  class={`flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium transition-colors ${
                     isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
                   }`}
                 >
-                  <span class="truncate">{lang.shortLabel}</span>
+                  <span class="flex items-center gap-2 min-w-0">
+                    <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
+                    <span class="truncate">{lang.shortLabel}</span>
+                  </span>
                   {isActive && (
                     <span
                       class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
@@ -409,11 +419,14 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
                 <a
                   href={lang.href}
                   aria-current={isActive ? 'page' : undefined}
-                  class={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
+                  class={`flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium transition-colors ${
                     isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
                   }`}
                 >
-                  <span class="truncate">{lang.shortLabel}</span>
+                  <span class="flex items-center gap-2 min-w-0">
+                    <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
+                    <span class="truncate">{lang.shortLabel}</span>
+                  </span>
                   {isActive && (
                     <span
                       class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"

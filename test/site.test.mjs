@@ -573,9 +573,9 @@ test('multi-option install sections split each option into its own copyable bloc
       'dist/rs.html',
       [
         'cargo add omnibuf',
-        'omnibuf = "0.1"',
-        'omnibuf = { version = "0.1", default-features = false, features = ["derive", "buffa"] }',
-        'omnibuf = { version = "0.1", default-features = false }',
+        /^omnibuf = "\d+\.\d+\.\d+"$/,
+        /^omnibuf = \{ version = "\d+\.\d+\.\d+", default-features = false, features = \["derive", "buffa"\] \}$/,
+        /^omnibuf = \{ version = "\d+\.\d+\.\d+", default-features = false \}$/,
       ],
     ],
     ['dist/es.html', ['pnpm add @omnibuf/core', 'pnpm add @omnibuf/web', 'pnpm add @omnibuf/node']],
@@ -603,10 +603,9 @@ test('multi-option install sections split each option into its own copyable bloc
     const html = readFileSync(resolve(rootDir, relPath), 'utf8');
     const copyValues = [...html.matchAll(/data-copy="([^"]+)"/g)].map((m) => decodeAttr(m[1]));
     for (const cmd of expectedCommands) {
-      assert.ok(
-        copyValues.includes(cmd),
-        `${relPath} must have a dedicated Copy button for "${cmd}"`,
-      );
+      const matched =
+        cmd instanceof RegExp ? copyValues.some((v) => cmd.test(v)) : copyValues.includes(cmd);
+      assert.ok(matched, `${relPath} must have a dedicated Copy button for "${cmd}"`);
     }
   }
 });
