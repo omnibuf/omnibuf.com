@@ -1402,42 +1402,42 @@ export const nanoBenchmarkCategories: BenchmarkCategory[] = [
   },
 ];
 
-// Ruby results from omnibuf-rb/testdata/benchmarks.json (Ruby 3.4.4, Apple M1 Pro)
+// Ruby results from omnibuf-rb/testdata/benchmarks.json (Ruby 3.4.13, Apple M1 Pro)
 export const rbBenchmarkCategories: BenchmarkCategory[] = [
   {
     title: 'Full Message Encode Speed',
     unit: 'ns',
-    maxVal: 1200,
+    maxVal: 1300,
     methodology:
       'Serializes PeerUpdate into a binary Ruby string across the prebuilt Rust native extension, google-protobuf (C ext), and stdlib JSON.',
     rows: [
-      { name: 'google-protobuf (C ext)', val: 504, ops: '1,982,429 ops/s', sizeBytes: 341 },
       {
         name: 'OmniBuf (Native Rust Ext)',
-        val: 819,
-        ops: '1,221,244 ops/s',
+        val: 283,
+        ops: '3,530,667 ops/s',
         sizeBytes: 365,
         highlight: true,
         baseline: true,
       },
-      { name: 'JSON (stdlib)', val: 1140, ops: '877,131 ops/s', sizeBytes: 803 },
+      { name: 'google-protobuf (C ext)', val: 551, ops: '1,815,354 ops/s', sizeBytes: 341 },
+      { name: 'JSON (stdlib)', val: 1201, ops: '832,468 ops/s', sizeBytes: 803 },
     ],
   },
   {
     title: 'Full Message Decode Speed',
     unit: 'ns',
-    maxVal: 11500,
+    maxVal: 11800,
     methodology: 'Decodes raw bytes into a fresh Ruby PeerUpdate instance and reads all 11 fields.',
     rows: [
       {
         name: 'OmniBuf (Native Rust Ext)',
-        val: 3571,
-        ops: '280,021 ops/s',
+        val: 2576,
+        ops: '388,272 ops/s',
         highlight: true,
         baseline: true,
       },
-      { name: 'JSON (stdlib)', val: 4884, ops: '204,738 ops/s' },
-      { name: 'google-protobuf (C ext)', val: 11094, ops: '90,139 ops/s' },
+      { name: 'JSON (stdlib)', val: 4043, ops: '247,340 ops/s' },
+      { name: 'google-protobuf (C ext)', val: 11289, ops: '88,581 ops/s' },
     ],
   },
   {
@@ -1448,68 +1448,68 @@ export const rbBenchmarkCategories: BenchmarkCategory[] = [
     rows: [
       {
         name: 'OmniBuf (Native Rust Ext)',
-        val: 668,
-        ops: '1,495,999 ops/s',
+        val: 429,
+        ops: '2,332,702 ops/s',
         highlight: true,
         baseline: true,
       },
-      { name: 'google-protobuf (C ext)', val: 2091, ops: '478,305 ops/s' },
-      { name: 'JSON (stdlib)', val: 3168, ops: '315,610 ops/s' },
+      { name: 'google-protobuf (C ext)', val: 2212, ops: '452,066 ops/s' },
+      { name: 'JSON (stdlib)', val: 3139, ops: '318,549 ops/s' },
     ],
   },
   {
     title: 'Selective Single-Field Mutation',
     unit: 'ns',
-    maxVal: 4700,
+    maxVal: 4600,
     methodology:
       'Checks a nested city string and splices an updated sequence counter via OmniBuf::Opaque vs full decode and re-encode.',
     rows: [
       {
         name: 'OmniBuf (Native Rust Ext)',
-        val: 1153,
-        ops: '867,529 ops/s',
+        val: 785,
+        ops: '1,274,661 ops/s',
         highlight: true,
         baseline: true,
       },
-      { name: 'google-protobuf (C ext)', val: 2769, ops: '361,179 ops/s' },
-      { name: 'JSON (stdlib)', val: 4480, ops: '223,193 ops/s' },
+      { name: 'google-protobuf (C ext)', val: 3225, ops: '310,077 ops/s' },
+      { name: 'JSON (stdlib)', val: 4334, ops: '230,745 ops/s' },
     ],
   },
   {
     title: 'Large Embedded Message Encode',
     unit: 'ns',
-    maxVal: 6300,
+    maxVal: 7000,
     methodology:
       'Serializes a 39 KiB packet whose >16 KiB nested sub-messages trigger 2B-to-4B header expansion.',
     rows: [
       {
         name: 'OmniBuf (Native Rust Ext)',
-        val: 2558,
-        ops: '390,865 ops/s',
+        val: 1674,
+        ops: '597,545 ops/s',
         sizeBytes: 39255,
         highlight: true,
         baseline: true,
       },
-      { name: 'google-protobuf (C ext)', val: 2858, ops: '349,879 ops/s', sizeBytes: 39227 },
-      { name: 'JSON (stdlib)', val: 6065, ops: '164,874 ops/s', sizeBytes: 39681 },
+      { name: 'google-protobuf (C ext)', val: 3228, ops: '309,816 ops/s', sizeBytes: 39227 },
+      { name: 'JSON (stdlib)', val: 6787, ops: '147,345 ops/s', sizeBytes: 39681 },
     ],
   },
   {
     title: 'Embedded Message Growth',
     unit: 'ns',
-    maxVal: 17000,
+    maxVal: 15500,
     methodology:
       'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
     rows: [
       {
         name: 'OmniBuf (Native Rust Ext)',
-        val: 3607,
-        ops: '277,240 ops/s',
+        val: 3138,
+        ops: '318,707 ops/s',
         highlight: true,
         baseline: true,
       },
-      { name: 'google-protobuf (C ext)', val: 7853, ops: '127,333 ops/s' },
-      { name: 'JSON (stdlib)', val: 16618, ops: '60,177 ops/s' },
+      { name: 'google-protobuf (C ext)', val: 8078, ops: '123,791 ops/s' },
+      { name: 'JSON (stdlib)', val: 14839, ops: '67,391 ops/s' },
     ],
   },
 ];
@@ -2720,17 +2720,17 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ctaLabel: 'See full results',
     competitorsLabel: 'google-protobuf (C ext), JSON (stdlib)',
     heroSummaryHtml:
-      'With its prebuilt Rust native extension, Ruby decodes <strong>over 3x faster</strong> than <code>google-protobuf</code> (C ext) and beats stdlib JSON on both encode and decode. Opaque views read nested fields <strong>over 3x faster</strong> than Protobuf and splice updates <strong>over 2x faster</strong>. Explore the <a href="/rb" class="doc-link">Ruby runtime</a>.',
+      'The prebuilt Rust native extension encodes <strong>nearly 2x faster</strong> and decodes <strong>over 4x faster</strong> than <code>google-protobuf</code> (C ext), while beating stdlib JSON across every workload. Opaque views read nested fields <strong>over 5x faster</strong> than Protobuf and splice updates <strong>over 4x faster</strong>. Explore the <a href="/rb" class="doc-link">Ruby runtime</a>.',
     categories: rbBenchmarkCategories,
     butterflyEncodeRows: primaryAndCompetitors(rbEncodeCat.rows),
     butterflyDecodeRows: primaryAndCompetitors(rbDecodeCat.rows),
     hardwareLines: [
       'CPU: Apple M1 Pro (darwin/arm64)',
-      'Runtime: Ruby 3.4.4 (+ Rust native ext)',
+      'Runtime: Ruby 3.4.13 (+ Rust native ext)',
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on Ruby 3.4.4 on an Apple M1 Pro Mac comparing the prebuilt Rust SIMD extension (<code>omnibuf_native</code>), <code>google-protobuf</code> (C ext), and stdlib <code>JSON</code> across all six <code>PeerUpdate</code> workloads. A pure-Ruby fallback is also bundled for platforms without native extensions.',
+      'Measured on Ruby 3.4.13 on an Apple M1 Pro Mac comparing the prebuilt Rust SIMD extension (<code>omnibuf_native</code>), <code>google-protobuf</code> (C ext), and stdlib <code>JSON</code> across all six <code>PeerUpdate</code> workloads. A pure-Ruby fallback ships in the same gem for platforms without native extensions.',
       'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-rb/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-rb/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },

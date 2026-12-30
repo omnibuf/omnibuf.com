@@ -281,9 +281,10 @@ const rubyFaqJsonLd = {
               Prebuilt platform gems ship compiled <code>ext/omnibuf_native</code> binaries for
               Linux (<code>x86_64</code>, <code>aarch64</code>) and macOS (<code>arm64</code>,{' '}
               <code>x86_64</code>) on Ruby 3.3 and 3.4. Under the hood, the Rust <code>cdylib</code>{' '}
-              uses a backward-writing <code>RevBuf</code>, NEON/SSE2 ASCII and boolean checks, and
-              cached Ruby ivar IDs. No native binary on your host, or need to test pure Ruby? Set{' '}
-              <code>OMNIBUF_PURE_RUBY=1</code> and the pure-Ruby engine takes over automatically.
+              pairs <code>TypedData</code> slot storage with an inlined C fast-path encoder and
+              NEON/SSE2 ASCII and boolean checks. No native binary on your host, or need to test
+              pure Ruby? Set <code>OMNIBUF_PURE_RUBY=1</code> and the pure-Ruby engine takes over
+              automatically.
             </p>
           </div>
 
