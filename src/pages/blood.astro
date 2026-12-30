@@ -38,21 +38,6 @@ try {
 const bloodTag = `v${bloodVersion}`;
 const bloodPkgAddCommand = `blood pkg add --name=omnibuf --tag=${bloodTag} https://github.com/omnibuf/omnibuf-blood.git`;
 
-const bloodPackageSnippet = `Package {
-  name: "my_service"
-  version: "0.1.0"
-  entry: "my_service.main"
-  deps: [
-    Dep {
-      name: "omnibuf"
-      source: .Git {
-        url: "https://github.com/omnibuf/omnibuf-blood.git"
-        tag: "${bloodTag}"
-      }
-    }
-  ]
-}`;
-
 const bloodCodecSnippet = `namespace example
 
 pub fn encode_peer(enc: mut omnibuf.Encoder) -> () fails { omnibuf.Error } {
@@ -224,34 +209,6 @@ const bloodFaqJsonLd = {
               </button>
             </div>
             <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code><span class="text-paper/75 select-none">$ </span>blood pkg add --name=omnibuf --tag=<span id="blood-pkg-tag">{bloodTag}</span> https://github.com/omnibuf/omnibuf-blood.git</code></pre>
-          </div>
-
-          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
-            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
-              <div class="text-xs font-medium text-paper/70">Or declare in package.blood</div>
-              <button
-                id="blood-manifest-copy-btn"
-                type="button"
-                data-copy={bloodPackageSnippet}
-                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-              >
-                Copy
-              </button>
-            </div>
-            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code>Package &#123;
-  name: "my_service"
-  version: "0.1.0"
-  entry: "my_service.main"
-  deps: [
-    Dep &#123;
-      name: "omnibuf"
-      source: .Git &#123;
-        url: "https://github.com/omnibuf/omnibuf-blood.git"
-        tag: "<span id="blood-manifest-tag">{bloodTag}</span>"
-      &#125;
-    &#125;
-  ]
-&#125;</code></pre>
           </div>
         </div>
       </div>
@@ -434,9 +391,7 @@ const bloodFaqJsonLd = {
   <script>
     const pkgTagEl = document.getElementById('blood-pkg-tag');
     const pkgCopyBtn = document.getElementById('blood-pkg-copy-btn');
-    const manifestTagEl = document.getElementById('blood-manifest-tag');
-    const manifestCopyBtn = document.getElementById('blood-manifest-copy-btn');
-    if (pkgTagEl && pkgCopyBtn && manifestTagEl && manifestCopyBtn) {
+    if (pkgTagEl && pkgCopyBtn) {
       const isNewer = (candidate: string, current: string) => {
         const pa = candidate.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
         const pb = current.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
@@ -458,14 +413,9 @@ const bloodFaqJsonLd = {
           if (!isNewer(raw, currentVer)) return;
           const tag = `v${raw}`;
           pkgTagEl.textContent = tag;
-          manifestTagEl.textContent = tag;
           pkgCopyBtn.setAttribute(
             'data-copy',
             `blood pkg add --name=omnibuf --tag=${tag} https://github.com/omnibuf/omnibuf-blood.git`,
-          );
-          manifestCopyBtn.setAttribute(
-            'data-copy',
-            `Package {\n  name: "my_service"\n  version: "0.1.0"\n  entry: "my_service.main"\n  deps: [\n    Dep {\n      name: "omnibuf"\n      source: .Git {\n        url: "https://github.com/omnibuf/omnibuf-blood.git"\n        tag: "${tag}"\n      }\n    }\n  ]\n}`,
           );
         } catch {
           // Keep build-time version on network failure
