@@ -84,43 +84,40 @@ const crossLangDefs: CrossLangBenchDef[] = [
     slug: 'decode',
     shortLabel: 'Full Decode',
     title: 'Full Message Decode Speed',
-    summary:
-      'Decodes PeerUpdate and reads all 11 fields across every codec so lazy decoders do the same work as eager ones.',
+    summary: 'Decodes PeerUpdate and reads all 11 fields, including strings and nested arrays.',
   },
   {
     slug: 'encode',
     shortLabel: 'Full Encode',
     title: 'Full Message Encode Speed',
-    summary:
-      'Serializes the 11-field PeerUpdate struct into a byte buffer, testing single-pass 2-byte length slots and Prefix-Varint writes.',
+    summary: 'Encodes the 11-field PeerUpdate struct into wire bytes.',
   },
   {
     slug: 'nested-read',
     shortLabel: 'Nested Read',
     title: 'Read a Single Nested Field',
     summary:
-      'Extracts one nested city string straight from raw wire bytes by jumping past earlier fields using their byte lengths.',
+      'Reads location.city straight from the packet bytes, skipping earlier fields by length.',
   },
   {
     slug: 'splice',
     shortLabel: 'Field Splice',
     title: 'Selective Single-Field Mutation',
-    summary:
-      'Checks a nested city string, increments a 64-bit sequence counter, and splices only the dirty field back into the packet.',
+    summary: 'Checks location.city, bumps the sequence counter, and patches that field in place.',
   },
   {
     slug: 'large-embed',
     shortLabel: 'Large Embed',
     title: 'Large Embedded Message Encode',
     summary:
-      'Encodes a ~39 KiB message with embedded sub-messages past the 16 KiB 2-byte slot to exercise the 4-byte length path.',
+      'Encodes a ~39 KiB packet with sub-messages larger than 16 KiB, triggering 4-byte length headers.',
   },
   {
     slug: 'growth',
     shortLabel: 'Growth',
     title: 'Embedded Message Growth',
     summary:
-      'Grows embedded sub-message payloads across size thresholds to verify linear O(N) scaling.',
+      'Grows a nested sub-message past 16 KiB ahead of 32 trailing neighbors and re-frames the packet.',
   },
 ];
 
@@ -357,9 +354,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
           >
             <div class="os-window overflow-hidden">
               <div class="os-titlebar">
-                <h2 class="text-sm font-semibold text-ink">
-                  {panel.title} &middot; {panel.rows.length} runtimes
-                </h2>
+                <h2 class="text-sm font-semibold text-ink">{panel.title}</h2>
               </div>
 
               <div class="p-4 sm:p-5 bg-[#FAF8F2] space-y-3">
