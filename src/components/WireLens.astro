@@ -357,13 +357,17 @@ const lines: FieldLine[] = [
       });
     }
 
-    let isHovering = false;
+    let hasUserMoved = false;
+    let lastX = 0;
+    let lastY = 0;
 
     function applyPx(x: number, y: number, clientX?: number, clientY?: number) {
       const sRect = stage!.getBoundingClientRect();
       if (sRect.width <= 0 || sRect.height <= 0) return;
       const cx = Math.max(24, Math.min(sRect.width - 24, x));
       const cy = Math.max(24, Math.min(sRect.height - 24, y));
+      lastX = cx;
+      lastY = cy;
       stage!.style.setProperty('--lx', `${cx.toFixed(1)}px`);
       stage!.style.setProperty('--ly', `${cy.toFixed(1)}px`);
 
@@ -393,13 +397,11 @@ const lines: FieldLine[] = [
 
     function updateFromPointer(e: PointerEvent) {
       if (isOverInteractive(e.target)) {
-        isHovering = false;
         stage!.classList.remove('wire-lens-active');
         stage!.classList.add('wire-lens-paused');
-        parkAtRest();
         return;
       }
-      isHovering = true;
+      hasUserMoved = true;
       stage!.classList.remove('wire-lens-paused');
       stage!.classList.add('wire-lens-active');
       const sRect = stage!.getBoundingClientRect();
@@ -417,14 +419,16 @@ const lines: FieldLine[] = [
       updateFromPointer(e);
     });
     stage.addEventListener('pointerleave', () => {
-      isHovering = false;
       stage.classList.remove('wire-lens-active');
       stage.classList.remove('wire-lens-paused');
-      parkAtRest();
     });
 
     window.addEventListener('resize', () => {
-      if (!isHovering) parkAtRest();
+      if (!hasUserMoved) {
+        parkAtRest();
+      } else {
+        applyPx(lastX, lastY);
+      }
     });
 
     setCompact(false);
