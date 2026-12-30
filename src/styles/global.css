@@ -1022,6 +1022,10 @@ html.dark .bench-compare-row-top:focus-visible {
   background-color: var(--bg-paper);
 }
 
+.wire-lens-stage.wire-lens-paused {
+  cursor: auto;
+}
+
 @media (max-width: 639px) {
   .wire-lens-stage {
     --lens-r: 88px;
