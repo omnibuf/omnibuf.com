@@ -20,15 +20,11 @@ exe.root_module.addImport(
     omnibuf_dep.module("omnibuf"),
 );`;
 
-const zigComptimeSnippet = `const std = @import("std");
-const omnibuf = @import("omnibuf");
-
-const PeerEvent = struct {
-    pub const omnibuf_type_name = "PeerEvent";
+const zigComptimeSnippet = `const PeerEvent = struct {
     pub const omnibuf_fields = .{
-        .asn = .{ .id = 1, .name = "asn" },
-        .router_id = .{ .id = 2, .name = "router_id" },
-        .rssi_dbm = .{ .id = 4, .name = "rssi_dbm", .wire = omnibuf.WireOverride.sint },
+        .asn = .{ .id = 1 },
+        .router_id = .{ .id = 2 },
+        .rssi_dbm = .{ .id = 4, .wire = omnibuf.WireOverride.sint },
     };
 
     asn: u32 = 0,
@@ -36,30 +32,20 @@ const PeerEvent = struct {
     rssi_dbm: i32 = 0,
 };
 
-pub fn roundtrip(allocator: std.mem.Allocator) !void {
-    const wire = try omnibuf.marshal(allocator, PeerEvent{
-        .asn = 64512,
-        .router_id = "edge-rtr-fra01",
-        .rssi_dbm = -62,
-    });
-    defer allocator.free(wire);
+const wire = try omnibuf.marshal(allocator, event);
+defer allocator.free(wire);
 
-    // Zero-copy decode: router_id borrows directly from wire
-    var borrowed = try omnibuf.unmarshalBorrowed(allocator, PeerEvent, wire);
-    defer omnibuf.deinitBorrowed(allocator, &borrowed);
-}`;
+// Zero-copy decode: router_id borrows directly from wire
+var msg = try omnibuf.unmarshalBorrowed(allocator, PeerEvent, wire);
+defer omnibuf.deinitBorrowed(allocator, &msg);`;
 
-const zigZeroAllocSnippet = `var stack_buf: [256]u8 = undefined;
+const zigZeroAllocSnippet = `var buf: [256]u8 = undefined;
 
-// Comptime struct marshal straight into a stack slice
-const packet = try omnibuf.marshalBuf(&stack_buf, PeerEvent{
-    .asn = 64512,
-    .router_id = "edge-rtr-fra01",
-    .rssi_dbm = -62,
-});
+// Encode a reflected struct straight into stack memory
+const packet = try omnibuf.marshalBuf(&buf, event);
 
-// Low-level single-pass FixedBufferEncoder with container backpatching
-var enc = omnibuf.FixedBufferEncoder.init(&stack_buf);
+// Or stream fields directly with no struct definition
+var enc = omnibuf.FixedBufferEncoder.init(&buf);
 try enc.writeUint(1, 64512);
 try enc.writeString(2, "edge-rtr-fra01");
 try enc.writeSint(4, -62);
@@ -160,17 +146,21 @@ const zigFaqJsonLd = {
         <div class="lg:col-span-6 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
             Pure Zig implementation of OmniBuf v1 with zero external dependencies, targeting Zig
-            0.17.1. Reflect plain structs at build time with{' '}
+            0.17.1. Reflect plain structs with{' '}
             <a href="#comptime-structs" class="doc-link">
               <code>comptime</code> metadata
             </a>
-            , let{' '}
+            , encode onto stack slices via{' '}
+            <a href="#zero-alloc" class="doc-link">
+              <code>marshalBuf</code> and <code>FixedBufferEncoder</code>
+            </a>
+            , accelerate hot loops with{' '}
             <a href="#simd-fast-path" class="doc-link">
               <code>@Vector</code> SIMD
-            </a>{' '}
-            validate and unpack hot loops, or stay off the heap completely with{' '}
+            </a>
+            , or patch packets in place using{' '}
             <a href="#opaque-views" class="doc-link">
-              <code>FixedBufferEncoder</code> and <code>Opaque</code> views
+              <code>Opaque</code> views
             </a>
             .
           </p>
@@ -247,18 +237,18 @@ const zigFaqJsonLd = {
         >
           <div class="lg:col-span-5 space-y-3.5 min-w-0">
             <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
-              Comptime struct reflection and zero-alloc buffers
+              Comptime struct reflection
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Add <code>pub const omnibuf_fields</code> to any struct and <code>comptime</code>{' '}
-              bakes tag bytes and exact-size encoders right into your binary. <code>marshal</code>{' '}
-              makes one exact allocation, and <code>unmarshalBorrowed</code> slices strings and
-              bytes straight out of the input buffer. Want zero heap calls? Hand a stack array to{' '}
-              <code>marshalBuf</code> or write fields manually via <code>FixedBufferEncoder</code>.
+              Add <code>pub const omnibuf_fields</code> to map struct fields to wire IDs, and{' '}
+              <code>comptime</code> compiles exact-size encoders and ascending decoders directly
+              into your binary. <code>marshal</code> makes one exact allocation.{' '}
+              <code>unmarshalBorrowed</code> slices strings and bytes straight from the input buffer
+              with zero copies.
             </p>
           </div>
 
-          <div class="lg:col-span-7 space-y-3.5 min-w-0">
+          <div class="lg:col-span-7 min-w-0">
             <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
               <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
                 <div class="text-xs font-medium text-paper/70">
@@ -274,11 +264,31 @@ const zigFaqJsonLd = {
               </div>
               <Code code={zigComptimeSnippet} lang="zig" theme="github-dark" />
             </div>
+          </div>
 
+          <TypeMappingTable {...defaultTypeMappings.zig} />
+        </div>
+
+        <div
+          id="zero-alloc"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Zero-alloc stack buffers
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              Hot paths can skip the allocator completely. Hand a caller-owned stack slice to{' '}
+              <code>marshalBuf</code> for reflected structs, or write fields directly with{' '}
+              <code>FixedBufferEncoder</code>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
             <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
               <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
                 <div class="text-xs font-medium text-paper/70">
-                  Zero-Alloc marshalBuf &amp; FixedBufferEncoder
+                  marshalBuf &amp; FixedBufferEncoder
                 </div>
                 <button
                   type="button"
@@ -291,8 +301,6 @@ const zigFaqJsonLd = {
               <Code code={zigZeroAllocSnippet} lang="zig" theme="github-dark" />
             </div>
           </div>
-
-          <TypeMappingTable {...defaultTypeMappings.zig} />
         </div>
 
         <div
@@ -301,16 +309,15 @@ const zigFaqJsonLd = {
         >
           <div class="lg:col-span-5 space-y-3.5 min-w-0">
             <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
-              @Vector NEON/SSE2 SIMD and canonical ascending decode
+              @Vector SIMD and bounded decoding
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              <code>src/simd.zig</code> uses portable <code>@Vector(16, u8)</code>,{' '}
-              <code>@Vector(16, u32)</code>, and <code>@Vector(16, i32)</code> kernels that lower
-              directly to ARM64 NEON and x86_64 SSE2/AVX2 instructions, with overlapping SWAR tails
-              for inputs under 16 bytes. On decode, the comptime codec runs a two-phase canonical
-              ascending fast path that matches expected tags in order and unpacks 1-byte varint
-              arrays in vector chunks. Out-of-order fields, unknown tags, or <code>Field #0</code>{' '}
-              headers drop cleanly into the general tag-switch decoder.
+              <code>src/simd.zig</code> lowers portable <code>@Vector(16, u8)</code> and{' '}
+              <code>@Vector(16, u32)</code> kernels straight to ARM64 NEON and x86_64 SSE2/AVX2 for
+              UTF-8 checks and packed varint arrays, paired with an ascending fast-path decoder.
+              Call <code>exactWireSize</code> to pre-size buffers ahead of time, and pass{' '}
+              <code>DecodeOptions</code> to <code>unmarshalWithOptions</code> to cap depth, element
+              counts, and payload size on untrusted input.
             </p>
           </div>
 
