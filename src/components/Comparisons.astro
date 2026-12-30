@@ -412,7 +412,7 @@ const compareFaqJsonLd = {
               return (
                 <div
                   class:list={[
-                    'px-3 py-2 rounded-md space-y-1.5 min-w-0',
+                    'grid grid-cols-1 sm:grid-cols-[minmax(0,13.5rem)_minmax(4rem,1fr)_10.5rem] gap-x-2.5 gap-y-1.5 items-center px-2.5 py-1.5 rounded-md min-w-0',
                     r.baseline
                       ? 'bench-row-omni font-semibold'
                       : r.highlight
@@ -420,23 +420,23 @@ const compareFaqJsonLd = {
                         : 'border border-ink/10 bg-white',
                   ]}
                 >
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-mono text-xs leading-snug">
-                    <span class="text-ink break-words">{r.name}</span>
-                    <span class="ml-auto inline-flex items-baseline gap-1.5 tabular-nums whitespace-nowrap">
-                      <span class="font-semibold text-ink">{ratioStr}</span>
-                      <span class="text-ink/65 font-normal">
-                        ({r.val.toLocaleString('en-US')} {packetSizeCat.unit})
-                      </span>
-                    </span>
+                  <div class="font-mono text-xs text-ink leading-snug break-words">{r.name}</div>
+                  <div class="flex items-center min-w-0">
+                    <div class="w-full bench-track h-2.5 rounded-full overflow-hidden">
+                      <div
+                        class:list={[
+                          'h-full rounded-full',
+                          r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
+                        ]}
+                        style={`width: ${pct}%;`}
+                      />
+                    </div>
                   </div>
-                  <div class="w-full bench-track h-2 rounded-full overflow-hidden">
-                    <div
-                      class:list={[
-                        'h-full rounded-full',
-                        r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
-                      ]}
-                      style={`width: ${pct}%;`}
-                    />
+                  <div class="flex items-baseline justify-between sm:justify-end gap-1 font-mono text-xs tabular-nums whitespace-nowrap leading-none">
+                    <span class="font-semibold text-ink">{ratioStr}</span>
+                    <span class="text-ink/65 font-normal">
+                      ({r.val.toLocaleString('en-US')} {packetSizeCat.unit})
+                    </span>
                   </div>
                 </div>
               );
