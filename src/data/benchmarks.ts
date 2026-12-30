@@ -2447,8 +2447,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Samples: 5 × 250 ms, CPU=1',
     ],
     environmentParagraphs: [
-      'M1 Pro MacBook Pro, Go 1.28rc1 (<code>GOEXPERIMENT=jsonv2</code>; Go 1.28+ uses NEON/AVX2 SIMD for UTF-8 validation), <code>-benchtime=250ms -count=5 -cpu=1</code>. Decode includes both zero-copy reuse (<code>OmniBuf (Generated)</code>, <code>Protobuf (vtprotobuf)</code>, and <code>FlatBuffers</code>; note <code>vtprotobuf</code> skips UTF-8 checks in unsafe mode) and safe fresh-allocation decoding (<code>OmniBuf (Safe Alloc)</code>, <code>Protobuf (vtprotobuf Safe)</code>, and official <code>Protobuf</code>).',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-go/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-go/blob/main/testdata/benchmarks.txt" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.txt</a> and <a href="https://github.com/omnibuf/omnibuf-go/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Go 1.28rc1 (<code>GOEXPERIMENT=jsonv2</code>, <code>-benchtime=250ms -count=5 -cpu=1</code>). Source: <a href="https://github.com/omnibuf/omnibuf-go/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-go/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   es: {
@@ -2470,8 +2469,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: pnpm run bench',
     ],
     environmentParagraphs: [
-      'Measured on an Apple M1 Pro Mac using Node.js v26.13.1. Every decode benchmark reads all 11 fields of the <code>PeerUpdate</code> message, and every mutation benchmark checks <code>location.city</code> before incrementing <code>sequence</code> from the input packet.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-es/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> in the <code>omnibuf-es</code> repository (<code>pnpm run bench</code>), with recorded output in <a href="https://github.com/omnibuf/omnibuf-es/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Node.js v26.13.1 (<code>pnpm run bench</code>). Source: <a href="https://github.com/omnibuf/omnibuf-es/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-es/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   rs: {
@@ -2495,8 +2493,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with <code>rustc 1.101.0</code> in release mode on an Apple M1 Pro Mac. Encode benchmarks write into a fresh <code>Vec&lt;u8&gt;</code>; full decode benchmarks compare both zero-allocation struct reuse (<code>unmarshal_omnibuf</code> / <code>decode_into</code> vs <code>buffa</code> <code>clear</code> + <code>merge_from_slice</code> and <code>prost</code> <code>clear</code> + <code>merge</code>) and fresh zero-copy borrowed views (<code>PeerUpdateBorrowed</code> vs <code>buffa::PeerUpdateView</code>), reading all 11 fields through <code>black_box</code>.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-rs/tree/main/crates/omnibuf-bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">crates/omnibuf-bench/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-rs/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      '<code>rustc 1.101.0</code> (<code>--release</code>). Source: <a href="https://github.com/omnibuf/omnibuf-rs/tree/main/crates/omnibuf-bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">crates/omnibuf-bench/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-rs/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   py: {
@@ -2518,8 +2515,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on CPython 3.14.5 on an Apple M1 Pro Mac. Every serializer in this chart runs compiled native code: <code>omnibuf</code> (Rust), <code>protobuf-py</code> (Rust), Google <code>upb</code> (C), <code>msgspec</code> (C), <code>msgpack</code> (C), and stdlib <code>json</code> (C). Full decode reads all 11 fields in Python so lazy C-arena wrappers materialize the exact same Python strings and sub-messages as eager dataclasses.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-py/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-py/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'CPython 3.14.5 with compiled native codecs (Rust/C). Source: <a href="https://github.com/omnibuf/omnibuf-py/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-py/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   cpp: {
@@ -2542,8 +2538,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Apple Clang 21.0.0 (<code>-O3 -DNDEBUG -std=c++20</code>) on an Apple M1 Pro Mac. Zero-dependency <code>omnibuf-cpp</code> headers (with NEON/SSE2 UTF-8 validation and copy fusion, zero-copy <code>PeerUpdateBorrowed</code> decoding, and single-pass <code>Opaque</code> sub-message splicing) are benchmarked against official <code>libprotobuf</code> 36.2 (<code>google::protobuf::Message</code>) and JSON using symmetrical struct and buffer reuse on the exact same <code>PeerUpdate</code> workload, UTF-8 rules, and full 11-field decode check.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-cpp/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-cpp/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Apple Clang 21.0.0 (<code>-O3 -DNDEBUG -std=c++20</code>) vs <code>libprotobuf</code> 36.2. Source: <a href="https://github.com/omnibuf/omnibuf-cpp/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-cpp/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   java: {
@@ -2565,8 +2560,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on Eclipse Temurin OpenJDK 25.0.5 after C2 JIT warmup on an Apple M1 Pro Mac against <code>protobuf-java 4.37.1</code>, <code>flatbuffers-java</code>, and Jackson. Full byte-for-byte 11-field checksum parity is verified before timing, and every timed decode touches all 11 fields into a volatile digest so lazy string fields materialize. Immutable <code>protobuf-java</code> instances cache <code>memoizedSerializedSize</code> after the first pass on repeated encodes.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-java/tree/main/src/test/java/com/omnibuf/bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/test/java/com/omnibuf/bench/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-java/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'OpenJDK 25.0.5 (Temurin C2) vs <code>protobuf-java 4.37.1</code>, FlatBuffers, and Jackson. Source: <a href="https://github.com/omnibuf/omnibuf-java/tree/main/src/test/java/com/omnibuf/bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/test/java/com/omnibuf/bench/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-java/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   cs: {
@@ -2588,8 +2582,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on .NET 8.0.29 (Release build with Dynamic PGO warmup) on an Apple M1 Pro Mac. Every benchmark allocates a fresh <code>byte[]</code> on encode and reads all 11 fields on decode, tracking per-operation heap bytes with <code>GC.GetAllocatedBytesForCurrentThread</code>.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-cs/tree/main/src/OmniBuf.Benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/OmniBuf.Benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-cs/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      '.NET 8.0.29 (Release, Dynamic PGO). Source: <a href="https://github.com/omnibuf/omnibuf-cs/tree/main/src/OmniBuf.Benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/OmniBuf.Benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-cs/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   swift: {
@@ -2611,8 +2604,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Swift 6.3.2 in release mode on an Apple M1 Pro Mac. Every decode benchmark reads all 11 fields of <code>PeerUpdate</code> into a checksum so lazy and eager decoders do the same work.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-swift/tree/main/Sources/OmniBufBench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">Sources/OmniBufBench/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-swift/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Swift 6.3.2 (<code>-c release</code>). Source: <a href="https://github.com/omnibuf/omnibuf-swift/tree/main/Sources/OmniBufBench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">Sources/OmniBufBench/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-swift/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   dart: {
@@ -2634,8 +2626,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled as a native Dart 3.14.1 AOT executable on an Apple M1 Pro Mac. Every decode benchmark reads all 11 fields of <code>PeerUpdate</code> into a checksum so nothing gets optimized away.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-dart/tree/main/benchmark" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmark/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-dart/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Dart 3.14.1 (AOT native). Source: <a href="https://github.com/omnibuf/omnibuf-dart/tree/main/benchmark" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmark/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-dart/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   php: {
@@ -2661,8 +2652,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: PROTOBUF_EXT=protobuf.so php -d extension=ext/modules/omnibuf.so benchmarks/bench.php',
     ],
     environmentParagraphs: [
-      'Measured on PHP 8.6.0 on an Apple M1 Pro Mac through the public PHP APIs (<code>marshalOmnibuf</code>, <code>OmniBuf::marshal</code>, and <code>OpaquePeerUpdate</code>) with the optional 100% Rust <code>ext-omnibuf</code> extension (<code>ext-php-rs</code>) alongside PECL <code>google/protobuf</code> 5.36.2 (C ext, UPB), pure-PHP <code>omnibuf/omnibuf</code>, pure-PHP <code>google/protobuf</code>, and C stdlib <code>json_encode</code> / <code>json_decode</code>.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-php/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-php/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'PHP 8.6.0 with <code>ext-omnibuf</code> (Rust), PECL <code>ext-protobuf</code> 5.36.2 (C), and pure-PHP builds. Source: <a href="https://github.com/omnibuf/omnibuf-php/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-php/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   elixir: {
@@ -2684,8 +2674,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on Elixir 1.18.6 running on Erlang/OTP 27 on an Apple M1 Pro Mac against <code>elixir-protobuf</code>, OTP 27&apos;s built-in <code>:json</code> module, and <code>Jason</code>. Both the optional Rustler NIF backed by <code>omnibuf-rs</code> and the pure-Elixir iodata / binary pattern-matching backend pass all 1109 conformance tests.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-elixir/tree/main/bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">bench/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-elixir/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Elixir 1.18.6 on Erlang/OTP 27 (+ Rustler NIF). Source: <a href="https://github.com/omnibuf/omnibuf-elixir/tree/main/bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">bench/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-elixir/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   nano: {
@@ -2707,8 +2696,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Apple Clang at <code>-O3 -DNDEBUG -std=c99</code> on an Apple M1 Pro Mac. Both <code>omnibuf-nano</code> and <code>nanopb 0.4.9.1</code> use identical static <code>PeerUpdate</code> struct bounds (976 bytes) generated from the same <code>.proto</code> and <code>.options</code> files.',
-      'At <code>-Os</code>, the <code>omnibuf-nano</code> C99 runtime compiles to 12,461 bytes of <code>__TEXT</code> (0 bytes <code>.data</code>/<code>.bss</code>), compared to 11,165 bytes for <code>nanopb</code>. Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-nano/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-nano/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Apple Clang (<code>-O3 -DNDEBUG -std=c99</code>) vs <code>nanopb 0.4.9.1</code> (976 B static struct; 12,461 B <code>__TEXT</code> at <code>-Os</code>, 0 B <code>.data</code>/<code>.bss</code>). Source: <a href="https://github.com/omnibuf/omnibuf-nano/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-nano/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   rb: {
@@ -2730,8 +2718,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on Ruby 3.4.13 on an Apple M1 Pro Mac comparing the prebuilt Rust SIMD extension (<code>omnibuf_native</code>), <code>google-protobuf</code> (C ext), and stdlib <code>JSON</code> across all six <code>PeerUpdate</code> workloads. A pure-Ruby fallback ships in the same gem for platforms without native extensions.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-rb/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-rb/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Ruby 3.4.13 (+ Rust native ext) vs <code>google-protobuf</code> (C ext) and JSON. Source: <a href="https://github.com/omnibuf/omnibuf-rb/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-rb/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   zig: {
@@ -2753,8 +2740,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Zig 0.17.1 in <code>ReleaseFast</code> mode on an Apple M1 Pro Mac using zero-dependency comptime struct codecs and portable <code>@Vector</code> SIMD kernels against <code>Arwalk/zig-protobuf</code> v7.0.0 and <code>std.json</code>.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/benchmarks/src/bench_main.zig" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/src/bench_main.zig</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Zig 0.17.1 (<code>ReleaseFast</code>) vs <code>zig-protobuf</code> v7.0.0 and <code>std.json</code>. Source: <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/benchmarks/src/bench_main.zig" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/src/bench_main.zig</a> &middot; <a href="https://github.com/omnibuf/omnibuf-zig/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   blood: {
@@ -2776,8 +2762,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Blood 0.0.26 (<code>--opt 3</code>) on an Apple M1 Pro Mac with zero FFI and zero capabilities (<code>caps: []</code>), comparing <code>omnibuf</code> against Blood&apos;s official first-party <code>pkg/proto</code> and <code>std.json</code> (<code>@derive(std.Json)</code>).',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-blood/blob/main/benchmarks/main.blood" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/main.blood</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-blood/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Blood 0.0.26 (<code>--opt 3</code>, <code>caps: []</code>) vs <code>pkg/proto</code> and <code>std.json</code>. Source: <a href="https://github.com/omnibuf/omnibuf-blood/blob/main/benchmarks/main.blood" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/main.blood</a> &middot; <a href="https://github.com/omnibuf/omnibuf-blood/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   unity: {
@@ -2799,8 +2784,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured on .NET 8.0.29 on an Apple M1 Pro Mac exercising the exact IL2CPP-safe <code>netstandard2.1</code> core library and compile-time Roslyn source generator shipped in <code>com.omnibuf.unity</code> alongside <code>MessagePack-CSharp</code>, <code>Google.Protobuf</code>, and <code>System.Text.Json</code>.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-unity/tree/main/src/OmniBuf.Unity.Benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/OmniBuf.Unity.Benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-unity/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      '.NET 8.0.29 (<code>netstandard2.1</code> core + Roslyn source generator). Source: <a href="https://github.com/omnibuf/omnibuf-unity/tree/main/src/OmniBuf.Unity.Benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/OmniBuf.Unity.Benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-unity/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   godot: {
@@ -2822,8 +2806,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured headless inside Godot 4.7.2 on an Apple M1 Pro Mac comparing the C++20 SIMD <code>OmniBufNative</code> GDExtension, pure GDScript OmniBuf, Godot&apos;s built-in <code>var_to_bytes</code> (1,200 B on the wire vs 366 B for OmniBuf), Godot <code>JSON</code>, and upstream <code>godobuf</code> 0.7.0.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-godot/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-godot/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Godot 4.7.2 headless (C++20 SIMD GDExtension + GDScript) vs <code>var_to_bytes</code>, JSON, and <code>godobuf</code> 0.7.0. Source: <a href="https://github.com/omnibuf/omnibuf-godot/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-godot/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   luau: {
@@ -2845,8 +2828,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Measured under Luau 0.751 with native codegen enabled on an Apple M1 Pro Mac using native Luau <code>buffer</code> operations against <code>Kampfkarren/protoc-gen-luau</code> v2.1.0 and pure-Luau JSON.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-luau/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-luau/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Luau 0.751 (<code>--!native</code>) vs <code>protoc-gen-luau</code> v2.1.0 and JSON. Source: <a href="https://github.com/omnibuf/omnibuf-luau/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-luau/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   gamemaker: {
@@ -2868,8 +2850,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Apple Clang 21.0.0 (<code>-O3 -std=c99</code>) on an Apple M1 Pro Mac benchmarking the <code>libomnibuf_gm</code> native extension shipped inside <code>omnibuf-gamemaker.yymps</code> against upstream <code>protobuf-c</code> 1.5.2 (using a symmetrical stack <code>ProtobufCAllocator</code>) and JSON.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-gamemaker/tree/main/native/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">native/benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-gamemaker/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Apple Clang 21.0.0 (<code>-O3 -std=c99</code>) vs <code>protobuf-c</code> 1.5.2 and JSON. Source: <a href="https://github.com/omnibuf/omnibuf-gamemaker/tree/main/native/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">native/benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-gamemaker/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   unreal: {
@@ -2891,8 +2872,7 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
       'Command: just bench',
     ],
     environmentParagraphs: [
-      'Compiled with Apple Clang 21.0.0 (<code>-O3 -std=c++20</code>) on an Apple M1 Pro Mac exercising the <code>OmniBufUnrealAdapters.h</code> <code>FString</code>, <code>TArray</code>, and <code>TMap</code> adapters and Opaque SaveGame splicer against official <code>libprotobuf</code> 36.2 and JSON.',
-      'Benchmark source lives in <a href="https://github.com/omnibuf/omnibuf-unreal/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a>, with recorded output in <a href="https://github.com/omnibuf/omnibuf-unreal/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+      'Apple Clang 21.0.0 (<code>-O3 -std=c++20</code>) vs <code>libprotobuf</code> 36.2 and JSON. Source: <a href="https://github.com/omnibuf/omnibuf-unreal/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-unreal/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
 };

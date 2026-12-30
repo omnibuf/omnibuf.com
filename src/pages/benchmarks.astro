@@ -805,9 +805,13 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                     <div class="text-ink/75">{line}</div>
                   ))}
                 </div>
-                <div class="lg:col-span-8 space-y-3 text-sm sm:text-base text-ink/80 leading-relaxed max-w-[68ch]">
+                <div class="lg:col-span-8 space-y-2.5 text-sm sm:text-base text-ink/80 leading-relaxed max-w-[68ch]">
+                  <p>
+                    These tests ran on an Apple M1 Pro MacBook Pro. Absolute times vary by machine,
+                    though the relative results stay consistent.
+                  </p>
                   {suite.environmentParagraphs.map((para) => (
-                    <p set:html={para} />
+                    <p class="text-xs sm:text-sm text-ink/70" set:html={para} />
                   ))}
                 </div>
               </div>

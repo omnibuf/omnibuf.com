@@ -552,6 +552,37 @@ async function checkSingleExternalUrl(url, options) {
         }
       }
     }
+    if (parsed.hostname === 'wiki.wireshark.org') {
+      const slug = parsed.pathname.replace(/^\/+|\/+$/g, '');
+      if (slug) {
+        const apiUrl = `https://gitlab.com/api/v4/projects/wireshark%2Fwireshark/wikis/${encodeURIComponent(slug)}`;
+        try {
+          const apiRes = await fetchOnce(apiUrl, 'GET', timeoutMs, fetchImpl);
+          if (apiRes.status === 200) {
+            return {
+              url,
+              ok: true,
+              warning: true,
+              status: 200,
+              message: `wiki.wireshark.org returned 403; verified 200 via ${apiUrl}`,
+            };
+          }
+          return {
+            url,
+            ok: false,
+            status: apiRes.status,
+            message: `Wireshark GitLab wiki verification (${apiUrl}) returned HTTP ${apiRes.status}`,
+          };
+        } catch (err) {
+          return {
+            url,
+            ok: false,
+            status: 'ERR',
+            message: `Wireshark GitLab wiki verification failed: ${err.message}`,
+          };
+        }
+      }
+    }
   }
 
   // central.sonatype.com rate-limits CI runners (429/403); verify artifact via repo1.maven.org metadata
