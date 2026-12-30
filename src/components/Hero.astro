@@ -1,20 +1,18 @@
 ---
 ---
 
-<section class="pt-12 pb-10 sm:pt-16 sm:pb-12 px-4 sm:px-6 max-w-4xl mx-auto">
+<section class="pt-12 pb-10 sm:pt-16 sm:pb-14 px-4 sm:px-6 max-w-6xl mx-auto">
   <!-- Opening Statement -->
-  <div class="space-y-5">
+  <div class="max-w-3xl space-y-5">
     <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink max-w-[24ch]">
       <span class="text-accent">OmniBuf:</span> a fast,{' '}
       <span class="whitespace-nowrap">self-describing</span> wire format
     </h1>
 
     <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-      OmniBuf is a faster and more expressive binary serialization format for <code>.proto</code>{' '}
-      files or plain structs with simple annotations. Most of Protobuf is great: schemas, explicit
-      field numbers, gRPC, Connect. OmniBuf just replaces the wire format underneath. Packets encode
-      and decode faster, and raw <code>.obuf</code> bytes dump straight to JSON when the schema
-      isn't around.
+      OmniBuf is a faster, self-describing binary wire format for <code>.proto</code> files or plain
+      structs with simple annotations. Keep schemas, explicit field numbers, gRPC, and Connect, then
+      replace the wire layer underneath for faster codecs and schema-less JSON inspection.
     </p>
 
     <div class="flex flex-wrap items-center gap-3 pt-1 text-sm">
@@ -31,594 +29,625 @@
     </div>
   </div>
 
-  <!-- Simplified Architecture Diagram: .proto or Plain Structs -> Wire Encodings -->
-  <figure class="mt-10 sm:mt-12 os-window p-4 sm:p-6">
-    <figcaption class="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-4 border-b border-ink/12">
-      <span class="text-sm font-semibold text-ink">
-        Same schemas or plain structs, different wire formats
-      </span>
-      <span class="font-mono text-xs text-ink/60">11-field PeerUpdate packet</span>
-    </figcaption>
+  <!-- 2-Column Editorial Rail: Architecture Diagram directly against background -->
+  <div class="mt-10 sm:mt-14 pt-8 sm:pt-10 border-t border-ink/12 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div class="lg:col-span-4 space-y-3">
+      <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">Same types, better wire</h2>
+      <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
+        Write <code>.proto</code> schemas or plain native structs and emit identical self-describing
+        OmniBuf bytes.
+      </p>
+      <p class="text-xs sm:text-sm text-ink/65 leading-relaxed">
+        11-field <code>PeerUpdate</code> packet. Plain-struct annotations work across Go, Rust
+        derives, Python dataclasses, TypeScript, Java, and C#.
+      </p>
+    </div>
 
-    <!-- Desktop Horizontal SVG -->
-    <svg
-      viewBox="0 0 820 316"
-      class="hidden md:block w-full h-auto"
-      role="img"
-      aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes, needs schema to decode) and JSON (803 bytes, human-readable text)."
-    >
-      <defs>
-        <marker
-          id="arch-arrow-accent"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto"
+    <figure class="lg:col-span-8">
+      <!-- Desktop Horizontal SVG -->
+      <svg
+        viewBox="0 0 820 316"
+        class="hidden md:block w-full h-auto"
+        role="img"
+        aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes, needs schema to decode) and JSON (803 bytes, human-readable text)."
+      >
+        <defs>
+          <marker
+            id="arch-arrow-accent"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" class="arch-arrow-accent"></path>
+          </marker>
+          <marker
+            id="arch-arrow-muted"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" class="arch-arrow"></path>
+          </marker>
+        </defs>
+
+        <!-- Column labels -->
+        <text
+          x="16"
+          y="18"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11.5"
+          font-weight="600"
         >
-          <path d="M 0 1.5 L 9 5 L 0 8.5 z" class="arch-arrow-accent"></path>
-        </marker>
-        <marker
-          id="arch-arrow-muted"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto"
+          Your types
+        </text>
+        <text
+          x="408"
+          y="18"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11.5"
+          font-weight="600"
         >
-          <path d="M 0 1.5 L 9 5 L 0 8.5 z" class="arch-arrow"></path>
-        </marker>
-      </defs>
+          On the wire
+        </text>
 
-      <!-- Column labels -->
-      <text
-        x="16"
-        y="18"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11.5"
-        font-weight="600"
-      >
-        Your types
-      </text>
-      <text
-        x="408"
-        y="18"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11.5"
-        font-weight="600"
-      >
-        On the wire
-      </text>
-
-      <!-- Input 1: .proto schemas -->
-      <rect x="16" y="32" width="284" height="128" rx="8" class="arch-card" stroke-width="1"></rect>
-      <text
-        x="30"
-        y="52"
-        class="arch-title"
-        font-family="IBM Plex Mono, monospace"
-        font-size="12.5"
-        font-weight="600"
-      >
-        peer.proto
-      </text>
-      <text
-        x="286"
-        y="52"
-        text-anchor="end"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="10.5"
-      >
-        Protobuf schema
-      </text>
-      <line x1="16" y1="62" x2="300" y2="62" class="arch-divider" stroke-width="1"></line>
-      <!-- prettier-ignore -->
-      <text x="30" y="81" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">message</tspan> PeerUpdate <tspan class="arch-muted">&#123;</tspan></text>
-      <!-- prettier-ignore -->
-      <text x="42" y="97" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">uint32</tspan> id<tspan x="128" class="arch-accent">= 1;</tspan></text>
-      <!-- prettier-ignore -->
-      <text x="42" y="113" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">string</tspan> city<tspan x="128" class="arch-accent">= 2;</tspan></text>
-      <text
-        x="42"
-        y="129"
-        class="arch-comment"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-      >
-        // ... 9 more fields
-      </text>
-      <text
-        x="30"
-        y="145"
-        class="arch-muted"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11.5"
-      >
-        &#125;
-      </text>
-
-      <!-- Input 2: Plain native structs -->
-      <rect
-        x="16"
-        y="174"
-        width="284"
-        height="128"
-        rx="8"
-        class="arch-card"
-        stroke-width="1"
-      ></rect>
-      <text
-        x="30"
-        y="194"
-        class="arch-title"
-        font-family="Space Grotesk, sans-serif"
-        font-size="12.5"
-        font-weight="600"
-      >
-        Plain structs
-      </text>
-      <line x1="16" y1="204" x2="300" y2="204" class="arch-divider" stroke-width="1"></line>
-      <!-- prettier-ignore -->
-      <text x="30" y="223" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">type</tspan> PeerUpdate <tspan class="arch-muted">struct &#123;</tspan></text>
-      <!-- prettier-ignore -->
-      <text x="42" y="239" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5">ID<tspan x="78" class="arch-muted">uint32</tspan><tspan x="128" class="arch-accent">`omnibuf:"1"`</tspan></text>
-      <!-- prettier-ignore -->
-      <text x="42" y="255" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5">City<tspan x="78" class="arch-muted">string</tspan><tspan x="128" class="arch-accent">`omnibuf:"2"`</tspan></text>
-      <text
-        x="42"
-        y="271"
-        class="arch-comment"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-      >
-        // ... 9 more fields
-      </text>
-      <text
-        x="30"
-        y="287"
-        class="arch-muted"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11.5"
-      >
-        &#125;
-      </text>
-
-      <!-- Connector paths: muted comparison lines first so accent lines paint cleanly over crossings -->
-      <!-- .proto -> Protobuf (muted) -->
-      <path
-        d="M 300 130 H 330 V 203 H 398"
-        fill="none"
-        class="arch-line"
-        stroke-width="1.25"
-        stroke-dasharray="4 3"
-        marker-end="url(#arch-arrow-muted)"
-      ></path>
-      <!-- Plain structs -> JSON (muted) -->
-      <path
-        d="M 300 273 H 398"
-        fill="none"
-        class="arch-line"
-        stroke-width="1.25"
-        stroke-dasharray="4 3"
-        marker-end="url(#arch-arrow-muted)"
-      ></path>
-      <!-- .proto -> OmniBuf (primary) -->
-      <path
-        d="M 300 96 H 398"
-        fill="none"
-        class="arch-line-accent"
-        stroke-width="1.75"
-        marker-end="url(#arch-arrow-accent)"
-      ></path>
-      <!-- Plain structs -> OmniBuf (primary, terminates at junction) -->
-      <path
-        d="M 300 226 H 354 V 96"
-        fill="none"
-        class="arch-line-accent"
-        stroke-width="1.75"
-      ></path>
-
-      <!-- Output 1: OmniBuf (highlighted) -->
-      <rect
-        x="408"
-        y="32"
-        width="396"
-        height="128"
-        rx="8"
-        class="arch-card-accent"
-        stroke-width="1.5"
-      ></rect>
-      <text
-        x="424"
-        y="59"
-        class="arch-accent"
-        font-family="Space Grotesk, sans-serif"
-        font-size="14"
-        font-weight="700"
-      >
-        OmniBuf
-      </text>
-      <rect x="730" y="42" width="58" height="22" rx="4" class="arch-pill-accent"></rect>
-      <text
-        x="759"
-        y="57"
-        text-anchor="middle"
-        class="arch-accent"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11.5"
-        font-weight="600"
-      >
-        366 B
-      </text>
-      <rect
-        x="424"
-        y="74"
-        width="364"
-        height="34"
-        rx="5"
-        class="arch-code-well"
-        stroke-width="1"
-      ></rect>
-      <text
-        x="436"
-        y="95"
-        class="arch-title"
-        font-family="IBM Plex Mono, monospace"
-        font-size="12"
-        font-weight="500"
-      >
-        21 03 55 07 46 52 41 ...
-      </text>
-      <text
-        x="424"
-        y="134"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="12"
-      >
-        Fast encode &amp; decode &middot; inspectable without schema
-      </text>
-
-      <!-- Output 2: Protobuf -->
-      <rect
-        x="408"
-        y="174"
-        width="396"
-        height="58"
-        rx="8"
-        class="arch-card-muted"
-        stroke-width="1"
-      ></rect>
-      <text
-        x="424"
-        y="198"
-        class="arch-title"
-        font-family="Space Grotesk, sans-serif"
-        font-size="13"
-        font-weight="600"
-      >
-        Protobuf
-      </text>
-      <rect x="730" y="183" width="58" height="20" rx="4" class="arch-pill"></rect>
-      <text
-        x="759"
-        y="197"
-        text-anchor="middle"
-        class="arch-muted"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-        font-weight="500"
-      >
-        341 B
-      </text>
-      <text
-        x="424"
-        y="218"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11.5"
-      >
-        Smallest on the wire &middot; needs schema to decode
-      </text>
-
-      <!-- Output 3: JSON -->
-      <rect
-        x="408"
-        y="244"
-        width="396"
-        height="58"
-        rx="8"
-        class="arch-card-muted"
-        stroke-width="1"
-      ></rect>
-      <text
-        x="424"
-        y="268"
-        class="arch-title"
-        font-family="Space Grotesk, sans-serif"
-        font-size="13"
-        font-weight="600"
-      >
-        JSON
-      </text>
-      <rect x="730" y="253" width="58" height="20" rx="4" class="arch-pill"></rect>
-      <text
-        x="759"
-        y="267"
-        text-anchor="middle"
-        class="arch-muted"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-        font-weight="500"
-      >
-        803 B
-      </text>
-      <text
-        x="424"
-        y="288"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11.5"
-      >
-        Human-readable text &middot; slow and bloated
-      </text>
-    </svg>
-
-    <!-- Mobile Vertical SVG -->
-    <svg
-      viewBox="0 0 360 392"
-      class="block md:hidden w-full h-auto"
-      role="img"
-      aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes) and JSON (803 bytes)."
-    >
-      <defs>
-        <marker
-          id="arch-arrow-accent-m"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto"
+        <!-- Input 1: .proto schemas -->
+        <rect
+          x="16"
+          y="32"
+          width="284"
+          height="128"
+          rx="8"
+          class="arch-card"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="30"
+          y="52"
+          class="arch-title"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12.5"
+          font-weight="600"
         >
-          <path d="M 0 1.5 L 9 5 L 0 8.5 z" class="arch-arrow-accent"></path>
-        </marker>
-      </defs>
+          peer.proto
+        </text>
+        <text
+          x="286"
+          y="52"
+          text-anchor="end"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="10.5"
+        >
+          Protobuf schema
+        </text>
+        <line x1="16" y1="62" x2="300" y2="62" class="arch-divider" stroke-width="1"></line>
+        <!-- prettier-ignore -->
+        <text x="30" y="81" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">message</tspan> PeerUpdate <tspan class="arch-muted">&#123;</tspan></text>
+        <!-- prettier-ignore -->
+        <text x="42" y="97" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">uint32</tspan> id<tspan x="128" class="arch-accent">= 1;</tspan></text>
+        <!-- prettier-ignore -->
+        <text x="42" y="113" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">string</tspan> city<tspan x="128" class="arch-accent">= 2;</tspan></text>
+        <text
+          x="42"
+          y="129"
+          class="arch-comment"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+        >
+          // ... 9 more fields
+        </text>
+        <text
+          x="30"
+          y="145"
+          class="arch-muted"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11.5"
+        >
+          &#125;
+        </text>
 
-      <!-- Two inputs side by side -->
-      <rect x="8" y="8" width="166" height="74" rx="8" class="arch-card" stroke-width="1"></rect>
-      <text
-        x="20"
-        y="32"
-        class="arch-title"
-        font-family="IBM Plex Mono, monospace"
-        font-size="12.5"
-        font-weight="600"
-      >
-        peer.proto
-      </text>
-      <text x="20" y="52" class="arch-muted" font-family="Space Grotesk, sans-serif" font-size="11">
-        Protobuf schemas,
-      </text>
-      <text x="20" y="67" class="arch-muted" font-family="Space Grotesk, sans-serif" font-size="11">
-        buf or protoc
-      </text>
+        <!-- Input 2: Plain native structs -->
+        <rect
+          x="16"
+          y="174"
+          width="284"
+          height="128"
+          rx="8"
+          class="arch-card"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="30"
+          y="194"
+          class="arch-title"
+          font-family="Space Grotesk, sans-serif"
+          font-size="12.5"
+          font-weight="600"
+        >
+          Plain structs
+        </text>
+        <line x1="16" y1="204" x2="300" y2="204" class="arch-divider" stroke-width="1"></line>
+        <!-- prettier-ignore -->
+        <text x="30" y="223" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5"><tspan class="arch-muted">type</tspan> PeerUpdate <tspan class="arch-muted">struct &#123;</tspan></text>
+        <!-- prettier-ignore -->
+        <text x="42" y="239" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5">ID<tspan x="78" class="arch-muted">uint32</tspan><tspan x="128" class="arch-accent">`omnibuf:"1"`</tspan></text>
+        <!-- prettier-ignore -->
+        <text x="42" y="255" class="arch-title" font-family="IBM Plex Mono, monospace" font-size="11.5">City<tspan x="78" class="arch-muted">string</tspan><tspan x="128" class="arch-accent">`omnibuf:"2"`</tspan></text>
+        <text
+          x="42"
+          y="271"
+          class="arch-comment"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+        >
+          // ... 9 more fields
+        </text>
+        <text
+          x="30"
+          y="287"
+          class="arch-muted"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11.5"
+        >
+          &#125;
+        </text>
 
-      <rect x="186" y="8" width="166" height="74" rx="8" class="arch-card" stroke-width="1"></rect>
-      <text
-        x="198"
-        y="32"
-        class="arch-title"
-        font-family="Space Grotesk, sans-serif"
-        font-size="12.5"
-        font-weight="600"
-      >
-        Plain structs
-      </text>
-      <text
-        x="198"
-        y="52"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11"
-      >
-        Annotated structs,
-      </text>
-      <text
-        x="198"
-        y="67"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11"
-      >
-        classes, or records
-      </text>
+        <!-- Connector paths: muted comparison lines first so accent lines paint cleanly over crossings -->
+        <!-- .proto -> Protobuf (muted) -->
+        <path
+          d="M 300 130 H 330 V 203 H 398"
+          fill="none"
+          class="arch-line"
+          stroke-width="1.25"
+          stroke-dasharray="4 3"
+          marker-end="url(#arch-arrow-muted)"
+        ></path>
+        <!-- Plain structs -> JSON (muted) -->
+        <path
+          d="M 300 273 H 398"
+          fill="none"
+          class="arch-line"
+          stroke-width="1.25"
+          stroke-dasharray="4 3"
+          marker-end="url(#arch-arrow-muted)"
+        ></path>
+        <!-- .proto -> OmniBuf (primary) -->
+        <path
+          d="M 300 96 H 398"
+          fill="none"
+          class="arch-line-accent"
+          stroke-width="1.75"
+          marker-end="url(#arch-arrow-accent)"
+        ></path>
+        <!-- Plain structs -> OmniBuf (primary, terminates at junction) -->
+        <path
+          d="M 300 226 H 354 V 96"
+          fill="none"
+          class="arch-line-accent"
+          stroke-width="1.75"
+        ></path>
 
-      <!-- Merge arrow down to OmniBuf -->
-      <path
-        d="M 91 82 V 104 H 269 V 82"
-        fill="none"
-        class="arch-line-accent"
-        stroke-width="1.5"
-      ></path>
-      <path
-        d="M 180 104 V 126"
-        fill="none"
-        class="arch-line-accent"
-        stroke-width="1.75"
-        marker-end="url(#arch-arrow-accent-m)"
-      ></path>
+        <!-- Output 1: OmniBuf (highlighted) -->
+        <rect
+          x="408"
+          y="32"
+          width="396"
+          height="128"
+          rx="8"
+          class="arch-card-accent"
+          stroke-width="1.5"
+        ></rect>
+        <text
+          x="424"
+          y="59"
+          class="arch-accent"
+          font-family="Space Grotesk, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          OmniBuf
+        </text>
+        <rect x="730" y="42" width="58" height="22" rx="4" class="arch-pill-accent"></rect>
+        <text
+          x="759"
+          y="57"
+          text-anchor="middle"
+          class="arch-accent"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11.5"
+          font-weight="600"
+        >
+          366 B
+        </text>
+        <rect
+          x="424"
+          y="74"
+          width="364"
+          height="34"
+          rx="5"
+          class="arch-code-well"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="436"
+          y="95"
+          class="arch-title"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+          font-weight="500"
+        >
+          21 03 55 07 46 52 41 ...
+        </text>
+        <text
+          x="424"
+          y="134"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="12"
+        >
+          Fast encode &amp; decode &middot; inspectable without schema
+        </text>
 
-      <!-- Output 1: OmniBuf -->
-      <rect
-        x="8"
-        y="134"
-        width="344"
-        height="94"
-        rx="8"
-        class="arch-card-accent"
-        stroke-width="1.5"
-      ></rect>
-      <text
-        x="22"
-        y="159"
-        class="arch-accent"
-        font-family="Space Grotesk, sans-serif"
-        font-size="14"
-        font-weight="700"
-      >
-        OmniBuf
-      </text>
-      <rect x="284" y="143" width="54" height="20" rx="4" class="arch-pill-accent"></rect>
-      <text
-        x="311"
-        y="157"
-        text-anchor="middle"
-        class="arch-accent"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-        font-weight="600"
-      >
-        366 B
-      </text>
-      <text
-        x="22"
-        y="182"
-        class="arch-title"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11.5"
-      >
-        21 03 55 07 46 52 41 ...
-      </text>
-      <text
-        x="22"
-        y="205"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11.5"
-      >
-        Fast encode &amp; decode &middot; inspectable without schema
-      </text>
+        <!-- Output 2: Protobuf -->
+        <rect
+          x="408"
+          y="174"
+          width="396"
+          height="58"
+          rx="8"
+          class="arch-card-muted"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="424"
+          y="198"
+          class="arch-title"
+          font-family="Space Grotesk, sans-serif"
+          font-size="13"
+          font-weight="600"
+        >
+          Protobuf
+        </text>
+        <rect x="730" y="183" width="58" height="20" rx="4" class="arch-pill"></rect>
+        <text
+          x="759"
+          y="197"
+          text-anchor="middle"
+          class="arch-muted"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+          font-weight="500"
+        >
+          341 B
+        </text>
+        <text
+          x="424"
+          y="218"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11.5"
+        >
+          Smallest on the wire &middot; needs schema to decode
+        </text>
 
-      <!-- Comparison divider -->
-      <line
-        x1="12"
-        y1="250"
-        x2="112"
-        y2="250"
-        class="arch-line"
-        stroke-width="1"
-        stroke-dasharray="3 3"
-      ></line>
-      <text
-        x="180"
-        y="254"
-        text-anchor="middle"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11"
-        font-weight="600"
-      >
-        Compared against
-      </text>
-      <line
-        x1="248"
-        y1="250"
-        x2="348"
-        y2="250"
-        class="arch-line"
-        stroke-width="1"
-        stroke-dasharray="3 3"
-      ></line>
+        <!-- Output 3: JSON -->
+        <rect
+          x="408"
+          y="244"
+          width="396"
+          height="58"
+          rx="8"
+          class="arch-card-muted"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="424"
+          y="268"
+          class="arch-title"
+          font-family="Space Grotesk, sans-serif"
+          font-size="13"
+          font-weight="600"
+        >
+          JSON
+        </text>
+        <rect x="730" y="253" width="58" height="20" rx="4" class="arch-pill"></rect>
+        <text
+          x="759"
+          y="267"
+          text-anchor="middle"
+          class="arch-muted"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+          font-weight="500"
+        >
+          803 B
+        </text>
+        <text
+          x="424"
+          y="288"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11.5"
+        >
+          Human-readable text &middot; slow and bloated
+        </text>
+      </svg>
 
-      <!-- Output 2: Protobuf -->
-      <rect
-        x="8"
-        y="268"
-        width="344"
-        height="52"
-        rx="8"
-        class="arch-card-muted"
-        stroke-width="1"
-      ></rect>
-      <text
-        x="22"
-        y="290"
-        class="arch-title"
-        font-family="Space Grotesk, sans-serif"
-        font-size="12.5"
-        font-weight="600"
+      <!-- Mobile Vertical SVG -->
+      <svg
+        viewBox="0 0 360 392"
+        class="block md:hidden w-full h-auto"
+        role="img"
+        aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes) and JSON (803 bytes)."
       >
-        Protobuf
-      </text>
-      <text
-        x="338"
-        y="290"
-        text-anchor="end"
-        class="arch-muted"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-      >
-        341 B
-      </text>
-      <text
-        x="22"
-        y="308"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11"
-      >
-        Smallest on the wire &middot; needs schema to decode
-      </text>
+        <defs>
+          <marker
+            id="arch-arrow-accent-m"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" class="arch-arrow-accent"></path>
+          </marker>
+        </defs>
 
-      <!-- Output 3: JSON -->
-      <rect
-        x="8"
-        y="330"
-        width="344"
-        height="52"
-        rx="8"
-        class="arch-card-muted"
-        stroke-width="1"
-      ></rect>
-      <text
-        x="22"
-        y="352"
-        class="arch-title"
-        font-family="Space Grotesk, sans-serif"
-        font-size="12.5"
-        font-weight="600"
-      >
-        JSON
-      </text>
-      <text
-        x="338"
-        y="352"
-        text-anchor="end"
-        class="arch-muted"
-        font-family="IBM Plex Mono, monospace"
-        font-size="11"
-      >
-        803 B
-      </text>
-      <text
-        x="22"
-        y="370"
-        class="arch-muted"
-        font-family="Space Grotesk, sans-serif"
-        font-size="11"
-      >
-        Human-readable text &middot; slow and bloated
-      </text>
-    </svg>
-  </figure>
-  <p class="mt-2.5 text-xs sm:text-sm text-ink/65">
-    Plain-struct annotations work in most supported languages, not just Go (Rust derives, Python
-    dataclasses, Java/C# annotations, and similar).
-  </p>
+        <!-- Two inputs side by side -->
+        <rect x="8" y="8" width="166" height="74" rx="8" class="arch-card" stroke-width="1"></rect>
+        <text
+          x="20"
+          y="32"
+          class="arch-title"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12.5"
+          font-weight="600"
+        >
+          peer.proto
+        </text>
+        <text
+          x="20"
+          y="52"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+        >
+          Protobuf schemas,
+        </text>
+        <text
+          x="20"
+          y="67"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+        >
+          buf or protoc
+        </text>
+
+        <rect
+          x="186"
+          y="8"
+          width="166"
+          height="74"
+          rx="8"
+          class="arch-card"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="198"
+          y="32"
+          class="arch-title"
+          font-family="Space Grotesk, sans-serif"
+          font-size="12.5"
+          font-weight="600"
+        >
+          Plain structs
+        </text>
+        <text
+          x="198"
+          y="52"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+        >
+          Annotated structs,
+        </text>
+        <text
+          x="198"
+          y="67"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+        >
+          classes, or records
+        </text>
+
+        <!-- Merge arrow down to OmniBuf -->
+        <path
+          d="M 91 82 V 104 H 269 V 82"
+          fill="none"
+          class="arch-line-accent"
+          stroke-width="1.5"
+        ></path>
+        <path
+          d="M 180 104 V 126"
+          fill="none"
+          class="arch-line-accent"
+          stroke-width="1.75"
+          marker-end="url(#arch-arrow-accent-m)"
+        ></path>
+
+        <!-- Output 1: OmniBuf -->
+        <rect
+          x="8"
+          y="134"
+          width="344"
+          height="94"
+          rx="8"
+          class="arch-card-accent"
+          stroke-width="1.5"
+        ></rect>
+        <text
+          x="22"
+          y="159"
+          class="arch-accent"
+          font-family="Space Grotesk, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          OmniBuf
+        </text>
+        <rect x="284" y="143" width="54" height="20" rx="4" class="arch-pill-accent"></rect>
+        <text
+          x="311"
+          y="157"
+          text-anchor="middle"
+          class="arch-accent"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+          font-weight="600"
+        >
+          366 B
+        </text>
+        <text
+          x="22"
+          y="182"
+          class="arch-title"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11.5"
+        >
+          21 03 55 07 46 52 41 ...
+        </text>
+        <text
+          x="22"
+          y="205"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11.5"
+        >
+          Fast encode &amp; decode &middot; inspectable without schema
+        </text>
+
+        <!-- Comparison divider -->
+        <line
+          x1="12"
+          y1="250"
+          x2="112"
+          y2="250"
+          class="arch-line"
+          stroke-width="1"
+          stroke-dasharray="3 3"
+        ></line>
+        <text
+          x="180"
+          y="254"
+          text-anchor="middle"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+          font-weight="600"
+        >
+          Compared against
+        </text>
+        <line
+          x1="248"
+          y1="250"
+          x2="348"
+          y2="250"
+          class="arch-line"
+          stroke-width="1"
+          stroke-dasharray="3 3"
+        ></line>
+
+        <!-- Output 2: Protobuf -->
+        <rect
+          x="8"
+          y="268"
+          width="344"
+          height="52"
+          rx="8"
+          class="arch-card-muted"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="22"
+          y="290"
+          class="arch-title"
+          font-family="Space Grotesk, sans-serif"
+          font-size="12.5"
+          font-weight="600"
+        >
+          Protobuf
+        </text>
+        <text
+          x="338"
+          y="290"
+          text-anchor="end"
+          class="arch-muted"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+        >
+          341 B
+        </text>
+        <text
+          x="22"
+          y="308"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+        >
+          Smallest on the wire &middot; needs schema to decode
+        </text>
+
+        <!-- Output 3: JSON -->
+        <rect
+          x="8"
+          y="330"
+          width="344"
+          height="52"
+          rx="8"
+          class="arch-card-muted"
+          stroke-width="1"
+        ></rect>
+        <text
+          x="22"
+          y="352"
+          class="arch-title"
+          font-family="Space Grotesk, sans-serif"
+          font-size="12.5"
+          font-weight="600"
+        >
+          JSON
+        </text>
+        <text
+          x="338"
+          y="352"
+          text-anchor="end"
+          class="arch-muted"
+          font-family="IBM Plex Mono, monospace"
+          font-size="11"
+        >
+          803 B
+        </text>
+        <text
+          x="22"
+          y="370"
+          class="arch-muted"
+          font-family="Space Grotesk, sans-serif"
+          font-size="11"
+        >
+          Human-readable text &middot; slow and bloated
+        </text>
+      </svg>
+    </figure>
+  </div>
 </section>
