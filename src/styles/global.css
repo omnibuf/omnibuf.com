@@ -898,6 +898,22 @@ a[data-spec-h3][data-active='true'] {
   background-color: var(--accent-bar);
 }
 
+.bench-bar-proto {
+  background-color: #64748b;
+}
+
+html.dark .bench-bar-proto {
+  background-color: #93a4bc;
+}
+
+.bench-bar-json {
+  background-color: #b8b1a5;
+}
+
+html.dark .bench-bar-json {
+  background-color: #5a657a;
+}
+
 .bench-bar-competitor {
   background-color: #9c968b;
 }
