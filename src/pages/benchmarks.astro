@@ -1,4 +1,5 @@
 ---
+import BenchmarkDiagram, { type BenchmarkDiagramKind } from '../components/BenchmarkDiagram.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
 import Navbar from '../components/Navbar.astro';
@@ -92,7 +93,7 @@ function shortCompetitorName(name: string | null): string {
 }
 
 interface CrossLangBenchDef {
-  slug: string;
+  slug: BenchmarkDiagramKind;
   shortLabel: string;
   title: string;
   summary: string;
@@ -103,42 +104,66 @@ const crossLangDefs: CrossLangBenchDef[] = [
     slug: 'decode',
     shortLabel: 'Full Decode',
     title: 'Full Message Decode Speed',
-    summary: 'Decodes PeerUpdate and reads all 11 fields, including strings and nested arrays.',
+    summary: 'Unpack PeerUpdate and read all 11 fields.',
   },
   {
     slug: 'encode',
     shortLabel: 'Full Encode',
     title: 'Full Message Encode Speed',
-    summary: 'Encodes the 11-field PeerUpdate struct into wire bytes.',
+    summary: 'Serialize 11-field PeerUpdate into wire bytes.',
   },
   {
     slug: 'nested-read',
     shortLabel: 'Nested Read',
     title: 'Read a Single Nested Field',
-    summary:
-      'Reads location.city straight from the packet bytes, skipping earlier fields by length.',
+    summary: 'Read location.city directly from wire bytes.',
   },
   {
     slug: 'splice',
     shortLabel: 'Field Splice',
     title: 'Selective Single-Field Mutation',
-    summary: 'Checks location.city, bumps the sequence counter, and patches that field in place.',
+    summary: 'Check city and patch seq (+1) in place.',
   },
   {
     slug: 'large-embed',
     shortLabel: 'Large Embed',
     title: 'Large Embedded Message Encode',
-    summary:
-      'Encodes a ~39 KiB packet with sub-messages larger than 16 KiB, triggering 4-byte length headers.',
+    summary: 'Encode ~39 KiB packet with >16 KiB sub-messages.',
   },
   {
     slug: 'growth',
     shortLabel: 'Growth',
     title: 'Embedded Message Growth',
-    summary:
-      'Grows a nested sub-message past 16 KiB ahead of 32 trailing neighbors and re-frames the packet.',
+    summary: 'Grow a nested block past 16 KiB ahead of 32 fields.',
   },
 ];
+
+const benchMetaByTitle = new Map<string, CrossLangBenchDef>(
+  crossLangDefs.map((def) => [def.title, def]),
+);
+
+const benchmarkCodeUrlByKey: Record<LanguageKey, string> = {
+  go: 'https://github.com/omnibuf/omnibuf-go/tree/main/benchmarks',
+  es: 'https://github.com/omnibuf/omnibuf-es/blob/main/benchmarks/bench.ts',
+  rs: 'https://github.com/omnibuf/omnibuf-rs/tree/main/crates/omnibuf-bench',
+  py: 'https://github.com/omnibuf/omnibuf-py/blob/main/benchmarks/bench.py',
+  cpp: 'https://github.com/omnibuf/omnibuf-cpp/tree/main/benchmarks',
+  java: 'https://github.com/omnibuf/omnibuf-java/blob/main/src/test/java/com/omnibuf/bench/BenchmarkMain.java',
+  cs: 'https://github.com/omnibuf/omnibuf-cs/tree/main/src/OmniBuf.Benchmarks',
+  swift: 'https://github.com/omnibuf/omnibuf-swift/tree/main/Sources/OmniBufBench',
+  dart: 'https://github.com/omnibuf/omnibuf-dart/blob/main/benchmark/peer_update_bench.dart',
+  php: 'https://github.com/omnibuf/omnibuf-php/tree/main/benchmarks',
+  elixir: 'https://github.com/omnibuf/omnibuf-elixir/blob/main/bench/peer_bench.exs',
+  nano: 'https://github.com/omnibuf/omnibuf-nano/blob/main/benchmarks/peer_bench.c',
+  rb: 'https://github.com/omnibuf/omnibuf-rb/tree/main/benchmarks',
+  zig: 'https://github.com/omnibuf/omnibuf-zig/blob/main/benchmarks/src/bench_main.zig',
+  blood: 'https://github.com/omnibuf/omnibuf-blood/tree/main/benchmarks',
+  unity: 'https://github.com/omnibuf/omnibuf-unity/tree/main/src/OmniBuf.Unity.Benchmarks',
+  godot: 'https://github.com/omnibuf/omnibuf-godot/blob/main/benchmarks/bench.gd',
+  luau: 'https://github.com/omnibuf/omnibuf-luau/blob/main/benchmarks/bench.luau',
+  gamemaker: 'https://github.com/omnibuf/omnibuf-gamemaker/tree/main/native/benchmarks',
+  unreal: 'https://github.com/omnibuf/omnibuf-unreal/blob/main/benchmarks/bench_unreal.cpp',
+};
 
 const langMetaByKey = new Map(languages.map((l) => [l.key, l]));
 const coreLanguageSuites = languageBenchmarkList.filter(
@@ -452,12 +477,13 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               </div>
 
               <div class="p-4 sm:p-5 bg-[#FAF8F2] space-y-3">
-                <p class="text-sm sm:text-base text-ink/80 leading-relaxed max-w-[75ch]">
-                  {panel.summary}
-                </p>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 pb-1">
+                  <BenchmarkDiagram kind={panel.slug} class="max-w-[380px] shrink-0" />
+                  <p class="text-sm text-ink/75 leading-snug">{panel.summary}</p>
+                </div>
 
                 <!-- Column Headers (Desktop) -->
-                <div class="hidden md:grid md:grid-cols-[minmax(185px,1.05fr)_minmax(280px,2.25fr)_minmax(125px,0.7fr)_minmax(125px,0.7fr)] gap-4 px-3 pb-1.5 border-b border-ink/15 font-mono text-xs font-semibold text-ink/65">
+                <div class="hidden md:grid md:grid-cols-[minmax(175px,1fr)_minmax(260px,2.1fr)_minmax(145px,0.78fr)_minmax(140px,0.75fr)] gap-4 px-3 pb-1.5 border-b border-ink/15 font-mono text-xs font-semibold text-ink/65">
                   <div>Language</div>
                   <div>OmniBuf vs Protobuf vs JSON (scaled per language)</div>
                   <div class="text-right">vs Protobuf</div>
@@ -472,7 +498,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                       aria-label={`View all ${row.label} benchmark charts`}
                       title={`View all ${row.label} benchmark charts`}
                       class:list={[
-                        'group w-full text-left cursor-pointer grid grid-cols-1 md:grid-cols-[minmax(185px,1.05fr)_minmax(280px,2.25fr)_minmax(125px,0.7fr)_minmax(125px,0.7fr)] gap-x-4 gap-y-2.5 items-center px-3 py-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]',
+                        'group w-full text-left cursor-pointer grid grid-cols-1 md:grid-cols-[minmax(175px,1fr)_minmax(260px,2.1fr)_minmax(145px,0.78fr)_minmax(140px,0.75fr)] gap-x-4 gap-y-2.5 items-center px-3 py-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]',
                         row.rank === 1 ? 'bench-compare-row-top' : 'bench-compare-row',
                       ]}
                     >
@@ -569,7 +595,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                             )}
                           </span>
                           {row.protoName && (
-                            <span class="block text-xs text-ink/60 truncate mt-0.5">
+                            <span class="block text-xs text-ink/60 mt-0.5 break-words">
                               {shortCompetitorName(row.protoName)}
                             </span>
                           )}
@@ -592,7 +618,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                             )}
                           </span>
                           {row.jsonName && (
-                            <span class="block text-xs text-ink/60 truncate mt-0.5">
+                            <span class="block text-xs text-ink/60 mt-0.5 break-words">
                               {shortCompetitorName(row.jsonName)}
                             </span>
                           )}
@@ -633,92 +659,118 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               class:list={['space-y-6', sIdx !== 0 && 'hidden']}
             >
               <div class="flex flex-wrap items-center justify-between gap-4">
-                <h2
-                  tabindex="-1"
-                  data-lang-heading={suite.key}
-                  class="text-2xl sm:text-3xl font-bold tracking-tight text-ink focus:outline-none"
-                >
-                  {suite.headingPrefix} benchmarks
-                </h2>
-                <a
-                  href={langMeta?.href ?? `/${suite.key}`}
-                  class="btn-primary px-3.5 py-2 text-xs sm:text-sm"
-                >
-                  {suite.label} Guide &rarr;
-                </a>
+                <div class="flex items-center gap-3">
+                  <LanguageIcon lang={suite.key} class="w-8 h-8 shrink-0" />
+                  <h2
+                    tabindex="-1"
+                    data-lang-heading={suite.key}
+                    class="text-2xl sm:text-3xl font-bold tracking-tight text-ink focus:outline-none"
+                  >
+                    {suite.headingPrefix} benchmarks
+                  </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a
+                    href={benchmarkCodeUrlByKey[suite.key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-secondary px-3 py-2 text-xs sm:text-sm"
+                  >
+                    Benchmark code &#8599;
+                  </a>
+                  <a
+                    href={langMeta?.href ?? `/${suite.key}`}
+                    class="btn-primary px-3.5 py-2 text-xs sm:text-sm"
+                  >
+                    {suite.label} Guide &rarr;
+                  </a>
+                </div>
               </div>
 
               <div class="grid lg:grid-cols-2 gap-5 items-start">
-                {suite.categories.map((cat) => (
-                  <div class="os-window overflow-hidden">
-                    <div class="os-titlebar">
-                      <span class="text-sm font-semibold text-ink">{cat.title}</span>
-                    </div>
+                {suite.categories.map((cat) => {
+                  const benchMeta = benchMetaByTitle.get(cat.title);
+                  return (
+                    <div class="os-window overflow-hidden">
+                      <div class="os-titlebar flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-ink">{cat.title}</span>
+                        <a
+                          href={benchmarkCodeUrlByKey[suite.key]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="font-mono text-xs text-ink/60 hover:text-accent transition-colors whitespace-nowrap shrink-0"
+                        >
+                          code &#8599;
+                        </a>
+                      </div>
 
-                    <div class="p-4 bg-[#FAF8F2] space-y-1.5">
-                      <p class="text-xs sm:text-sm text-ink/75 leading-relaxed pb-2 max-w-[70ch]">
-                        {cat.methodology}
-                      </p>
-                      {(() => {
-                        const sortedRows = [...cat.rows].sort((a, b) => a.val - b.val);
-                        const omniVal =
-                          sortedRows.find((row) => row.baseline)?.val ??
-                          sortedRows.find((row) => row.highlight)?.val ??
-                          sortedRows[0].val;
-                        return sortedRows.map((r) => {
-                          const numPct = Math.max(2, Math.min(100, (r.val / cat.maxVal) * 100));
-                          const pct = numPct.toFixed(1);
-                          let ratioStr = r.ratio ?? '1.0x (base)';
-                          if (!r.ratio && r.val !== omniVal) {
-                            ratioStr =
-                              r.val < omniVal
-                                ? `${(omniVal / r.val).toFixed(1)}x faster`
-                                : `${(r.val / omniVal).toFixed(1)}x slower`;
-                          }
-                          const rowTitle = r.ops
-                            ? `${r.name}: ${r.val.toLocaleString('en-US')} ${cat.unit} (${r.ops})`
-                            : r.name;
-                          return (
-                            <div
-                              class:list={[
-                                'grid grid-cols-12 gap-x-2 gap-y-1 items-center px-2.5 py-1.5 rounded-md min-w-0',
-                                r.baseline
-                                  ? 'bench-row-omni font-semibold'
-                                  : r.highlight
-                                    ? 'bench-row-omni-secondary font-medium'
-                                    : 'border border-ink/10 bg-white',
-                              ]}
-                              title={rowTitle}
-                            >
-                              <div class="col-span-12 sm:col-span-5 font-mono text-xs text-ink truncate">
-                                {r.name}
-                              </div>
-                              <div class="col-span-6 sm:col-span-3 flex items-center min-w-0">
-                                <div class="w-full bench-track h-2.5 rounded-full overflow-hidden">
-                                  <div
-                                    class:list={[
-                                      'h-full rounded-full',
-                                      r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
-                                    ]}
-                                    style={`width: ${pct}%;`}
-                                  />
+                      <div class="p-4 bg-[#FAF8F2] space-y-2">
+                        {benchMeta ? (
+                          <div class="pb-1.5">
+                            <BenchmarkDiagram kind={benchMeta.slug} />
+                          </div>
+                        ) : (
+                          <p class="text-xs text-ink/75 leading-snug pb-1">{cat.methodology}</p>
+                        )}
+                        <div class="space-y-1.5">
+                          {(() => {
+                            const sortedRows = [...cat.rows].sort((a, b) => a.val - b.val);
+                            const omniVal =
+                              sortedRows.find((row) => row.baseline)?.val ??
+                              sortedRows.find((row) => row.highlight)?.val ??
+                              sortedRows[0].val;
+                            return sortedRows.map((r) => {
+                              const numPct = Math.max(2, Math.min(100, (r.val / cat.maxVal) * 100));
+                              const pct = numPct.toFixed(1);
+                              let ratioStr = r.ratio ?? '1.0x (base)';
+                              if (!r.ratio && r.val !== omniVal) {
+                                ratioStr =
+                                  r.val < omniVal
+                                    ? `${(omniVal / r.val).toFixed(1)}x faster`
+                                    : `${(r.val / omniVal).toFixed(1)}x slower`;
+                              }
+                              const rowTitle = r.ops
+                                ? `${r.name}: ${r.val.toLocaleString('en-US')} ${cat.unit} (${r.ops})`
+                                : r.name;
+                              return (
+                                <div
+                                  class:list={[
+                                    'px-3 py-2 rounded-md space-y-1.5 min-w-0',
+                                    r.baseline
+                                      ? 'bench-row-omni font-semibold'
+                                      : r.highlight
+                                        ? 'bench-row-omni-secondary font-medium'
+                                        : 'border border-ink/10 bg-white',
+                                  ]}
+                                  title={rowTitle}
+                                >
+                                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-mono text-xs leading-snug">
+                                    <span class="text-ink break-words">{r.name}</span>
+                                    <span class="ml-auto inline-flex items-baseline gap-1.5 tabular-nums whitespace-nowrap">
+                                      <span class="font-semibold text-ink">{ratioStr}</span>
+                                      <span class="text-ink/65 font-normal">
+                                        ({formatMetric(r.val, cat.unit)})
+                                      </span>
+                                    </span>
+                                  </div>
+                                  <div class="w-full bench-track h-2 rounded-full overflow-hidden">
+                                    <div
+                                      class:list={[
+                                        'h-full rounded-full',
+                                        r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
+                                      ]}
+                                      style={`width: ${pct}%;`}
+                                    />
+                                  </div>
                                 </div>
-                              </div>
-                              <div class="col-span-6 sm:col-span-4 flex flex-wrap items-baseline justify-end gap-x-1 text-right font-mono text-xs tabular-nums leading-tight min-w-0">
-                                <span class="font-semibold text-ink whitespace-nowrap">
-                                  {ratioStr}
-                                </span>
-                                <span class="text-ink/65 font-normal whitespace-nowrap">
-                                  ({formatMetric(r.val, cat.unit)})
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        });
-                      })()}
+                              );
+                            });
+                          })()}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <!-- Per-Language Runtime & Reproducibility Notes -->
@@ -790,7 +842,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                     return (
                       <div
                         class:list={[
-                          'grid grid-cols-12 gap-x-2 gap-y-1 items-center px-2.5 py-1.5 rounded-md min-w-0',
+                          'px-3 py-2 rounded-md space-y-1.5 min-w-0',
                           r.baseline
                             ? 'bench-row-omni font-semibold'
                             : r.highlight
@@ -798,25 +850,23 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                               : 'border border-ink/10 bg-white',
                         ]}
                       >
-                        <div class="col-span-12 sm:col-span-5 font-mono text-xs text-ink truncate">
-                          {r.name}
-                        </div>
-                        <div class="col-span-6 sm:col-span-3 flex items-center min-w-0">
-                          <div class="w-full bench-track h-2.5 rounded-full overflow-hidden">
-                            <div
-                              class:list={[
-                                'h-full rounded-full',
-                                r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
-                              ]}
-                              style={`width: ${pct}%;`}
-                            />
-                          </div>
-                        </div>
-                        <div class="col-span-6 sm:col-span-4 flex flex-wrap items-baseline justify-end gap-x-1 text-right font-mono text-xs tabular-nums leading-tight min-w-0">
-                          <span class="font-semibold text-ink whitespace-nowrap">{deltaLabel}</span>
-                          <span class="text-ink/65 font-normal whitespace-nowrap">
-                            ({r.val.toLocaleString('en-US')} B)
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-mono text-xs leading-snug">
+                          <span class="text-ink break-words">{r.name}</span>
+                          <span class="ml-auto inline-flex items-baseline gap-1.5 tabular-nums whitespace-nowrap">
+                            <span class="font-semibold text-ink">{deltaLabel}</span>
+                            <span class="text-ink/65 font-normal">
+                              ({r.val.toLocaleString('en-US')} B)
+                            </span>
                           </span>
+                        </div>
+                        <div class="w-full bench-track h-2 rounded-full overflow-hidden">
+                          <div
+                            class:list={[
+                              'h-full rounded-full',
+                              r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
+                            ]}
+                            style={`width: ${pct}%;`}
+                          />
                         </div>
                       </div>
                     );
