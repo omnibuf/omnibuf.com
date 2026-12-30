@@ -64,74 +64,103 @@ const lines: FieldLine[] = [
 ];
 ---
 
-<div data-wire-lens data-over="omnibuf" data-compact="false" class="space-y-3.5 min-w-0">
-  <!-- Minimal Top Strip: Instruction + Most Compact Toggle -->
-  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2 border-b border-ink/15 font-mono text-xs">
-    <span class="text-ink/60">
-      <span class="text-accent" aria-hidden="true">
-        &#9656;
-      </span>{' '}
-      move cursor over both packets to inspect
-    </span>
-
-    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-ink/75 hover:text-ink transition-colors">
-      <input
-        type="checkbox"
-        data-compact-toggle
-        class="wire-compact-checkbox"
-        aria-label="Most compact mode: omit Field #0 inline field names"
-      />
-      <span>Most compact</span>
-      <span class="text-ink/50 hidden sm:inline">(omit Field #0)</span>
-    </label>
-  </div>
-
-  <!-- Side-by-Side Interactive Magnifying Glass Stage (Protobuf left | OmniBuf right) -->
+<article
+  id="inspectable-without-schema"
+  data-wire-lens
+  data-over="omnibuf"
+  data-compact="false"
+  class="scroll-mt-16 py-12 sm:py-16 space-y-5"
+>
+  <!-- Unified Magnifying Glass Stage spanning both the prose rail and the packet inspector -->
   <div
     data-lens-stage
-    class="wire-lens-stage relative select-none rounded-lg border border-ink/12 cursor-none touch-none mb-4"
-    style="--lx: 67%; --ly: 58%;"
-    aria-label="Side-by-side raw wire inspector: Protobuf on the left remains ambiguous without a .proto schema while OmniBuf on the right decodes directly into typed fields under the magnifying glass."
+    class="wire-lens-stage relative select-none cursor-none touch-none"
+    style="--lx: 78%; --ly: 58%;"
   >
-    <div class="relative overflow-hidden rounded-lg">
-      <!-- BASE LAYER: Raw Hex Streams (both visible at once) -->
-      <div
-        class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ink/12 font-mono"
-        aria-hidden="true"
-      >
-        <!-- Left Base: Protobuf Raw Hex -->
-        <div class="px-4 py-4 sm:px-5 sm:py-5 space-y-3">
-          <div class="flex items-center justify-between text-xs text-ink/55 pb-2 border-b border-ink/10">
-            <span class="font-semibold text-ink/70">Protobuf</span>
-            <span>packet.pb &middot; 13 B</span>
-          </div>
-          <div class="space-y-3 py-0.5">
-            {lines.map((line) => (
-              <div class="grid grid-cols-[1.5rem_1fr] items-center gap-x-2.5 text-xs sm:text-sm leading-relaxed">
-                <span class="text-ink/50 tabular-nums">{line.offset}</span>
-                <span class="tracking-[0.12em] text-ink/60 font-medium truncate">
-                  {line.hexProto}
-                </span>
-              </div>
-            ))}
+    <div class="relative overflow-hidden">
+      <!-- BASE LAYER: Normal prose + raw hex dumps -->
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Left Rail: Prose -->
+        <div class="lg:col-span-4 space-y-3 min-w-0">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+            Decode raw packets with no schema
+          </h2>
+          <!-- prettier-ignore -->
+          <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
+            Even <a href="https://github.com/protocolbuffers/protoscope" target="_blank" rel="noopener noreferrer" class="doc-link cursor-pointer"><code>protoscope</code></a> <span class="inline-grid align-baseline"><span class="col-start-1 row-start-1">guesses at</span><span class="col-start-1 row-start-1 invisible font-semibold" aria-hidden="true">bullshits</span></span> half the fields in a Protobuf message, because strings, bytes, arrays, and sub-messages share one wire type.
+          </p>
+          <!-- prettier-ignore -->
+          <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
+            OmniBuf tags every field with a 4-bit type (16 wire types total). Point the <a href="/tooling/cli" class="doc-link cursor-pointer"><code>omnibuf</code> CLI</a> at any raw <code>.obuf</code> payload for exact typed JSON, or enable <strong>Field #0</strong> to embed field names once at the top of the packet.
+          </p>
+          <div class="pt-1">
+            <a href="/tooling/cli" class="doc-link text-sm font-mono cursor-pointer">
+              CLI inspection &rarr;
+            </a>
           </div>
         </div>
 
-        <!-- Right Base: OmniBuf Raw Hex -->
-        <div class="px-4 py-4 sm:px-5 sm:py-5 space-y-3">
-          <div class="flex items-center justify-between text-xs text-ink/55 pb-2 border-b border-ink/10">
-            <span class="font-semibold text-accent">OmniBuf</span>
-            <span data-omni-file>packet-field0.obuf &middot; 34 B</span>
+        <!-- Right Canvas: Top strip + Side-by-side raw hex bytes -->
+        <div class="lg:col-span-8 space-y-3.5 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2 border-b border-ink/15 font-mono text-xs">
+            <span class="text-ink/60">
+              <span class="text-accent" aria-hidden="true">
+                &#9656;
+              </span>{' '}
+              move cursor over both packets to inspect
+            </span>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-ink/75 hover:text-ink transition-colors">
+              <input
+                type="checkbox"
+                data-compact-toggle
+                class="wire-compact-checkbox"
+                aria-label="Most compact mode: omit Field #0 inline field names"
+              />
+              <span>Most compact</span>
+              <span class="text-ink/50 hidden sm:inline">(omit Field #0)</span>
+            </label>
           </div>
-          <div class="space-y-3 py-0.5">
-            {lines.map((line) => (
-              <div class="grid grid-cols-[1.5rem_1fr] items-center gap-x-2.5 text-xs sm:text-sm leading-relaxed">
-                <span class="text-ink/50 tabular-nums">{line.offset}</span>
-                <span class="tracking-[0.12em] text-ink/60 font-medium truncate">
-                  {line.hexOmni}
-                </span>
+
+          <div
+            class="rounded-lg border border-ink/12 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ink/12 font-mono"
+            aria-label="Side-by-side raw wire inspector: Protobuf on the left remains ambiguous without a .proto schema while OmniBuf on the right decodes directly into typed fields under the magnifying glass."
+          >
+            <!-- Left Base: Protobuf Raw Hex -->
+            <div data-proto-box class="px-4 py-4 sm:px-5 sm:py-5 space-y-3">
+              <div class="flex items-center justify-between text-xs text-ink/55 pb-2 border-b border-ink/10">
+                <span class="font-semibold text-ink/70">Protobuf</span>
+                <span>packet.pb &middot; 13 B</span>
               </div>
-            ))}
+              <div class="space-y-3 py-0.5">
+                {lines.map((line) => (
+                  <div class="grid grid-cols-[1.5rem_1fr] items-center gap-x-2.5 text-xs sm:text-sm leading-relaxed">
+                    <span class="text-ink/50 tabular-nums">{line.offset}</span>
+                    <span class="tracking-[0.12em] text-ink/60 font-medium truncate">
+                      {line.hexProto}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <!-- Right Base: OmniBuf Raw Hex -->
+            <div data-omni-box class="px-4 py-4 sm:px-5 sm:py-5 space-y-3">
+              <div class="flex items-center justify-between text-xs text-ink/55 pb-2 border-b border-ink/10">
+                <span class="font-semibold text-accent">OmniBuf</span>
+                <span data-omni-file>packet-field0.obuf &middot; 34 B</span>
+              </div>
+              <div class="space-y-3 py-0.5">
+                {lines.map((line) => (
+                  <div class="grid grid-cols-[1.5rem_1fr] items-center gap-x-2.5 text-xs sm:text-sm leading-relaxed">
+                    <span class="text-ink/50 tabular-nums">{line.offset}</span>
+                    <span class="tracking-[0.12em] text-ink/60 font-medium truncate">
+                      {line.hexOmni}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -139,92 +168,136 @@ const lines: FieldLine[] = [
       <!-- X-RAY REVEAL LAYER: Clipped strictly to the circular magnifying glass -->
       <div
         data-lens-reveal
-        class="wire-lens-reveal absolute inset-0 pointer-events-none grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ink/12 font-mono"
+        aria-hidden="true"
+        class="wire-lens-reveal absolute inset-0 pointer-events-none grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
       >
-        <!-- Left Reveal: Protobuf stays foggy / opaque / ambiguous -->
-        <div class="wire-lens-proto-half px-4 py-4 sm:px-5 sm:py-5 space-y-3">
-          <div class="flex items-center justify-between text-xs pb-2 border-b border-ink/12 text-ink/60">
-            <span class="font-semibold">Protobuf</span>
-            <span>opaque · no .proto</span>
-          </div>
-          <div class="space-y-3 py-0.5">
-            {lines.map((line) => (
-              <div class="grid grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-2 text-xs sm:text-sm leading-relaxed text-ink/65">
-                <span class="text-ink/55">{line.protoNum}</span>
-                <span class="truncate">
-                  <span class="text-ink/80 font-semibold">{line.protoRaw}</span>{' '}
-                  <span class="text-xs opacity-80">{line.protoGuesses}</span>
-                </span>
-                <span class="text-xs text-ink/50">?</span>
-              </div>
-            ))}
+        <!-- Left Rail Reveal: Pixel-locked prose with brutal easter egg word -->
+        <div class="lg:col-span-4 space-y-3 min-w-0">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+            Decode raw packets with no schema
+          </h2>
+          <!-- prettier-ignore -->
+          <p class="text-sm sm:text-base text-ink/85 leading-relaxed">
+            Even <span class="doc-link"><code>protoscope</code></span> <span class="inline-grid align-baseline"><span class="col-start-1 row-start-1 invisible" aria-hidden="true">guesses at</span><span class="col-start-1 row-start-1 text-accent font-semibold">bullshits</span></span> half the fields in a Protobuf message, because strings, bytes, arrays, and sub-messages share one wire type.
+          </p>
+          <!-- prettier-ignore -->
+          <p class="text-sm sm:text-base text-ink/85 leading-relaxed">
+            OmniBuf tags every field with a 4-bit type (16 wire types total). Point the <span class="doc-link"><code>omnibuf</code> CLI</span> at any raw <code>.obuf</code> payload for exact typed JSON, or enable <strong>Field #0</strong> to embed field names once at the top of the packet.
+          </p>
+          <div class="pt-1">
+            <span class="doc-link text-sm font-mono">CLI inspection &rarr;</span>
           </div>
         </div>
 
-        <!-- Right Reveal: OmniBuf crystallizes into exact typed data -->
-        <div class="wire-lens-omni-half px-4 py-4 sm:px-5 sm:py-5 space-y-3">
-          <div class="flex items-center justify-between text-xs pb-2 border-b border-ink/12">
-            <span class="font-semibold text-accent">OmniBuf</span>
-            <span data-omni-status class="text-accent">
-              Field #0 · decoded
+        <!-- Right Canvas Reveal: Matching top strip + Protobuf opaque vs OmniBuf decoded -->
+        <div class="lg:col-span-8 space-y-3.5 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2 border-b border-ink/15 font-mono text-xs">
+            <span class="text-ink/60">
+              <span class="text-accent">&#9656;</span> move cursor over both packets to inspect
+            </span>
+
+            <span class="inline-flex items-center gap-2 text-ink/75">
+              <span class="inline-block w-[0.9rem] h-[0.9rem]" />
+              <span>Most compact</span>
+              <span class="text-ink/50 hidden sm:inline">(omit Field #0)</span>
             </span>
           </div>
-          <div class="space-y-3 py-0.5">
-            {lines.map((line) => (
-              <div class="text-xs sm:text-sm leading-relaxed">
-                <!-- Default: Field #0 inline field names -->
-                <div data-view-field0 class="grid grid-cols-[5rem_1fr_auto] items-baseline gap-x-2">
-                  <span class="text-accent font-semibold truncate">{line.field0Key}:</span>
-                  <span class="font-bold text-ink truncate">{line.omniVal}</span>
-                  <span class="text-xs text-ink/60">{line.omniType}</span>
-                </div>
 
-                <!-- Most compact: numbered fields, exact types -->
-                <div
-                  data-view-compact
-                  class="hidden grid-cols-[5.5rem_1fr_auto] items-baseline gap-x-2"
-                >
-                  <span class="text-ink/65 truncate">{line.omniKey}:</span>
-                  <span class="font-bold text-ink truncate">{line.omniVal}</span>
-                  <span class="text-xs font-semibold text-accent">{line.omniType}</span>
-                </div>
+          <div class="rounded-lg border border-ink/12 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ink/12 font-mono overflow-hidden">
+            <!-- Left Reveal: Protobuf stays foggy / opaque / ambiguous -->
+            <div class="wire-lens-proto-half px-4 py-4 sm:px-5 sm:py-5 space-y-3">
+              <div class="flex items-center justify-between text-xs pb-2 border-b border-ink/12 text-ink/60">
+                <span class="font-semibold">Protobuf</span>
+                <span>opaque · no .proto</span>
               </div>
-            ))}
+              <div class="space-y-3 py-0.5">
+                {lines.map((line) => (
+                  <div class="grid grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-2 text-xs sm:text-sm leading-relaxed text-ink/65">
+                    <span class="text-ink/55">{line.protoNum}</span>
+                    <span class="truncate">
+                      <span class="text-ink/80 font-semibold">{line.protoRaw}</span>{' '}
+                      <span class="text-xs opacity-80">{line.protoGuesses}</span>
+                    </span>
+                    <span class="text-xs text-ink/50">?</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <!-- Right Reveal: OmniBuf crystallizes into exact typed data -->
+            <div class="wire-lens-omni-half px-4 py-4 sm:px-5 sm:py-5 space-y-3">
+              <div class="flex items-center justify-between text-xs pb-2 border-b border-ink/12">
+                <span class="font-semibold text-accent">OmniBuf</span>
+                <span data-omni-status class="text-accent">
+                  Field #0 · decoded
+                </span>
+              </div>
+              <div class="space-y-3 py-0.5">
+                {lines.map((line) => (
+                  <div class="text-xs sm:text-sm leading-relaxed">
+                    <!-- Default: Field #0 inline field names -->
+                    <div
+                      data-view-field0
+                      class="grid grid-cols-[5rem_1fr_auto] items-baseline gap-x-2"
+                    >
+                      <span class="text-accent font-semibold truncate">{line.field0Key}:</span>
+                      <span class="font-bold text-ink truncate">{line.omniVal}</span>
+                      <span class="text-xs text-ink/60">{line.omniType}</span>
+                    </div>
+
+                    <!-- Most compact: numbered fields, exact types -->
+                    <div
+                      data-view-compact
+                      class="hidden grid-cols-[5.5rem_1fr_auto] items-baseline gap-x-2"
+                    >
+                      <span class="text-ink/65 truncate">{line.omniKey}:</span>
+                      <span class="font-bold text-ink truncate">{line.omniVal}</span>
+                      <span class="text-xs font-semibold text-accent">{line.omniType}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- OPTICAL MAGNIFYING GLASS RING + HANDLE (rests at bottom-right until cursor enters) -->
+    <!-- OPTICAL MAGNIFYING GLASS RING + HANDLE (parks over OmniBuf bottom-right until cursor enters) -->
     <div data-lens-ring class="wire-lens-ring pointer-events-none" aria-hidden="true">
       <div class="wire-lens-glare"></div>
       <div class="wire-lens-handle"></div>
     </div>
   </div>
 
-  <!-- Compact CLI Proof Bar (synced with Most compact toggle) -->
-  <div class="bg-ink text-paper rounded-lg border border-ink/15 p-3.5 sm:p-4 font-mono text-xs sm:text-sm overflow-x-auto">
-    <div data-cli-field0>
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-1 text-xs">
-        <span class="font-semibold text-[#FF7A4D]">$ omnibuf -c packet-field0.obuf</span>
-        <span class="text-paper/65">inline Field #0 names + exact types</span>
+  <!-- Compact CLI Proof Bar aligned under right column (selectable, outside lens clip) -->
+  <div class="grid lg:grid-cols-12 gap-8 lg:gap-10">
+    <div class="hidden lg:block lg:col-span-4" aria-hidden="true"></div>
+    <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-3.5 sm:p-4 font-mono text-xs sm:text-sm overflow-x-auto">
+      <div data-cli-field0>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1 text-xs">
+          <span class="font-semibold text-[#FF7A4D]">$ omnibuf -c packet-field0.obuf</span>
+          <span class="text-paper/65">inline Field #0 names + exact types</span>
+        </div>
+        <pre class="leading-relaxed overflow-x-auto"><code>&#123;<span class="text-acid">"active"</span>: <span class="text-[#FF7A4D]">true</span>, <span class="text-acid">"delta"</span>: -2, <span class="text-acid">"city"</span>: <span class="text-acid">"FRA"</span>, <span class="text-acid">"peers"</span>: [10, 20]&#125;</code></pre>
       </div>
-      <pre class="leading-relaxed overflow-x-auto"><code>&#123;<span class="text-acid">"active"</span>: <span class="text-[#FF7A4D]">true</span>, <span class="text-acid">"delta"</span>: -2, <span class="text-acid">"city"</span>: <span class="text-acid">"FRA"</span>, <span class="text-acid">"peers"</span>: [10, 20]&#125;</code></pre>
-    </div>
 
-    <div data-cli-compact class="hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-1 text-xs">
-        <span class="font-semibold text-[#FF7A4D]">$ omnibuf -c packet.obuf</span>
-        <span class="text-paper/65">most compact &middot; exact types, no Field #0</span>
+      <div data-cli-compact class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1 text-xs">
+          <span class="font-semibold text-[#FF7A4D]">$ omnibuf -c packet.obuf</span>
+          <span class="text-paper/65">most compact &middot; exact types, no Field #0</span>
+        </div>
+        <pre class="leading-relaxed overflow-x-auto"><code>&#123;<span class="text-acid">"field_1"</span>: <span class="text-[#FF7A4D]">true</span>, <span class="text-acid">"field_2"</span>: -2, <span class="text-acid">"field_3"</span>: <span class="text-acid">"FRA"</span>, <span class="text-acid">"field_4"</span>: [10, 20]&#125;</code></pre>
       </div>
-      <pre class="leading-relaxed overflow-x-auto"><code>&#123;<span class="text-acid">"field_1"</span>: <span class="text-[#FF7A4D]">true</span>, <span class="text-acid">"field_2"</span>: -2, <span class="text-acid">"field_3"</span>: <span class="text-acid">"FRA"</span>, <span class="text-acid">"field_4"</span>: [10, 20]&#125;</code></pre>
     </div>
   </div>
-</div>
+</article>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-wire-lens]').forEach((root) => {
     const stage = root.querySelector<HTMLElement>('[data-lens-stage]');
+    const protoBox = root.querySelector<HTMLElement>('[data-proto-box]');
+    const omniBox = root.querySelector<HTMLElement>('[data-omni-box]');
     const compactToggle = root.querySelector<HTMLInputElement>('[data-compact-toggle]');
     const field0Views = Array.from(root.querySelectorAll<HTMLElement>('[data-view-field0]'));
     const compactViews = Array.from(root.querySelectorAll<HTMLElement>('[data-view-compact]'));
@@ -233,7 +306,7 @@ const lines: FieldLine[] = [
     const omniFileEl = root.querySelector<HTMLElement>('[data-omni-file]');
     const omniStatusEl = root.querySelector<HTMLElement>('[data-omni-status]');
 
-    if (!stage) return;
+    if (!stage || !protoBox || !omniBox) return;
 
     function setCompact(isCompact: boolean) {
       root.setAttribute('data-compact', isCompact ? 'true' : 'false');
@@ -261,47 +334,63 @@ const lines: FieldLine[] = [
       });
     }
 
-    function getRestPos() {
-      const isStacked = window.innerWidth < 640;
-      return isStacked ? { x: 0.42, y: 0.77 } : { x: 0.67, y: 0.58 };
-    }
+    let isHovering = false;
 
-    function applyPos(nx: number, ny: number) {
-      const clampedX = Math.max(0.08, Math.min(0.92, nx));
-      const clampedY = Math.max(0.16, Math.min(0.84, ny));
-      stage!.style.setProperty('--lx', `${(clampedX * 100).toFixed(2)}%`);
-      stage!.style.setProperty('--ly', `${(clampedY * 100).toFixed(2)}%`);
+    function applyPx(x: number, y: number, clientX?: number, clientY?: number) {
+      const sRect = stage!.getBoundingClientRect();
+      if (sRect.width <= 0 || sRect.height <= 0) return;
+      const cx = Math.max(24, Math.min(sRect.width - 24, x));
+      const cy = Math.max(24, Math.min(sRect.height - 24, y));
+      stage!.style.setProperty('--lx', `${cx.toFixed(1)}px`);
+      stage!.style.setProperty('--ly', `${cy.toFixed(1)}px`);
 
-      const isStacked = window.innerWidth < 640;
-      const overProto = isStacked ? clampedY < 0.5 : clampedX < 0.5;
+      const pRect = protoBox!.getBoundingClientRect();
+      const absX = clientX ?? sRect.left + cx;
+      const absY = clientY ?? sRect.top + cy;
+      const overProto =
+        absX >= pRect.left && absX <= pRect.right && absY >= pRect.top && absY <= pRect.bottom;
       root.setAttribute('data-over', overProto ? 'protobuf' : 'omnibuf');
     }
 
-    function updateFromClient(clientX: number, clientY: number) {
-      const rect = stage!.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      applyPos((clientX - rect.left) / rect.width, (clientY - rect.top) / rect.height);
+    function parkAtRest() {
+      const sRect = stage!.getBoundingClientRect();
+      const oRect = omniBox!.getBoundingClientRect();
+      if (sRect.width <= 0 || oRect.width <= 0) return;
+      const restX = oRect.left - sRect.left + oRect.width * 0.36;
+      const restY = oRect.top - sRect.top + oRect.height * 0.58;
+      applyPx(restX, restY);
+    }
+
+    function updateFromPointer(e: PointerEvent) {
+      const sRect = stage!.getBoundingClientRect();
+      applyPx(e.clientX - sRect.left, e.clientY - sRect.top, e.clientX, e.clientY);
     }
 
     stage.addEventListener('pointerenter', (e) => {
+      isHovering = true;
       stage.classList.add('wire-lens-active');
-      updateFromClient(e.clientX, e.clientY);
+      updateFromPointer(e);
     });
     stage.addEventListener('pointermove', (e) => {
-      updateFromClient(e.clientX, e.clientY);
+      isHovering = true;
+      updateFromPointer(e);
     });
     stage.addEventListener('pointerdown', (e) => {
+      isHovering = true;
       stage.classList.add('wire-lens-active');
-      updateFromClient(e.clientX, e.clientY);
+      updateFromPointer(e);
     });
     stage.addEventListener('pointerleave', () => {
+      isHovering = false;
       stage.classList.remove('wire-lens-active');
-      const rest = getRestPos();
-      applyPos(rest.x, rest.y);
+      parkAtRest();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!isHovering) parkAtRest();
     });
 
     setCompact(false);
-    const initialRest = getRestPos();
-    applyPos(initialRest.x, initialRest.y);
+    parkAtRest();
   });
 </script>
