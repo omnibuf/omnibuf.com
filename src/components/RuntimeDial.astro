@@ -521,21 +521,6 @@ const dialItems = languages.map((lang, idx) => {
     viewport?.addEventListener('pointerup', finishDrag);
     viewport?.addEventListener('pointercancel', finishDrag);
 
-    // Mouse-wheel tick interaction directly on the dial arc
-    let wheelCooldown = 0;
-    viewport?.addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaY) < 4) return;
-        e.preventDefault();
-        const now = performance.now();
-        if (now - wheelCooldown < 110) return;
-        wheelCooldown = now;
-        moveToStep(targetStep + (e.deltaY > 0 ? 1 : -1));
-      },
-      { passive: false },
-    );
-
     root.addEventListener('pointerenter', () => {
       paused = true;
     });
