@@ -53,7 +53,7 @@ const goFaqItems = [
     id: 'go-faq-zerocopy',
     question: 'What does zeroCopy do?',
     paragraphs: [
-      'Passing <code>true</code> to <code>UnmarshalOmniBuf(pkt, true)</code> aliases decoded Go strings directly to the <code>pkt</code> byte slice via <code>unsafe.String</code> with zero heap allocations. The caller must keep <code>pkt</code> immutable for the lifetime of the decoded strings.',
+      'Pass <code>true</code> to <code>UnmarshalOmniBuf(pkt, true)</code> and decoded Go strings alias directly into the <code>pkt</code> slice via <code>unsafe.String</code> with zero heap allocations. Just make sure you keep <code>pkt</code> immutable while those strings are alive.',
     ],
     codeBlock: zeroCopyBufferCode,
     codeLabel: 'Example',
@@ -62,7 +62,7 @@ const goFaqItems = [
     id: 'go-faq-plugin',
     question: 'Do I need protoc-gen-omnibuf-go?',
     paragraphs: [
-      'Code generation is optional. Core <code>omnibuf.Marshal</code> and <code>omnibuf.Unmarshal</code> serialize tagged Go structs with zero external dependencies, while the separate <code>omnibufproto</code> submodule handles standard <code>.pb.go</code> messages via <code>protoreflect</code>. For the fastest path, <code>protoc-gen-omnibuf-go</code> compiles single-pass struct methods and lazy <code>Opaque</code> packet views.',
+      'Nope. Core <code>omnibuf.Marshal</code> and <code>omnibuf.Unmarshal</code> serialize tagged Go structs with zero external dependencies, and the separate <code>omnibufproto</code> submodule handles standard <code>.pb.go</code> messages via <code>protoreflect</code>. Reach for <code>protoc-gen-omnibuf-go</code> when you want the fastest single-pass struct methods and lazy <code>Opaque</code> packet views.',
     ],
   },
 ];
@@ -99,7 +99,7 @@ const goFaqJsonLd = {
         </span>
       </h1>
 
-      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-7 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
             Zero-dependency runtime for Go. Serialize{' '}

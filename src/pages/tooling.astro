@@ -11,132 +11,114 @@ import ToolingIcon from '../components/ToolingIcon.astro';
 >
   <Navbar currentPage="tooling" />
 
-  <main id="main-content">
-    <section class="pt-6 pb-8 sm:pt-8 sm:pb-10 px-4 sm:px-6 max-w-4xl mx-auto space-y-3">
-      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">Tooling</h1>
-      <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
-        Command-line utilities, editor plugins, browser DevTools, and packet dissectors for
-        inspecting and editing OmniBuf traffic and <code>.obuf</code> files.
+  <main id="main-content" class="max-w-4xl mx-auto px-4 sm:px-6">
+    <section class="pt-10 pb-10 sm:pt-14 sm:pb-12 space-y-4">
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[var(--ink)]">
+        inspection &amp; <span class="text-accent">tooling</span>
+      </h1>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7] max-w-[64ch]">
+        half the reason teams stick with JSON is being able to read a payload when something breaks
+        in production. these tools give you that back for <code>.obuf</code> files and live traffic.
       </p>
     </section>
 
-    <section class="pb-14 sm:pb-20 px-4 sm:px-6 max-w-4xl mx-auto">
-      <div class="grid sm:grid-cols-2 gap-4">
-        <a
-          href="/tooling/cli"
-          class="group bg-[#FAF8F2] border border-ink/15 hover:border-ink/40 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
-        >
-          <div class="space-y-3">
-            <div class="flex items-start gap-3.5">
-              <ToolingIcon tool="tooling-cli" class="w-10 h-10 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <h2 class="text-lg sm:text-xl font-bold tracking-tight text-ink group-hover:text-accent transition-colors">
-                  CLI
-                </h2>
-                <div class="font-mono text-xs text-ink/60 mt-0.5">omnibuf-cli</div>
-              </div>
-            </div>
-            <p class="text-sm text-ink/80 leading-relaxed">
-              Decode raw <code>.obuf</code> files to JSON without a schema, filter fields with
-              built-in <code>jq</code> queries, and encode JSON back to wire bytes.
-            </p>
+    <section class="pb-16 sm:pb-20 border-t border-[var(--hairline)] divide-y divide-[var(--hairline-soft)]">
+      <a
+        href="/tooling/cli"
+        class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <div class="flex items-start gap-3">
+          <ToolingIcon tool="tooling-cli" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <div>
+            <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
+              cli
+            </h2>
+            <div class="text-xs text-[var(--ink-3)] mt-0.5">omnibuf-cli</div>
           </div>
-          <span class="text-sm font-medium text-ink group-hover:text-accent transition-colors">
-            Open CLI guide &rarr;
-          </span>
-        </a>
+        </div>
+        <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
+          dump raw <code>.obuf</code> files to JSON with no schema, run built-in jq filters, or pipe
+          JSON back to wire bytes.
+        </p>
+        <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
+          &rarr;
+        </span>
+      </a>
 
-        <a
-          href="/tooling/editors"
-          class="group bg-[#FAF8F2] border border-ink/15 hover:border-ink/40 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
-        >
-          <div class="space-y-3">
-            <div class="flex items-start gap-3.5">
-              <ToolingIcon tool="tooling-editors" class="w-10 h-10 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <h2 class="text-lg sm:text-xl font-bold tracking-tight text-ink group-hover:text-accent transition-colors">
-                  Editor plugins
-                </h2>
-                <div class="font-mono text-xs text-ink/60 mt-0.5">VS Code &middot; Neovim</div>
-              </div>
-            </div>
-            <p class="text-sm text-ink/80 leading-relaxed">
-              Open binary <code>.obuf</code> files as formatted JSON with split hex views and atomic
-              save back to wire bytes in VS Code, Neovim, and Vim.
-            </p>
+      <a
+        href="/tooling/editors"
+        class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <div class="flex items-start gap-3">
+          <ToolingIcon tool="tooling-editors" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <div>
+            <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
+              editor plugins
+            </h2>
+            <div class="text-xs text-[var(--ink-3)] mt-0.5">VS Code &middot; Neovim</div>
           </div>
-          <span class="text-sm font-medium text-ink group-hover:text-accent transition-colors">
-            Open editor plugins &rarr;
-          </span>
-        </a>
+        </div>
+        <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
+          open <code>.obuf</code> files right in VS Code, Neovim, or Vim as JSON with a split hex
+          view. save writes back atomically.
+        </p>
+        <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
+          &rarr;
+        </span>
+      </a>
 
-        <a
-          href="/tooling/devtools"
-          class="group bg-[#FAF8F2] border border-ink/15 hover:border-ink/40 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
-        >
-          <div class="space-y-3">
-            <div class="flex items-start gap-3.5">
-              <ToolingIcon tool="tooling-devtools" class="w-10 h-10 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <h2 class="text-lg sm:text-xl font-bold tracking-tight text-ink group-hover:text-accent transition-colors">
-                  DevTools
-                </h2>
-                <div class="font-mono text-xs text-ink/60 mt-0.5">omnibuf-devtools</div>
-              </div>
-            </div>
-            <p class="text-sm text-ink/80 leading-relaxed">
-              Chrome, Chromium, and Firefox DevTools panel that intercepts unary, Connect, and
-              gRPC-Web OmniBuf requests with zero proxy setup.
-            </p>
+      <a
+        href="/tooling/devtools"
+        class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <div class="flex items-start gap-3">
+          <ToolingIcon tool="tooling-devtools" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <div>
+            <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
+              devtools
+            </h2>
+            <div class="text-xs text-[var(--ink-3)] mt-0.5">omnibuf-devtools</div>
           </div>
-          <span class="text-sm font-medium text-ink group-hover:text-accent transition-colors">
-            Open DevTools guide &rarr;
-          </span>
-        </a>
+        </div>
+        <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
+          a panel next to Network in Chrome, Chromium, and Firefox. inspects unary, Connect, and
+          gRPC-Web OmniBuf traffic with no proxy setup.
+        </p>
+        <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
+          &rarr;
+        </span>
+      </a>
 
-        <a
-          href="/tooling/traffic"
-          class="group bg-[#FAF8F2] border border-ink/15 hover:border-ink/40 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
-        >
-          <div class="space-y-3">
-            <div class="flex items-start gap-3.5">
-              <ToolingIcon tool="tooling-traffic" class="w-10 h-10 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <h2 class="text-lg sm:text-xl font-bold tracking-tight text-ink group-hover:text-accent transition-colors">
-                  Traffic inspection
-                </h2>
-                <div class="font-mono text-xs text-ink/60 mt-0.5">Wireshark &middot; mitmproxy</div>
-              </div>
-            </div>
-            <p class="text-sm text-ink/80 leading-relaxed">
-              Lua dissectors for Wireshark, <code>tshark</code>, and <code>termshark</code> plus a
-              Python addon for <code>mitmproxy</code> and <code>mitmweb</code>.
-            </p>
+      <a
+        href="/tooling/traffic"
+        class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <div class="flex items-start gap-3">
+          <ToolingIcon tool="tooling-traffic" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <div>
+            <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
+              traffic inspection
+            </h2>
+            <div class="text-xs text-[var(--ink-3)] mt-0.5">Wireshark &middot; mitmproxy</div>
           </div>
-          <span class="text-sm font-medium text-ink group-hover:text-accent transition-colors">
-            Open traffic inspection &rarr;
-          </span>
-        </a>
-      </div>
+        </div>
+        <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
+          Lua dissectors for Wireshark, tshark, and termshark, plus a single-file Python addon for
+          mitmproxy.
+        </p>
+        <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
+          &rarr;
+        </span>
+      </a>
     </section>
 
-    <section class="py-10 px-4 sm:px-6 max-w-4xl mx-auto border-t border-ink/15 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="text-sm font-medium text-ink/70">Libraries &amp; specification</div>
-        <div class="flex flex-wrap gap-2.5 text-sm">
-          <a href="/go" class="btn-secondary px-3.5 py-2">
-            Go &rarr;
-          </a>
-          <a href="/es" class="btn-secondary px-3.5 py-2">
-            TypeScript / JS &rarr;
-          </a>
-          <a href="/how-it-works" class="btn-secondary px-3.5 py-2">
-            How It Works &rarr;
-          </a>
-          <a href="/spec" class="btn-secondary px-3.5 py-2">
-            Wire Specification &rarr;
-          </a>
-        </div>
+    <section class="py-10 border-t border-[var(--hairline)] no-print flex flex-wrap items-baseline justify-between gap-4 text-[14px]">
+      <span class="text-[var(--ink-3)]">libraries &amp; specification</span>
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/go" class="doc-link">go &rarr;</a>
+        <a href="/es" class="doc-link">typescript &rarr;</a>
+        <a href="/how-it-works" class="doc-link">how it works &rarr;</a>
+        <a href="/spec/v1" class="doc-link-accent">wire spec v1 &rarr;</a>
       </div>
     </section>
   </main>

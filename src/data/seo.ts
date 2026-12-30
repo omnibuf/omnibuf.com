@@ -327,17 +327,12 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     'native map wire type',
     'header hopping',
     'Field #0 schema metadata',
-  ],
-  '/compare': [
-    'OmniBuf comparison',
     'Protobuf vs OmniBuf',
     'FlatBuffers vs OmniBuf',
     "Cap'n Proto vs OmniBuf",
     'Apache Avro vs OmniBuf',
-    'Apache Parquet vs OmniBuf',
     'MessagePack vs OmniBuf',
     'JSON vs OmniBuf',
-    'binary serialization comparison',
   ],
   '/benchmarks': [
     'OmniBuf benchmarks',
@@ -348,7 +343,7 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     'Rust serialization benchmark',
     'cross-language benchmarks',
   ],
-  '/spec': [
+  '/spec/v1': [
     'OmniBuf specification',
     'wire format specification',
     'Prefix-Varint specification',
@@ -538,9 +533,8 @@ export function getRouteSeoData(
 
   if (
     normalizedPath === '/how-it-works' ||
-    normalizedPath === '/compare' ||
     normalizedPath === '/benchmarks' ||
-    normalizedPath === '/spec'
+    normalizedPath === '/spec/v1'
   ) {
     const keywords = ROUTE_KEYWORDS[normalizedPath] ?? DEFAULT_KEYWORDS;
     return {

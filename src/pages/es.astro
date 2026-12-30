@@ -149,7 +149,7 @@ const esFaqItems = [
     id: 'es-faq-packages',
     question: 'What are @omnibuf/web and @omnibuf/node?',
     paragraphs: [
-      "<code>@omnibuf/core</code> has zero dependencies and runs in browsers, Node, Bun, Deno, and edge workers. <code>@omnibuf/web</code> adds <code>TransformStream</code> framing and packet inspection helpers, and <code>@omnibuf/node</code> uses Node's <code>Buffer</code> APIs for faster UTF-8 string decoding.",
+      '<code>@omnibuf/core</code> has zero dependencies and runs everywhere (browsers, Node, Bun, Deno, edge workers). <code>@omnibuf/web</code> adds <code>TransformStream</code> framing and packet inspection helpers. <code>@omnibuf/node</code> leans on Node&apos;s native <code>Buffer</code> APIs for faster UTF-8 string decoding.',
     ],
     codeBlock: runtimeAdaptersCode,
     codeLabel: 'Example',
@@ -191,9 +191,10 @@ const esFaqJsonLd = {
       <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-7 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
-            Zero-dependency runtime for browsers, Node.js, and edge workers.{' '}
+            Zero-dependency TypeScript runtime that works in browsers, Node.js, Bun, Deno, and edge
+            workers.{' '}
             <a href="#define-message" class="doc-link">
-              Define schemas in TypeScript
+              Write schemas straight in TypeScript
             </a>
             , reuse existing{' '}
             <a href="#protobuf-es" class="doc-link">
@@ -203,7 +204,7 @@ const esFaqJsonLd = {
             <a href="#plugin-codegen" class="doc-link">
               generate codecs and lazy packet views
             </a>{' '}
-            with Buf. Dedicated streaming helpers ship for both Web Streams and Node.
+            with Buf. Separate streaming packages ship for Web Streams and Node.
           </p>
           <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
             <a
@@ -310,7 +311,7 @@ const esFaqJsonLd = {
               Standard <code>DescMessage</code> descriptors from <code>protoc-gen-es</code> work
               directly with <code>toBinary</code> and <code>fromBinary</code>. The first call
               compiles a cached dispatch table for that descriptor. Both <code>proto3</code> and{' '}
-              <a href="/spec#sec-11-4" class="doc-link">
+              <a href="/spec/v1#sec-11-4" class="doc-link">
                 Editions 2023, 2024, and 2026
               </a>{' '}
               are supported, and unrecognized tags stay in <code>$unknown</code>.
@@ -346,11 +347,11 @@ const esFaqJsonLd = {
               Generated code with protoc-gen-omnibuf-es
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Add <code>@omnibuf/protoc-gen-omnibuf-es</code> to <code>buf.gen.yaml</code> to
-              generate TypeScript interfaces, single-pass encoders, and <code>Opaque</code> wrapper
-              classes. The <code>Opaque</code> class reads individual fields from a{' '}
-              <code>Uint8Array</code> by stepping over earlier field headers and splices updated
-              values directly into the buffer.
+              Drop <code>@omnibuf/protoc-gen-omnibuf-es</code> into <code>buf.gen.yaml</code> and{' '}
+              <code>buf generate</code> emits TypeScript interfaces, single-pass encoders, and{' '}
+              <code>Opaque</code> views. An <code>Opaque</code> view hops past earlier field headers
+              straight inside a <code>Uint8Array</code> to pull one field or splice a replacement in
+              place.
             </p>
           </div>
 

@@ -1,5 +1,9 @@
 /cli /tooling/cli 301
 /cli/ /tooling/cli 301
+/spec /spec/v1 301
+/spec/ /spec/v1 301
+/compare /how-it-works 301
+/compare/ /how-it-works 301
 /tools /tooling 301
 /tools/ /tooling 301
 
@@ -28,9 +32,11 @@
 /php) /php 301
 /elixir). /elixir 301
 /elixir) /elixir 301
-/spec). /spec 301
-/spec) /spec 301
-/compare). /compare 301
-/compare) /compare 301
+/spec). /spec/v1 301
+/spec) /spec/v1 301
+/spec/v1). /spec/v1 301
+/spec/v1) /spec/v1 301
+/compare). /how-it-works 301
+/compare) /how-it-works 301
 /tooling). /tooling 301
 /tooling) /tooling 301

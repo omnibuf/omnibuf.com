@@ -192,7 +192,7 @@ const gamemakerFaqJsonLd = {
         </h2>
         <p class="mt-2 text-base sm:text-lg text-ink/75">
           Everything works straight on native GameMaker buffers and matches the{' '}
-          <a href="/spec" class="doc-link">
+          <a href="/spec/v1" class="doc-link">
             OmniBuf v1 wire spec
           </a>
           .
@@ -216,8 +216,8 @@ const gamemakerFaqJsonLd = {
               property names inline via Field #0.
             </p>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              The <code>scr_omnibuf_*</code> scripts are 100% pure GML, so they export cleanly to
-              HTML5, GX.games, iOS, Android, and consoles with no native dependencies.
+              All of <code>scr_omnibuf_*</code> is pure GML. HTML5, GX.games, iOS, Android, and
+              console exports just work with zero native plugins.
             </p>
           </div>
 
@@ -249,15 +249,14 @@ const gamemakerFaqJsonLd = {
               ISO C99 SIMD native extension via libomnibuf_gm
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Desktop builds on Linux, macOS, and Windows can hand raw buffer pointers straight to{' '}
-              <code>libomnibuf_gm</code> via GameMaker&apos;s <code>buffer_get_address</code> FFI.
-              Strict ISO C99 code with SIMD UTF-8 validation handles validation, blind JSON
-              decoding, and field splicing at native speed.
+              On Linux, macOS, and Windows desktop builds, you can pass a GameMaker buffer address
+              straight to <code>libomnibuf_gm</code> using <code>buffer_get_address</code>. The C99
+              library runs SIMD UTF-8 checks, blind JSON decoding, and field splicing at native
+              speed.
             </p>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              The wrapper scripts in <code>ext_omnibuf_native</code> take normal GML buffer IDs and
-              return structured <code>ok</code> / <code>value</code> results, so you never manually
-              juggle raw pointers or error strings.
+              <code>ext_omnibuf_native</code> wraps those FFI calls behind normal GML buffer IDs and
+              <code>ok</code> / <code>value</code> structs. You never have to touch raw pointers.
             </p>
           </div>
 

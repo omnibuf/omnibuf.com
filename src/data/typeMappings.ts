@@ -124,7 +124,7 @@ export const defaultTypeMappings: Record<LanguageKey, LanguageTypeMapping> = {
       { nativeType: 'Map<K, V>', protoType: 'map<K, V>' },
     ],
     noteHtml:
-      'Java has no unsigned integer primitives, so <code>int</code>, <code>long</code>, <code>int[]</code>, and <code>long[]</code> default to unsigned <code>uint32</code> and <code>uint64</code>. Set <code>wire = WireKind.SINT</code> (or <code>SFIXED32</code> / <code>SFIXED64</code>) on fields that hold negative values, and use <code>keyWire</code> / <code>valueWire</code> to override map key or value types.',
+      'Java does not have unsigned integer primitives, which is annoying here: <code>int</code>, <code>long</code>, <code>int[]</code>, and <code>long[]</code> default to unsigned <code>uint32</code> and <code>uint64</code>. Put <code>wire = WireKind.SINT</code> (or <code>SFIXED32</code> / <code>SFIXED64</code>) on anything that can go negative, and use <code>keyWire</code> / <code>valueWire</code> for map overrides.',
   },
   cs: {
     title: 'C# type defaults',
@@ -177,7 +177,7 @@ export const defaultTypeMappings: Record<LanguageKey, LanguageTypeMapping> = {
       { nativeType: 'Record<K, V>', protoType: 'map<K, V>' },
     ],
     noteHtml:
-      'Each field in <code>defineMessage</code> selects its wire type explicitly (<code>uint32</code>, <code>sint64</code>, <code>fixed32</code>, <code>float</code>, <code>double</code>, <code>string</code>, <code>bytes</code>, <code>uint32[]</code>, <code>submsg</code>, or <code>map</code>). 64-bit integer fields use <code>bigint</code> to preserve full 64-bit precision.',
+      'Every field in <code>defineMessage</code> names its wire type explicitly (<code>uint32</code>, <code>sint64</code>, <code>fixed32</code>, <code>float</code>, <code>double</code>, <code>string</code>, <code>bytes</code>, <code>uint32[]</code>, <code>submsg</code>, or <code>map</code>). 64-bit ints use <code>bigint</code> so JS floats don&apos;t silently round them.',
   },
   swift: {
     title: 'Swift 6 type mapping',

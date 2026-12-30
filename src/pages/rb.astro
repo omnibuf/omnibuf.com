@@ -82,7 +82,7 @@ const rubyFaqItems = [
     id: 'rb-faq-conformance',
     question: 'How does omnibuf-rb verify wire parity across both backends?',
     paragraphs: [
-      'CI runs the shared 768-case cross-language conformance suite against both the Rust SIMD extension and pure Ruby (<code>OMNIBUF_PURE_RUBY=1</code>). That covers TZCNT prefix-varints, reserved marker rejection, strict RFC 3629 UTF-8, canonical collection booleans, <code>MAX_NESTING_DEPTH = 32</code>, and <code>google-protobuf</code> Editions parity. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/benchmarks" class="doc-link">benchmarks</a> for format rules and throughput numbers.',
+      'Both backends run the full 768-case cross-language conformance suite in CI: once on the Rust SIMD extension and once under <code>OMNIBUF_PURE_RUBY=1</code>. Every edge case gets checked (TZCNT prefix-varints, reserved markers, strict RFC 3629 UTF-8, canonical booleans, <code>MAX_NESTING_DEPTH = 32</code>, and <code>google-protobuf</code> Editions). Full rules live in the <a href="/spec/v1" class="doc-link">wire specification</a> and timings on <a href="/benchmarks" class="doc-link">benchmarks</a>.',
     ],
   },
   {

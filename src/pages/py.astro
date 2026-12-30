@@ -127,23 +127,22 @@ const pyFaqJsonLd = {
         </span>
       </h1>
 
-      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-7 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
-            Ships prebuilt native wheels for Python 3.11+ with full static type annotations. Encode
-            and decode{' '}
+            Prebuilt Rust-backed wheels for Python 3.11+ with full static type hints. Use{' '}
             <a href="#protobuf-py" class="doc-link">
               Protobuf messages
             </a>
             ,{' '}
             <a href="#dataclasses" class="doc-link">
-              typed dataclasses
+              annotated dataclasses
             </a>
             , or{' '}
             <a href="#plugin-codegen" class="doc-link">
               Buf-generated slotted classes
             </a>
-            , complete with lazy views over raw byte buffers and schema-less dictionary decoding.
+            , plus lazy views over raw bytes and schema-less dict decoding.
           </p>
           <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
             <a
@@ -283,10 +282,10 @@ const pyFaqJsonLd = {
               Generated code with protoc-gen-omnibuf-py
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Pairing <code>protoc-gen-py</code> and <code>protoc-gen-omnibuf-py</code> inside{' '}
-              <code>buf.gen.yaml</code> emits slotted dataclasses alongside{' '}
-              <code>Opaque&lt;Message&gt;</code> wrappers. Routing services can check a nested
-              header or patch a sequence counter straight inside a <code>bytes</code> or{' '}
+              Put <code>protoc-gen-py</code> and <code>protoc-gen-omnibuf-py</code> in{' '}
+              <code>buf.gen.yaml</code> to emit slotted dataclasses alongside{' '}
+              <code>Opaque&lt;Message&gt;</code> wrappers. Routers and workers can inspect a nested
+              field or bump a sequence counter straight inside a <code>bytes</code> or{' '}
               <code>memoryview</code> buffer.
             </p>
           </div>

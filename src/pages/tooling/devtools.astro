@@ -16,8 +16,8 @@ import Footer from '../../components/Footer.astro';
         Browser DevTools
       </h1>
       <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
-        Chrome, Chromium, and Firefox DevTools extension that intercepts OmniBuf traffic right
-        inside the browser, with zero proxy setup or TLS certificates.
+        Inspect OmniBuf traffic right inside Chrome, Chromium, or Firefox. No local proxy or custom
+        TLS certs to wrestle with.
       </p>
     </section>
 
@@ -52,10 +52,10 @@ import Footer from '../../components/Footer.astro';
         </div>
 
         <p class="text-sm sm:text-base text-ink/85 leading-relaxed max-w-[65ch]">
-          Adds an OmniBuf panel next to the browser Network tab in Chrome, Edge, Brave, and Firefox.
-          Requests and responses carrying OmniBuf content types decode automatically into structured
-          field trees with hex byte ranges, wire types, and inline <code>Field #0</code> field names
-          when present.
+          Sticks an OmniBuf panel right next to the Network tab in Chrome, Edge, Brave, and Firefox.
+          Any request or response carrying an OmniBuf content type decodes on the fly into a field
+          tree with wire types, synchronized hex byte ranges, and inline <code>Field #0</code> names
+          if the sender included them.
         </p>
 
         <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm no-print">
@@ -106,8 +106,8 @@ import Footer from '../../components/Footer.astro';
             />
           </a>
           <figcaption class="text-xs text-ink/65">
-            Tree view and synchronized hex byte highlighting on a Connect streaming{' '}
-            <code>PeerUpdate</code> response. Click image to view full size.
+            Field tree and synced hex highlighting on a Connect streaming <code>PeerUpdate</code>{' '}
+            (click for full size).
           </figcaption>
         </figure>
 
@@ -129,8 +129,7 @@ import Footer from '../../components/Footer.astro';
             />
           </a>
           <figcaption class="text-xs text-ink/65">
-            Light theme view showing decoded nested messages, arrays, and map entries. Click image
-            to view full size.
+            Light theme with nested messages, arrays, and maps expanded (click for full size).
           </figcaption>
         </figure>
       </div>
@@ -141,8 +140,7 @@ import Footer from '../../components/Footer.astro';
           Intercepted content types
         </h2>
         <p class="text-base text-ink/85 leading-relaxed max-w-[65ch]">
-          The panel captures unary and framed RPC payloads from both browser <code>fetch</code>{' '}
-          calls and Connect/gRPC-Web clients.
+          Works on raw browser <code>fetch</code> requests as well as Connect and gRPC-Web streams.
         </p>
         <div class="border border-ink/15 rounded-lg overflow-hidden">
           <div class="overflow-x-auto bg-[#FAF8F2]">
@@ -179,11 +177,12 @@ import Footer from '../../components/Footer.astro';
           </div>
         </div>
         <p class="text-sm text-ink/75 leading-relaxed max-w-[65ch]">
-          Need to inspect non-browser HTTP/2, gRPC, or raw TCP traffic? See{' '}
+          Debugging backend HTTP/2, gRPC, or raw TCP instead? Grab the mitmproxy and Wireshark
+          plugins on{' '}
           <a href="/tooling/traffic" class="doc-link">
             Traffic Inspection
-          </a>{' '}
-          for the <code>mitmproxy</code> and Wireshark plugins.
+          </a>
+          .
         </p>
       </div>
     </section>

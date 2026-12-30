@@ -83,19 +83,16 @@ test('Hero and Comparisons scope benchmark widgets, ARIA tab linkage, and clean 
   const benchmarksData = readRepoFile('src/data/benchmarks.ts');
 
   assert.match(motivation, /\[data-home-bench\]/);
-  assert.match(motivation, /href=\{suite\.href\}/);
   assert.match(motivation, /data-home-bench-tab=/);
-  assert.match(motivation, /data-home-bench-panel=/);
+  assert.match(motivation, /data-home-bench-op=/);
+  assert.match(motivation, /data-home-bench-link/);
   assert.doesNotMatch(motivation, /data-autorotate=/);
   assert.doesNotMatch(motivation, /CYCLE_MS/);
-  assert.match(hero, /peer\.proto/);
-  assert.match(hero, /Plain structs/);
-  assert.match(hero, /366 B/);
-  assert.match(hero, /341 B/);
-  assert.match(hero, /803 B/);
-  assert.match(motivation, /bench-matrix-cell/);
+  assert.match(hero, /OMNIBUF/);
+  assert.match(hero, /\/how-it-works/);
+  assert.match(hero, /\/spec\/v1/);
+  assert.match(hero, /\/benchmarks/);
   assert.doesNotMatch(motivation, /ns \/ op/);
-  assert.match(motivation, /stat\.multiple\} \{stat\.direction\}/);
   assert.doesNotMatch(hero, /Encode and decode benchmarks/);
   assert.doesNotMatch(hero, /bg-\[#E5E0D5\]|text-\[#FF4F18\]/);
   assert.doesNotMatch(motivation, /bg-\[#E5E0D5\]|text-\[#FF4F18\]/);
@@ -286,9 +283,8 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
   for (const route of [
     '/',
     '/how-it-works',
-    '/compare',
     '/benchmarks',
-    '/spec',
+    '/spec/v1',
     '/languages',
     '/go',
     '/es',
@@ -339,9 +335,8 @@ test('Breadcrumbs and BreadcrumbList JSON-LD render everywhere except the root p
 
   const subPages = [
     ['dist/how-it-works.html', ['Home', 'How It Works']],
-    ['dist/compare.html', ['Home', 'Compare']],
     ['dist/benchmarks.html', ['Home', 'Benchmarks']],
-    ['dist/spec.html', ['Home', 'Wire Specification']],
+    ['dist/spec/v1.html', ['Home', 'Wire Specification']],
     ['dist/languages.html', ['Home', 'Languages']],
     ['dist/go.html', ['Home', 'Languages', 'Go']],
     ['dist/tooling.html', ['Home', 'Tooling']],
@@ -371,9 +366,8 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
   const indexableRoutes = [
     ['/', 'dist/index.html'],
     ['/how-it-works', 'dist/how-it-works.html'],
-    ['/compare', 'dist/compare.html'],
     ['/benchmarks', 'dist/benchmarks.html'],
-    ['/spec', 'dist/spec.html'],
+    ['/spec/v1', 'dist/spec/v1.html'],
     ['/languages', 'dist/languages.html'],
     ['/go', 'dist/go.html'],
     ['/es', 'dist/es.html'],
@@ -460,9 +454,8 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
   // Article pages must emit Article JSON-LD (not only TechArticle) with core fields
   for (const [route, relPath] of [
     ['/how-it-works', 'dist/how-it-works.html'],
-    ['/compare', 'dist/compare.html'],
     ['/benchmarks', 'dist/benchmarks.html'],
-    ['/spec', 'dist/spec.html'],
+    ['/spec/v1', 'dist/spec/v1.html'],
   ]) {
     const html = readFileSync(resolve(rootDir, relPath), 'utf8');
     const ldScripts = [
@@ -477,6 +470,15 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
   // Redirect and 404 pages must not be indexed
   const cliRedirectHtml = readFileSync(resolve(rootDir, 'dist/cli.html'), 'utf8');
   assert.match(cliRedirectHtml, /<meta name="robots" content="noindex, follow"/);
+  const specRedirectHtml = readFileSync(resolve(rootDir, 'dist/spec.html'), 'utf8');
+  assert.match(specRedirectHtml, /<meta name="robots" content="noindex, follow"/);
+  assert.match(specRedirectHtml, /<link rel="canonical" href="https:\/\/omnibuf\.com\/spec\/v1"/);
+  const compareRedirectHtml = readFileSync(resolve(rootDir, 'dist/compare.html'), 'utf8');
+  assert.match(compareRedirectHtml, /<meta name="robots" content="noindex, follow"/);
+  assert.match(
+    compareRedirectHtml,
+    /<link rel="canonical" href="https:\/\/omnibuf\.com\/how-it-works"/,
+  );
   const notFoundHtml = readFileSync(resolve(rootDir, 'dist/404.html'), 'utf8');
   assert.match(notFoundHtml, /<meta name="robots" content="noindex, nofollow"/);
   assert.doesNotMatch(notFoundHtml, /<link rel="canonical"/);
@@ -497,6 +499,16 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     false,
     'dist/sitemap-0.xml must exclude /cli redirect',
   );
+  assert.equal(
+    locs.includes('https://omnibuf.com/spec') || locs.includes('https://omnibuf.com/spec/'),
+    false,
+    'dist/sitemap-0.xml must exclude /spec redirect',
+  );
+  assert.equal(
+    locs.includes('https://omnibuf.com/compare') || locs.includes('https://omnibuf.com/compare/'),
+    false,
+    'dist/sitemap-0.xml must exclude /compare redirect',
+  );
   assert.deepEqual(
     locs.sort(),
     indexableRoutes.map(([route]) => `https://omnibuf.com${route}`).sort(),
@@ -504,19 +516,18 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
   );
 });
 
-test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /how-it-works', () => {
-  const compareHtml = readFileSync(resolve(rootDir, 'dist/compare.html'), 'utf8');
+test('/how-it-works renders combined comparison headings and FAQPage JSON-LD', () => {
   const howItWorksHtml = readFileSync(resolve(rootDir, 'dist/how-it-works.html'), 'utf8');
 
-  assert.doesNotMatch(
+  assert.match(
     howItWorksHtml,
     /id="comparisons"/,
-    '/how-it-works must not render the moved comparisons section',
+    '/how-it-works must render the combined comparisons section',
   );
-  assert.doesNotMatch(
+  assert.match(
     howItWorksHtml,
     /id="compare-protobuf"/,
-    '/how-it-works must not render comparison cards',
+    '/how-it-works must render comparison cards',
   );
 
   const expectedHeadings = [
@@ -529,7 +540,7 @@ test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /ho
     'JSON vs OmniBuf',
   ];
 
-  const h2Texts = [...compareHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) =>
+  const h2Texts = [...howItWorksHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) =>
     m[1]
       .replace(/<[^>]+>/g, '')
       .replace(/&#39;/g, "'")
@@ -537,17 +548,17 @@ test('/compare renders h2 comparison headings and FAQPage JSON-LD moved from /ho
       .trim(),
   );
   for (const heading of expectedHeadings) {
-    assert.ok(h2Texts.includes(heading), `/compare must render an h2 heading "${heading}"`);
+    assert.ok(h2Texts.includes(heading), `/how-it-works must render an h2 heading "${heading}"`);
   }
 
   const ldScripts = [
-    ...compareHtml.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
+    ...howItWorksHtml.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
   ].map((m) => JSON.parse(m[1]));
   const faqLd = ldScripts.find((item) => item['@type'] === 'FAQPage');
-  assert.ok(faqLd, '/compare must embed FAQPage JSON-LD metadata');
+  assert.ok(faqLd, '/how-it-works must embed FAQPage JSON-LD metadata');
   assert.ok(
     Array.isArray(faqLd.mainEntity) && faqLd.mainEntity.length >= expectedHeadings.length,
-    '/compare FAQPage JSON-LD must include an entry for each comparison',
+    '/how-it-works FAQPage JSON-LD must include an entry for each comparison',
   );
   for (const entry of faqLd.mainEntity) {
     assert.equal(entry['@type'], 'Question');

@@ -83,18 +83,18 @@ const dots = angles.map((a, i) => {
   aria-label={ariaSummary}
 >
   {gridPolygons.map((pts) => (
-    <polygon points={pts} fill="none" stroke="rgba(250,248,242,0.16)" stroke-width="1" />
+    <polygon points={pts} fill="none" stroke="var(--radar-grid)" stroke-width="1" />
   ))}
   {axes.map((ax) => (
     <>
-      <line x1={cx} y1={cy} x2={ax.x2} y2={ax.y2} stroke="rgba(250,248,242,0.2)" stroke-width="1" />
+      <line x1={cx} y1={cy} x2={ax.x2} y2={ax.y2} stroke="var(--radar-axis)" stroke-width="1" />
       <text
         x={ax.lx}
         y={ax.ly}
-        fill="#FAF8F2"
+        fill="var(--ink)"
         font-family="IBM Plex Mono"
         font-size="11.5"
-        font-weight="700"
+        font-weight="600"
         text-anchor={ax.anchor}
       >
         {ax.label}
@@ -103,14 +103,14 @@ const dots = angles.map((a, i) => {
   ))}
   {isSelfOnly ? (
     <>
-      <polygon points={omniPts} fill="rgba(255, 79, 24, 0.28)" stroke="#FF4F18" stroke-width="2" />
+      <polygon points={omniPts} fill="var(--radar-omni-fill)" stroke="var(--accent-bar)" stroke-width="2" />
       {dots.map((d) => (
         <circle
           cx={d.omniX}
           cy={d.omniY}
           r="3.4"
-          fill="#FF4F18"
-          stroke="#16181D"
+          fill="var(--accent-bar)"
+          stroke="var(--bg-surface)"
           stroke-width="1.5"
         />
       ))}
@@ -118,22 +118,22 @@ const dots = angles.map((a, i) => {
   ) : (
     <>
       <!-- OmniBuf reference baseline in Signal Orange -->
-      <polygon points={omniPts} fill="rgba(255, 79, 24, 0.22)" stroke="#FF4F18" stroke-width="2" />
+      <polygon points={omniPts} fill="var(--radar-omni-fill)" stroke="var(--accent-bar)" stroke-width="2" />
       {dots.map((d) => (
         <circle
           cx={d.omniX}
           cy={d.omniY}
           r="3"
-          fill="#FF4F18"
-          stroke="#16181D"
+          fill="var(--accent-bar)"
+          stroke="var(--bg-surface)"
           stroke-width="1.4"
         />
       ))}
-      <!-- Compared format rendered in calm sky-slate -->
+      <!-- Compared format rendered in calm cerulean / sky-slate -->
       <polygon
         points={oppPts}
-        fill="rgba(56, 189, 248, 0.24)"
-        stroke="#38BDF8"
+        fill="var(--radar-opp-fill)"
+        stroke="var(--radar-opp)"
         stroke-width="2"
         stroke-dasharray="4 2"
       />
@@ -142,8 +142,8 @@ const dots = angles.map((a, i) => {
           cx={d.oppX}
           cy={d.oppY}
           r="3.2"
-          fill="#38BDF8"
-          stroke="#16181D"
+          fill="var(--radar-opp)"
+          stroke="var(--bg-surface)"
           stroke-width="1.4"
         />
       ))}

@@ -308,7 +308,6 @@ export const gameEngineRuntimes = languages.filter((l) => l.category === 'game')
 export const primaryNavPages = [
   { href: '/', key: 'home', label: 'Overview' },
   { href: '/how-it-works', key: 'how-it-works', label: 'How It Works' },
-  { href: '/compare', key: 'compare', label: 'Compare' },
 ] as const;
 
 export const languagesNavPage = {
@@ -370,7 +369,7 @@ export const cliNavPage = {
 } as const;
 
 export const specNavPage = {
-  href: '/spec',
+  href: '/spec/v1',
   key: 'spec',
   label: 'Specification',
 } as const;

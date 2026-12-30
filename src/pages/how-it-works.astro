@@ -3,8 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import Capabilities from '../components/Capabilities.astro';
+import Comparisons from '../components/Comparisons.astro';
 import LanguageStrip from '../components/LanguageStrip.astro';
 import Footer from '../components/Footer.astro';
+import { formatProfiles, opponentKeys } from '../data/benchmarks';
 
 interface WireTypeRow {
   ids: string;
@@ -60,184 +62,167 @@ const wireTypeRows: WireTypeRow[] = [
 ---
 
 <Layout
-  title="How OmniBuf Works: Wire Format & Prefix-Varints"
-  description="How the OmniBuf binary wire format works: flat [Tag][Value] streams, Prefix-Varints, 4-bit wire types, single-pass length prefixes, and Field #0 names."
+  title="How OmniBuf Works & Format Comparisons | OmniBuf"
+  description="How OmniBuf works on the wire (Prefix-Varints, 4-bit wire types, Field #0) and how it compares to Protobuf, FlatBuffers, Cap'n Proto, and JSON."
 >
   <Navbar currentPage="how-it-works" />
 
   <main id="main-content">
     <!-- Page Header -->
-    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
-      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
-        How OmniBuf <span class="text-[#FF4F18]">works on the wire</span>
+    <section class="relative pt-10 pb-10 sm:pt-14 sm:pb-12 px-4 sm:px-6 max-w-6xl mx-auto">
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[var(--ink)]">
+        how omnibuf <span class="text-accent">works on the wire</span>
       </h1>
-      <p class="mt-4 max-w-[65ch] text-base sm:text-lg text-ink/80 leading-relaxed">
-        An OmniBuf message is just a flat stream of <code>[Tag][Value]</code> fields. There's no
-        file header, no footer, and no offset table at the front of the packet.
+      <p class="mt-4 max-w-[65ch] text-base text-[var(--ink-2)] leading-[1.7]">
+        an omnibuf message is a flat stream of <code>[Tag][Value]</code> fields, straight on the
+        wire. no magic header, no footer, no offset table out front.
       </p>
+
+      <nav aria-label="Page sections" class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+        <a href="#wire-format" class="doc-link">packet anatomy</a>
+        <a href="#wire-types" class="doc-link">16 wire types</a>
+        <a href="#comparisons" class="doc-link-accent">format comparisons &rarr;</a>
+        <a href="/spec/v1" class="doc-link text-[var(--ink-2)]">spec/v1</a>
+      </nav>
     </section>
 
     <!-- Binary Format Anatomy -->
-    <section id="wire-format" class="pb-12 sm:pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-10">
-      <div class="border-t border-ink/15 pt-8 sm:pt-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        <div class="lg:col-span-5 space-y-3.5 min-w-0">
-          <h2 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-ink">
-            Anatomy of a packet
+    <section id="wire-format" class="pb-14 sm:pb-20 px-4 sm:px-6 max-w-6xl mx-auto space-y-12">
+      <div class="border-t border-[var(--hairline)] pt-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-5 space-y-4 min-w-0">
+          <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--ink)]">
+            anatomy of a packet
           </h2>
-          <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-            Fields go on the wire back-to-back as <code>[Tag][Value]</code> pairs: an empty message
-            is 0 bytes, and concatenating two buffers merges them just as Protobuf does. Each tag is
-            a Prefix-Varint with the field number in the upper bits and a{' '}
-            <strong>4-bit wire type (0..15)</strong> in the bottom 4 bits:
+          <p class="text-[15px] text-[var(--ink-2)] leading-[1.7]">
+            fields sit back-to-back as <code>[Tag][Value]</code> pairs. an empty message is 0 bytes,
+            and concatenating two buffers merges them just like Protobuf. every tag is a
+            Prefix-Varint packing the field number in the upper bits and a{' '}
+            <strong>4-bit wire type (0..15)</strong> at the bottom:
           </p>
-          <div class="p-3.5 bg-[#FAF8F2] border border-ink/15 rounded-lg font-mono space-y-1">
-            <div class="text-sm font-semibold">Tag = (FieldNumber &lt;&lt; 4) | WireType</div>
-            <div class="text-xs text-ink/70">
+          <div class="py-3 pl-4 border-l-2 border-[var(--accent)] bg-[var(--bg-surface)] space-y-1">
+            <div class="text-sm font-semibold text-[var(--ink)]">
+              Tag = (FieldNumber &lt;&lt; 4) | WireType
+            </div>
+            <div class="text-xs text-[var(--ink-2)]">
               1-byte Prefix-Varints encode <code>x</code> as <code>(x &lt;&lt; 1) | 1</code>, so
               Field #1 (<code>0x10</code>) is <code>0x21</code> on the wire and value <code>1</code>{' '}
               is <code>0x03</code>.
             </div>
           </div>
-          <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-            The low 4 bits of each tag carry both the data type and how to size the value. Booleans
-            take 0 value bytes (<code>2</code> = false, <code>3</code> = true). Integers and floats
-            use a 1/2/4/9-byte Prefix-Varint or a fixed 4/8-byte word; strings, bytes, sub-messages,
-            arrays, and maps start with a <code>ByteLen</code> Prefix-Varint.
+          <p class="text-[15px] text-[var(--ink-2)] leading-[1.7]">
+            those bottom 4 bits tell a reader both what the value is and how many bytes to read.
+            booleans need 0 payload bytes because <code>2</code> is false and <code>3</code> is
+            true. scalars use either a 1/2/4/9-byte Prefix-Varint or a fixed 4- or 8-byte word.
+            everything variable-length (strings, bytes, sub-messages, arrays, and maps) leads with a{' '}
+            <code>ByteLen</code> Prefix-Varint.
           </p>
         </div>
 
         <!-- Concrete Wire Breakdown Example -->
-        <div class="lg:col-span-7 min-w-0">
-          <div class="os-window overflow-hidden">
-            <div class="os-titlebar">
-              <span class="font-mono text-xs sm:text-sm font-semibold text-ink/80">
-                Example packet on the wire (8 bytes)
-              </span>
-            </div>
-            <div class="p-4 sm:p-5 bg-ink text-paper font-mono text-xs sm:text-sm space-y-4">
-              <!-- Protoscope-style message + contiguous wire bytes -->
-              <div class="grid sm:grid-cols-2 gap-3">
-                <div class="bg-[#1F232B] p-3 rounded-md border border-paper/12">
-                  <div class="text-[11px] text-paper/60 font-semibold mb-1.5">
-                    Message (Protoscope)
-                  </div>
-                  <pre class="text-xs sm:text-sm leading-relaxed text-paper overflow-x-auto"><code>1: 1       <span class="text-paper/50"># id (uint)</span>
-2: "FRA"   <span class="text-paper/50"># city (string)</span>
-3: true    <span class="text-paper/50"># active (bool)</span></code></pre>
-                </div>
+        <div class="lg:col-span-7 min-w-0 space-y-5">
+          <div class="pb-2 border-b border-[var(--hairline)] flex items-baseline justify-between text-sm text-[var(--ink-3)]">
+            <span>example packet on the wire</span>
+            <span>8 bytes</span>
+          </div>
 
-                <div class="bg-[#1F232B] p-3 rounded-md border border-paper/12 flex flex-col justify-between">
-                  <div>
-                    <div class="text-[11px] text-paper/60 font-semibold mb-1.5">
-                      Wire stream (8 bytes)
-                    </div>
-                    <div class="text-sm sm:text-base font-semibold text-acid tracking-wide leading-relaxed">
-                      21 03 55 07 46 52 41 67
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-3 pt-2 mt-2 border-t border-paper/10 text-[11px] text-paper/75">
-                    <span class="inline-flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-sm bg-[#b7e48a] inline-block"></span>
-                      Tag
-                    </span>
-                    <span class="inline-flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-sm bg-[#FF4F18] inline-block"></span>
-                      Length
-                    </span>
-                    <span class="inline-flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-sm bg-paper/25 border border-paper/40 inline-block"></span>
-                      Value
-                    </span>
-                  </div>
+          <div class="grid sm:grid-cols-2 gap-6 text-sm">
+            <div>
+              <div class="text-sm text-[var(--ink-3)] mb-2">message (protoscope)</div>
+              <pre class="leading-relaxed text-[var(--ink)] overflow-x-auto"><code>1: 1       <span class="text-[var(--ink-3)] italic"># id (uint)</span>
+2: "FRA"   <span class="text-[var(--ink-3)] italic"># city (string)</span>
+3: true    <span class="text-[var(--ink-3)] italic"># active (bool)</span></code></pre>
+            </div>
+
+            <div class="flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-xs text-[var(--ink-3)] mb-2">wire stream (8 bytes)</div>
+                <div class="text-base font-semibold text-[var(--ink)] tracking-[0.08em]">
+                  <mark class="ob-stamp">21</mark> 03 <mark class="ob-stamp">55</mark> 07 46 52 41{' '}
+                  <mark class="ob-stamp">67</mark>
                 </div>
               </div>
+              <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--ink-2)]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 bg-[var(--accent-bar)] inline-block"></span>
+                  tag
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 bg-[var(--code-str)] inline-block"></span>
+                  length
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 bg-[var(--bar-dim)] inline-block"></span>
+                  value
+                </span>
+              </div>
+            </div>
+          </div>
 
-              <!-- Compact 3-row field breakdown -->
-              <div class="bg-[#1F232B] rounded-md border border-paper/12 divide-y divide-paper/10">
-                <!-- Field 1 -->
-                <div class="grid sm:grid-cols-12 gap-2 items-center px-3 py-2.5">
-                  <div class="sm:col-span-3 font-semibold text-paper">#1 id</div>
-                  <div class="sm:col-span-4 flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 bg-[#b7e48a] text-[#111111] font-semibold rounded">
-                      21
-                    </span>
-                    <span class="px-1.5 py-0.5 bg-paper/15 text-paper font-semibold rounded border border-paper/25">
-                      03
-                    </span>
-                  </div>
-                  <div class="sm:col-span-5 text-paper/75 text-xs">
-                    WireUint (0) &middot; value = 1
-                  </div>
-                </div>
+          <!-- 3-row field breakdown -->
+          <div class="border-t border-[var(--hairline)] divide-y divide-[var(--hairline-soft)] text-sm">
+            <div class="grid sm:grid-cols-12 gap-2 items-center py-3">
+              <div class="sm:col-span-3 font-medium text-[var(--ink)]">#1 id</div>
+              <div class="sm:col-span-4 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">21</span>
+                <span class="px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[var(--ink)]">03</span>
+              </div>
+              <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">WireUint (0) &middot; value = 1</div>
+            </div>
 
-                <!-- Field 2 -->
-                <div class="grid sm:grid-cols-12 gap-2 items-center px-3 py-2.5">
-                  <div class="sm:col-span-3 font-semibold text-paper">#2 city</div>
-                  <div class="sm:col-span-4 flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 bg-[#b7e48a] text-[#111111] font-semibold rounded">
-                      55
-                    </span>
-                    <span class="px-1.5 py-0.5 bg-[#FF4F18] text-white font-semibold rounded">
-                      07
-                    </span>
-                    <span class="px-1.5 py-0.5 bg-paper/15 text-paper font-semibold rounded border border-paper/25">
-                      46 52 41
-                    </span>
-                  </div>
-                  <div class="sm:col-span-5 text-paper/75 text-xs">
-                    WireString (10) &middot; len = 3 &middot; "FRA"
-                  </div>
-                </div>
+            <div class="grid sm:grid-cols-12 gap-2 items-center py-3">
+              <div class="sm:col-span-3 font-medium text-[var(--ink)]">#2 city</div>
+              <div class="sm:col-span-4 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">55</span>
+                <span class="px-1.5 py-0.5 bg-[var(--code-str)] text-[var(--accent-ink)] font-semibold">07</span>
+                <span class="px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[var(--ink)]">46 52 41</span>
+              </div>
+              <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">
+                WireString (10) &middot; len = 3 &middot; &quot;FRA&quot;
+              </div>
+            </div>
 
-                <!-- Field 3 -->
-                <div class="grid sm:grid-cols-12 gap-2 items-center px-3 py-2.5">
-                  <div class="sm:col-span-3 font-semibold text-paper">#3 active</div>
-                  <div class="sm:col-span-4 flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 bg-[#b7e48a] text-[#111111] font-semibold rounded">
-                      67
-                    </span>
-                  </div>
-                  <div class="sm:col-span-5 text-paper/75 text-xs">
-                    WireBoolTrue (3) &middot; 0 value bytes
-                  </div>
-                </div>
+            <div class="grid sm:grid-cols-12 gap-2 items-center py-3">
+              <div class="sm:col-span-3 font-medium text-[var(--ink)]">#3 active</div>
+              <div class="sm:col-span-4 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">67</span>
+              </div>
+              <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">
+                WireBoolTrue (3) &middot; 0 value bytes
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Full-Width Grouped Wire Type Reference (0..15) -->
-      <div id="wire-types" class="pt-6 sm:pt-8 space-y-5 scroll-mt-16">
+      <!-- Open Hairline Wire Type Reference (0..15) -->
+      <div id="wire-types" class="pt-4 space-y-5 scroll-mt-12">
         <div class="flex flex-wrap items-baseline justify-between gap-4">
-          <div class="max-w-3xl">
-            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">The 16 wire types</h3>
-          </div>
-          <a href="/spec#sec-6" class="doc-link text-sm">
-            Section 6 of the spec &rarr;
+          <h3 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--ink)]">
+            the 16 wire types
+          </h3>
+          <a href="/spec/v1#sec-6" class="doc-link-accent text-sm">
+            section 6 of the spec &rarr;
           </a>
         </div>
 
-        <div class="overflow-x-auto border border-ink/15 rounded-lg bg-[#FAF8F2]">
-          <table class="w-full text-left border-collapse text-sm sm:text-base">
+        <div class="overflow-x-auto border-y border-[var(--hairline)]">
+          <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="border-b border-ink/15 bg-[#EDE8DC] font-mono text-xs text-ink/75">
-                <th class="px-4 py-3 font-semibold">Wire Type</th>
-                <th class="px-4 py-3 font-semibold">Schema Types</th>
-                <th class="px-4 py-3 font-semibold">On the Wire</th>
+              <tr class="border-b border-[var(--border-strong)] text-sm text-[var(--ink-3)]">
+                <th class="py-3 pr-4 font-medium">wire type</th>
+                <th class="py-3 pr-4 font-medium">schema types</th>
+                <th class="py-3 font-medium">on the wire</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-ink/10">
-              {wireTypeRows.map((row, idx) => (
-                <tr class={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F2]'}>
-                  <td class="px-4 py-3 whitespace-nowrap">
-                    <span class="font-mono font-semibold text-ink">{row.ids}</span>
-                    <span class="text-ink/75 ml-2 font-medium">{row.title}</span>
+            <tbody class="divide-y divide-[var(--hairline-soft)]">
+              {wireTypeRows.map((row) => (
+                <tr>
+                  <td class="py-3 pr-4 whitespace-nowrap">
+                    <span class="font-semibold text-accent">{row.ids}</span>
+                    <span class="text-[var(--ink)] ml-2">{row.title}</span>
                   </td>
-                  <td class="px-4 py-3 font-mono text-xs sm:text-sm text-ink/80">
-                    {row.protoTypes}
-                  </td>
-                  <td class="px-4 py-3 text-ink/85">{row.onTheWire}</td>
+                  <td class="py-3 pr-4 text-sm text-[var(--ink-2)]">{row.protoTypes}</td>
+                  <td class="py-3 text-[var(--ink-body)]">{row.onTheWire}</td>
                 </tr>
               ))}
             </tbody>
@@ -248,6 +233,36 @@ const wireTypeRows: WireTypeRow[] = [
 
     <HowItWorks />
     <Capabilities />
+
+    <!-- Combined Format Comparisons Section -->
+    <section class="pt-12 pb-4 px-4 sm:px-6 max-w-6xl mx-auto border-t border-[var(--hairline)]">
+      <div class="max-w-3xl space-y-3">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--ink)]">
+          how omnibuf <span class="text-accent">compares to other formats</span>
+        </h2>
+        <p class="text-[15px] text-[var(--ink-2)] leading-[1.7]">
+          every format here makes a real tradeoff. wire size stays identical across all 20 runtimes,
+          while encode and decode speed depend on the language. full charts and methodology live on{' '}
+          <a href="/benchmarks" class="doc-link">
+            benchmarks
+          </a>
+          .
+        </p>
+      </div>
+
+      <nav aria-label="Format comparisons" class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+        {opponentKeys.map((oppKey) => {
+          const opp = formatProfiles[oppKey];
+          return (
+            <a href={`#compare-${oppKey}`} class="doc-link">
+              {opp.name.toLowerCase()}
+            </a>
+          );
+        })}
+      </nav>
+    </section>
+
+    <Comparisons />
     <LanguageStrip currentPage="how-it-works" />
   </main>
 

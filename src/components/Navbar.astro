@@ -7,7 +7,6 @@ import {
   languageRuntimes,
   languages,
   languagesNavPage,
-  primaryNavPages,
   specNavPage,
   toolingPages,
   totalSitePages,
@@ -15,6 +14,7 @@ import {
 } from '../data/languages';
 import Breadcrumbs from './Breadcrumbs.astro';
 import LanguageIcon from './LanguageIcon.astro';
+import ToolingIcon from './ToolingIcon.astro';
 
 interface Props {
   currentPage?: PageKey;
@@ -30,557 +30,317 @@ const docsNavItems = [
   {
     href: '/',
     key: 'home' as PageKey,
-    label: 'Overview',
+    label: 'overview',
     desc: 'Wire format overview and examples',
   },
   {
     href: '/how-it-works',
     key: 'how-it-works' as PageKey,
-    label: 'How It Works',
-    desc: 'Prefix-Varints, 16 wire types, and single-pass encoding',
-  },
-  {
-    href: '/compare',
-    key: 'compare' as PageKey,
-    label: 'Compare',
-    desc: "Protobuf, FlatBuffers, Cap'n Proto, Avro, and JSON",
+    label: 'how it works',
+    desc: 'Wire types, Prefix-Varints, and format comparisons',
   },
   {
     href: specNavPage.href,
     key: specNavPage.key as PageKey,
-    label: specNavPage.label,
+    label: 'specification',
     desc: 'Wire Specification v1',
   },
 ];
 const activeDoc = docsNavItems.find((d) => d.key === currentPage);
-const activePageLabel =
-  activeDoc?.label ??
-  (currentPage === benchmarksNavPage.key ? benchmarksNavPage.label : undefined) ??
-  (currentPage === languagesNavPage.key ? languagesNavPage.label : undefined) ??
-  (activeTool ? `Tooling: ${activeTool.label}` : undefined) ??
-  (currentPage === cliNavPage.key ? cliNavPage.label : undefined) ??
-  (activeLang ? `Languages: ${activeLang.shortLabel}` : 'Menu');
-
 const githubUrl = getGitHubUrlForPage(currentPage);
-const langColFiller = (3 - (languageRuntimes.length % 3)) % 3;
-const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
+const isHome = currentPage === 'home';
 ---
 
-<header class="sticky top-0 z-50 bg-[#FAF8F2] border-b border-ink/15 no-print select-none">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 text-sm">
-    <div class="flex items-center gap-3 sm:gap-6 min-w-0">
-      <a
-        href="/"
-        class="font-bold text-base tracking-tight text-ink flex items-center gap-2 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
-      >
-        <img
-          src="/favicon.svg"
-          alt=""
-          width="24"
-          height="24"
-          class="w-6 h-6 shrink-0"
-          aria-hidden="true"
-        />
-        <span>OmniBuf</span>
-      </a>
-
-      <!-- Desktop Navigation -->
-      <nav
-        aria-label="Page navigation"
-        class="hidden lg:flex items-center gap-1 font-medium min-w-0"
-      >
-        <!-- Docs Dropdown (clicking label navigates to /; hover or toggle opens menu) -->
-        <div id="docs-nav-menu" data-open="false" class="relative group flex items-stretch">
-          <a
-            href="/"
-            data-active={activeDoc ? 'true' : 'false'}
-            aria-current={currentPage === 'home' ? 'page' : undefined}
-            class="nav-link rounded-r-none! pr-1! flex items-center select-none"
-          >
-            Docs
-          </a>
-          <button
-            type="button"
-            data-dropdown-toggle
-            data-active={activeDoc ? 'true' : 'false'}
-            aria-label="Toggle Docs menu"
-            aria-haspopup="true"
-            aria-expanded="false"
-            class="nav-link rounded-l-none! pl-1! pr-2! cursor-pointer flex items-center select-none"
-          >
-            <span
-              class="link-dropdown-caret text-[10px] opacity-65 transition-transform"
-              aria-hidden="true"
-            >
-              &#9662;
-            </span>
-          </button>
-
-          <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2 z-50">
-            <div class="w-72 bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden divide-y divide-ink/10">
-              {docsNavItems.map((item) => {
-                const isActive = currentPage === item.key;
-                return (
-                  <a
-                    href={item.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    class={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none ${
-                      isActive
-                        ? 'bg-[#EDE8DC] text-ink font-semibold'
-                        : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
-                    }`}
-                  >
-                    <div class="min-w-0">
-                      <div class="truncate font-semibold">{item.label}</div>
-                      <div class="text-xs font-normal truncate text-ink/65">{item.desc}</div>
-                    </div>
-                    {isActive && (
-                      <span
-                        class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <!-- Languages Dropdown (clicking label navigates to /languages; hover or toggle opens menu) -->
-        <div id="lang-nav-menu" data-open="false" class="relative group flex items-stretch">
-          <a
-            href={languagesNavPage.href}
-            data-active={isLanguagesActive ? 'true' : 'false'}
-            aria-current={currentPage === languagesNavPage.key ? 'page' : undefined}
-            class="nav-link rounded-r-none! pr-1! flex items-center select-none"
-          >
-            {activeLang ? `Languages: ${activeLang.shortLabel}` : 'Languages'}
-          </a>
-          <button
-            type="button"
-            data-dropdown-toggle
-            data-active={isLanguagesActive ? 'true' : 'false'}
-            aria-label="Toggle Languages menu"
-            aria-haspopup="true"
-            aria-expanded="false"
-            class="nav-link rounded-l-none! pl-1! pr-2! cursor-pointer flex items-center select-none"
-          >
-            <span
-              class="link-dropdown-caret text-[10px] opacity-65 transition-transform"
-              aria-hidden="true"
-            >
-              &#9662;
-            </span>
-          </button>
-
-          <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2 z-50">
-            <div class="w-[42rem] bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden">
-              <div class="px-3.5 py-1.5 bg-[#EDE8DC] border-b border-ink/15 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/80">
-                Languages
-              </div>
-              <div class="grid grid-cols-3 gap-px bg-ink/10">
-                {languageRuntimes.map((lang) => {
-                  const isActive = currentPage === lang.key;
-                  return (
-                    <a
-                      href={lang.href}
-                      aria-current={isActive ? 'page' : undefined}
-                      class={`flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none ${
-                        isActive
-                          ? 'bg-[#EDE8DC] text-ink font-semibold'
-                          : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
-                      }`}
-                    >
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
-                        <div class="min-w-0">
-                          <div class="truncate font-semibold">{lang.label}</div>
-                          <div class="font-mono text-[11px] font-normal truncate text-ink/65">
-                            {lang.shortPackage}
-                          </div>
-                        </div>
-                      </div>
-                      {isActive && (
-                        <span
-                          class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </a>
-                  );
-                })}
-                {Array.from({ length: langColFiller }).map(() => (
-                  <div class="bg-[#FAF8F2]" aria-hidden="true" />
-                ))}
-              </div>
-              <div class="px-3.5 py-1.5 bg-[#EDE8DC] border-y border-ink/15 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/80">
-                Game Engines
-              </div>
-              <div class="grid grid-cols-3 gap-px bg-ink/10">
-                {gameEngineRuntimes.map((lang) => {
-                  const isActive = currentPage === lang.key;
-                  return (
-                    <a
-                      href={lang.href}
-                      aria-current={isActive ? 'page' : undefined}
-                      class={`flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none ${
-                        isActive
-                          ? 'bg-[#EDE8DC] text-ink font-semibold'
-                          : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
-                      }`}
-                    >
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <LanguageIcon lang={lang.key} class="w-7 h-7 shrink-0" />
-                        <div class="min-w-0">
-                          <div class="truncate font-semibold">{lang.label}</div>
-                          <div class="font-mono text-[11px] font-normal truncate text-ink/65">
-                            {lang.shortPackage}
-                          </div>
-                        </div>
-                      </div>
-                      {isActive && (
-                        <span
-                          class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </a>
-                  );
-                })}
-                {Array.from({ length: gameColFiller }).map(() => (
-                  <div class="bg-[#FAF8F2]" aria-hidden="true" />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tooling Dropdown (clicking label navigates to /tooling; hover or toggle opens menu) -->
-        <div id="tooling-nav-menu" data-open="false" class="relative group flex items-stretch">
-          <a
-            href={cliNavPage.href}
-            data-active={isToolingActive ? 'true' : 'false'}
-            aria-current={currentPage === cliNavPage.key ? 'page' : undefined}
-            class="nav-link rounded-r-none! pr-1! flex items-center select-none"
-          >
-            {activeTool ? `Tooling: ${activeTool.label}` : cliNavPage.label}
-          </a>
-          <button
-            type="button"
-            data-dropdown-toggle
-            data-active={isToolingActive ? 'true' : 'false'}
-            aria-label="Toggle Tooling menu"
-            aria-haspopup="true"
-            aria-expanded="false"
-            class="nav-link rounded-l-none! pl-1! pr-2! cursor-pointer flex items-center select-none"
-          >
-            <span
-              class="link-dropdown-caret text-[10px] opacity-65 transition-transform"
-              aria-hidden="true"
-            >
-              &#9662;
-            </span>
-          </button>
-
-          <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2 z-50">
-            <div class="w-72 bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm overflow-hidden divide-y divide-ink/10">
-              {toolingPages.map((tool) => {
-                const isActive = currentPage === tool.key;
-                return (
-                  <a
-                    href={tool.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    class={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none ${
-                      isActive
-                        ? 'bg-[#EDE8DC] text-ink font-semibold'
-                        : 'bg-[#FAF8F2] text-ink hover:bg-[#EDE8DC] focus-visible:bg-[#EDE8DC]'
-                    }`}
-                  >
-                    <div class="min-w-0">
-                      <div class="truncate font-semibold">{tool.label}</div>
-                      <div class="text-xs font-normal truncate text-ink/65">{tool.desc}</div>
-                    </div>
-                    {isActive && (
-                      <span
-                        class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
+<header class="relative z-50 bg-transparent no-print select-none">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-2 flex items-center justify-between gap-4 text-sm">
+    <!-- Compact wordmark on subpages; on home the giant hero poster leads -->
+    <div class="min-w-0">
+      {!isHome ? (
         <a
-          href={benchmarksNavPage.href}
-          class="nav-link"
-          data-active={currentPage === benchmarksNavPage.key ? 'true' : 'false'}
-          aria-current={currentPage === benchmarksNavPage.key ? 'page' : undefined}
+          href="/"
+          class="inline-flex items-baseline gap-2 text-[var(--ink)] hover:text-accent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          {benchmarksNavPage.label}
+          <span class="ob-wordmark text-xl tracking-wide">OMNIBUF</span>
+          <span class="ob-mark-square w-2 h-2" aria-hidden="true"></span>
         </a>
-      </nav>
+      ) : (
+        <span aria-hidden="true"></span>
+      )}
+    </div>
 
-      <!-- Mobile Dropdown Selector -->
-      <details id="mobile-nav-menu" class="relative lg:hidden group">
-        <summary
-          aria-label="Toggle navigation menu"
-          class="list-none cursor-pointer min-h-10 sm:min-h-0 px-2.5 py-1.5 bg-[#EDE8DC] text-ink border border-ink/15 rounded-md text-xs sm:text-sm font-medium flex items-center gap-1.5 max-w-[11.5rem] whitespace-nowrap select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
+    <!-- Desktop Quiet Single-Row Nav -->
+    <nav
+      aria-label="Page navigation"
+      class="hidden lg:flex items-center gap-x-3 text-[var(--ink-3)]"
+    >
+      <!-- Docs Dropdown -->
+      <div id="docs-nav-menu" data-open="false" class="relative group inline-flex items-center">
+        <a
+          href="/"
+          data-active={activeDoc ? 'true' : 'false'}
+          aria-current={currentPage === 'home' ? 'page' : undefined}
+          class="nav-link pr-0.5!"
         >
-          <svg
-            class="w-4 h-4 stroke-current shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M4 6h16M4 12h16M4 18h16"></path>
-          </svg>
-          <span class="truncate">{activePageLabel}</span>
+          docs
+        </a>
+        <button
+          type="button"
+          data-dropdown-toggle
+          data-active={activeDoc ? 'true' : 'false'}
+          aria-label="Toggle docs menu"
+          aria-haspopup="true"
+          aria-expanded="false"
+          class="nav-link pl-0.5! pr-1! cursor-pointer inline-flex items-center no-underline!"
+        >
           <span
-            class="text-[10px] opacity-65 transition-transform group-open:rotate-180 shrink-0"
+            class="link-dropdown-caret text-[10px] text-[var(--ink-3)] transition-transform"
             aria-hidden="true"
           >
             &#9662;
           </span>
-        </summary>
+        </button>
 
-        <nav
-          aria-label="Mobile page navigation"
-          class="absolute left-0 mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm py-1 z-50 divide-y divide-ink/10"
+        <div class="lang-dropdown-panel link-dropdown-panel absolute right-0 top-full pt-2.5 z-50">
+          <div class="w-80 bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden divide-y divide-[var(--hairline)]">
+            {docsNavItems.map((item) => {
+              const isActive = currentPage === item.key;
+              return (
+                <a
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'group/item block px-4 py-3 text-sm transition-colors focus-visible:outline-none',
+                    isActive
+                      ? 'bg-[var(--bg-subtle)] text-accent'
+                      : 'text-[var(--ink)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)]',
+                  ]}
+                >
+                  <div class="font-medium group-hover/item:text-accent transition-colors">
+                    {item.label}
+                  </div>
+                  <div class="text-xs text-[var(--ink-2)] truncate">{item.desc}</div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
+
+      <a
+        href={benchmarksNavPage.href}
+        data-active={currentPage === benchmarksNavPage.key ? 'true' : 'false'}
+        aria-current={currentPage === benchmarksNavPage.key ? 'page' : undefined}
+        class="nav-link"
+      >
+        benchmarks
+      </a>
+
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
+
+      <!-- Languages Dropdown -->
+      <div id="lang-nav-menu" data-open="false" class="relative group inline-flex items-center">
+        <a
+          href={languagesNavPage.href}
+          data-active={isLanguagesActive ? 'true' : 'false'}
+          aria-current={currentPage === languagesNavPage.key ? 'page' : undefined}
+          class="nav-link pr-0.5!"
         >
-          {primaryNavPages.map((p) => {
-            const isActive = currentPage === p.key;
-            return (
-              <a
-                href={p.href}
-                aria-current={isActive ? 'page' : undefined}
-                class={`flex items-center justify-between px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
-                }`}
-              >
-                <span>{p.label}</span>
-                {isActive && (
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
-                )}
+          languages
+        </a>
+        <button
+          type="button"
+          data-dropdown-toggle
+          data-active={isLanguagesActive ? 'true' : 'false'}
+          aria-label="Toggle runtimes menu"
+          aria-haspopup="true"
+          aria-expanded="false"
+          class="nav-link pl-0.5! pr-1! cursor-pointer inline-flex items-center no-underline!"
+        >
+          <span
+            class="link-dropdown-caret text-[10px] text-[var(--ink-3)] transition-transform"
+            aria-hidden="true"
+          >
+            &#9662;
+          </span>
+        </button>
+
+        <div class="lang-dropdown-panel link-dropdown-panel absolute right-0 top-full pt-2.5 z-50">
+          <div class="w-[40rem] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-[var(--hairline)] flex items-center justify-between text-xs text-[var(--ink-3)]">
+              <span>languages ({languageRuntimes.length})</span>
+              <a href="/languages" class="doc-link text-sm text-[var(--ink-2)]">
+                all {languages.length} runtimes &rarr;
               </a>
-            );
-          })}
-          <a
-            href={languagesNavPage.href}
-            aria-current={currentPage === languagesNavPage.key ? 'page' : undefined}
-            class={`flex items-center justify-between px-3.5 pt-2 pb-1 text-xs font-semibold transition-colors ${
-              currentPage === languagesNavPage.key
-                ? 'bg-[#EDE8DC] text-ink'
-                : 'text-ink/70 bg-[#EDE8DC]/50 hover:bg-[#EDE8DC] hover:text-ink'
-            }`}
-          >
-            <span>Languages</span>
-            {currentPage === languagesNavPage.key && (
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
-            )}
-          </a>
-          <div class="grid grid-cols-2 divide-x divide-ink/10">
-            {languageRuntimes.map((lang) => {
-              const isActive = currentPage === lang.key;
-              return (
-                <a
-                  href={lang.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  class={`flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium transition-colors ${
-                    isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
-                  }`}
-                >
-                  <span class="flex items-center gap-2 min-w-0">
+            </div>
+            <div class="p-3 grid grid-cols-3 gap-1">
+              {languageRuntimes.map((lang) => {
+                const isActive = currentPage === lang.key;
+                return (
+                  <a
+                    href={lang.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    class:list={[
+                      'group/item flex items-center gap-2.5 px-2.5 py-2 text-sm transition-colors focus-visible:outline-none',
+                      isActive
+                        ? 'bg-[var(--bg-subtle)] text-accent font-medium'
+                        : 'text-[var(--ink)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)]',
+                    ]}
+                  >
                     <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
-                    <span class="truncate">{lang.shortLabel}</span>
-                  </span>
-                  {isActive && (
-                    <span
-                      class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                      aria-hidden="true"
-                    />
-                  )}
-                </a>
-              );
-            })}
-          </div>
-          <div class="px-3.5 pt-2 pb-1 text-xs font-semibold text-ink/70 bg-[#EDE8DC]/50">
-            Game Engines
-          </div>
-          <div class="grid grid-cols-2 divide-x divide-ink/10">
-            {gameEngineRuntimes.map((lang) => {
-              const isActive = currentPage === lang.key;
-              return (
-                <a
-                  href={lang.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  class={`flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium transition-colors ${
-                    isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
-                  }`}
-                >
-                  <span class="flex items-center gap-2 min-w-0">
+                    <span class="truncate group-hover/item:text-accent transition-colors">
+                      {lang.label.toLowerCase()}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <div class="px-4 py-2.5 border-y border-[var(--hairline)] text-xs text-[var(--ink-3)]">
+              game engines ({gameEngineRuntimes.length})
+            </div>
+            <div class="p-3 grid grid-cols-3 gap-1">
+              {gameEngineRuntimes.map((lang) => {
+                const isActive = currentPage === lang.key;
+                return (
+                  <a
+                    href={lang.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    class:list={[
+                      'group/item flex items-center gap-2.5 px-2.5 py-2 text-sm transition-colors focus-visible:outline-none',
+                      isActive
+                        ? 'bg-[var(--bg-subtle)] text-accent font-medium'
+                        : 'text-[var(--ink)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)]',
+                    ]}
+                  >
                     <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
-                    <span class="truncate">{lang.shortLabel}</span>
-                  </span>
-                  {isActive && (
-                    <span
-                      class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                      aria-hidden="true"
-                    />
-                  )}
-                </a>
-              );
-            })}
+                    <span class="truncate group-hover/item:text-accent transition-colors">
+                      {lang.label.toLowerCase()}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
-          <a
-            href={cliNavPage.href}
-            aria-current={currentPage === cliNavPage.key ? 'page' : undefined}
-            class={`flex items-center justify-between px-3.5 pt-2 pb-1 text-xs font-semibold transition-colors ${
-              currentPage === cliNavPage.key
-                ? 'bg-[#EDE8DC] text-ink'
-                : 'text-ink/70 bg-[#EDE8DC]/50 hover:bg-[#EDE8DC] hover:text-ink'
-            }`}
+        </div>
+      </div>
+
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
+
+      <!-- Tooling Dropdown -->
+      <div id="tooling-nav-menu" data-open="false" class="relative group inline-flex items-center">
+        <a
+          href={cliNavPage.href}
+          data-active={isToolingActive ? 'true' : 'false'}
+          aria-current={currentPage === cliNavPage.key ? 'page' : undefined}
+          class="nav-link pr-0.5!"
+        >
+          tooling
+        </a>
+        <button
+          type="button"
+          data-dropdown-toggle
+          data-active={isToolingActive ? 'true' : 'false'}
+          aria-label="Toggle tooling menu"
+          aria-haspopup="true"
+          aria-expanded="false"
+          class="nav-link pl-0.5! pr-1! cursor-pointer inline-flex items-center no-underline!"
+        >
+          <span
+            class="link-dropdown-caret text-[10px] text-[var(--ink-3)] transition-transform"
+            aria-hidden="true"
           >
-            <span>Tooling</span>
-            {currentPage === cliNavPage.key && (
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
-            )}
-          </a>
-          <div class="grid grid-cols-2 divide-x divide-ink/10">
+            &#9662;
+          </span>
+        </button>
+
+        <div class="lang-dropdown-panel link-dropdown-panel absolute right-0 top-full pt-2.5 z-50">
+          <div class="w-96 bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden divide-y divide-[var(--hairline)]">
             {toolingPages.map((tool) => {
               const isActive = currentPage === tool.key;
               return (
                 <a
                   href={tool.href}
                   aria-current={isActive ? 'page' : undefined}
-                  class={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
-                    isActive ? 'bg-[#EDE8DC] text-ink font-semibold' : 'text-ink hover:bg-[#EDE8DC]'
-                  }`}
+                  class:list={[
+                    'group/item flex items-start gap-3 px-4 py-3 text-sm transition-colors focus-visible:outline-none',
+                    isActive
+                      ? 'bg-[var(--bg-subtle)] text-accent'
+                      : 'text-[var(--ink)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)]',
+                  ]}
                 >
-                  <span class="truncate">{tool.label}</span>
-                  {isActive && (
-                    <span
-                      class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0"
-                      aria-hidden="true"
-                    />
-                  )}
+                  <ToolingIcon tool={tool.key} class="w-5 h-5 mt-0.5 shrink-0" />
+                  <div class="min-w-0">
+                    <div class="font-medium group-hover/item:text-accent transition-colors">
+                      {tool.label.toLowerCase()}
+                    </div>
+                    <div class="text-xs text-[var(--ink-2)] truncate">{tool.desc}</div>
+                  </div>
                 </a>
               );
             })}
+            <a
+              href="/tooling"
+              class="block px-4 py-2.5 text-sm text-[var(--ink-2)] hover:text-accent hover:bg-[var(--bg-subtle)] transition-colors"
+            >
+              all tooling overview &rarr;
+            </a>
           </div>
-          <a
-            href={benchmarksNavPage.href}
-            aria-current={currentPage === benchmarksNavPage.key ? 'page' : undefined}
-            class={`flex items-center justify-between px-3.5 py-2.5 text-sm font-medium transition-colors ${
-              currentPage === benchmarksNavPage.key
-                ? 'bg-[#EDE8DC] text-ink font-semibold'
-                : 'text-ink hover:bg-[#EDE8DC]'
-            }`}
-          >
-            <span>{benchmarksNavPage.label}</span>
-            {currentPage === benchmarksNavPage.key && (
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
-            )}
-          </a>
-          <a
-            href={specNavPage.href}
-            aria-current={currentPage === specNavPage.key ? 'page' : undefined}
-            class={`flex items-center justify-between px-3.5 py-2.5 text-sm font-medium transition-colors ${
-              currentPage === specNavPage.key
-                ? 'bg-[#EDE8DC] text-ink font-semibold'
-                : 'text-ink hover:bg-[#EDE8DC]'
-            }`}
-          >
-            <span>{specNavPage.label}</span>
-            {currentPage === specNavPage.key && (
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FF4F18] shrink-0" aria-hidden="true" />
-            )}
-          </a>
-        </nav>
-      </details>
-    </div>
+        </div>
+      </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
+
       <button
-        type="button"
         id="search-trigger"
-        aria-label="Search documentation (Command+K or /)"
-        aria-haspopup="dialog"
-        aria-controls="search-dialog"
-        title="Search documentation (⌘K or /)"
-        class="min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-2 sm:px-2.5 sm:py-1.5 bg-[#FAF8F2] text-ink/80 hover:text-ink hover:bg-[#EDE8DC] border border-ink/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18] transition text-xs sm:text-sm font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer"
+        type="button"
+        aria-label="Search documentation (Command+K)"
+        class="nav-link cursor-pointer inline-flex items-center gap-1"
       >
-        <svg
-          class="w-4 h-4 stroke-current shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-        </svg>
-        <span class="hidden sm:inline">Search</span>
-        <kbd class="hidden md:inline-block px-1.5 py-0.5 font-mono text-xs font-medium bg-[#EDE8DC] text-ink/70 border border-ink/15 rounded leading-none">
-          /
-        </kbd>
+        <span>search</span>
+        <kbd class="text-xs text-[var(--ink-3)]">/</kbd>
       </button>
+
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
 
       <a
         href={githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="OmniBuf on GitHub"
-        class="min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-2 sm:px-3 sm:py-1.5 bg-[#FAF8F2] text-ink/85 hover:text-ink hover:bg-[#EDE8DC] border border-ink/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18] transition text-xs sm:text-sm font-medium rounded-md flex items-center justify-center gap-1.5"
+        class="nav-link"
       >
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
-        </svg>
-        <span class="hidden sm:inline">GitHub</span>
+        github
       </a>
+
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
 
       <button
         type="button"
-        id="theme-toggle"
-        aria-label="Toggle dark mode"
-        title="Toggle dark mode"
-        class="min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-2 sm:px-2 sm:py-1.5 bg-[#FAF8F2] text-ink/75 hover:text-ink hover:bg-[#EDE8DC] border border-ink/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18] transition rounded-md flex items-center justify-center cursor-pointer"
+        data-theme-toggle
+        aria-label="Switch color theme"
+        title="Toggle light and dark mode"
+        class="nav-link cursor-pointer inline-flex items-center no-underline! p-1!"
       >
-        <!-- Sun icon (shown in dark mode) -->
         <svg
-          data-theme-icon="sun"
-          class="hidden w-4 h-4 stroke-current"
+          class="theme-icon-sun w-4 h-4"
           viewBox="0 0 24 24"
           fill="none"
-          stroke-width="2"
+          stroke="currentColor"
+          stroke-width="1.8"
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
         </svg>
-        <!-- Moon icon (shown in light mode) -->
         <svg
-          data-theme-icon="moon"
-          class="w-4 h-4 stroke-current"
+          class="theme-icon-moon w-4 h-4"
           viewBox="0 0 24 24"
           fill="none"
-          stroke-width="2"
+          stroke="currentColor"
+          stroke-width="1.8"
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
@@ -588,58 +348,143 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
       </button>
+    </nav>
+
+    <!-- Mobile Controls -->
+    <div class="flex lg:hidden items-center gap-3 text-[var(--ink-2)]">
+      <button
+        id="mobile-search-trigger"
+        type="button"
+        class="nav-link cursor-pointer"
+        aria-label="Search documentation"
+      >
+        search
+      </button>
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Switch color theme"
+        title="Toggle light and dark mode"
+        class="nav-link cursor-pointer inline-flex items-center no-underline! p-1!"
+      >
+        <svg
+          class="theme-icon-sun w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg
+          class="theme-icon-moon w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <span class="text-[var(--border-strong)]" aria-hidden="true">&middot;</span>
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        class="nav-link cursor-pointer"
+      >
+        menu
+      </button>
     </div>
   </div>
+
+  <!-- Mobile Drawer -->
+  <nav
+    id="mobile-nav-drawer"
+    aria-label="Mobile navigation"
+    class="hidden lg:hidden max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-6 border-b border-[var(--hairline)] text-sm space-y-5"
+  >
+    <div class="flex flex-wrap gap-x-5 gap-y-2">
+      <a href="/" class="doc-link">overview</a>
+      <a href="/how-it-works" class="doc-link">how it works</a>
+      <a href="/benchmarks" class="doc-link">benchmarks</a>
+      <a href={specNavPage.href} class="doc-link">spec/v1</a>
+      <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="doc-link">github</a>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-xs text-[var(--ink-3)]">
+        <a href="/languages" class="doc-link text-[var(--ink-2)]">languages &amp; engines ({languages.length})</a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+        {languages.map((lang) => (
+          <a href={lang.href} class="rt-link text-sm">
+            <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
+            <span>{lang.shortLabel.toLowerCase()}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-xs text-[var(--ink-3)]">
+        <a href="/tooling" class="doc-link text-[var(--ink-2)]">tooling</a>
+      </div>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+        {toolingPages.map((tool) => (
+          <a href={tool.href} class="rt-link text-sm">
+            <ToolingIcon tool={tool.key} class="w-5 h-5 shrink-0" />
+            <span>{tool.label.toLowerCase()}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </nav>
 </header>
 
 <Breadcrumbs currentPage={currentPage} />
 
+<!-- Search Modal (Cmd+K / /) -->
 <dialog
   id="search-dialog"
-  aria-label="Search documentation and wire specification"
-  class="fixed inset-0 z-[70] m-auto mt-10 sm:mt-16 w-[calc(100%-1.5rem)] max-w-2xl max-h-[82vh] p-0 bg-[#FAF8F2] text-ink border border-ink/20 rounded-lg shadow-xl overflow-hidden open:flex open:flex-col no-print select-none"
+  aria-label="Search documentation"
+  class="m-auto p-0 bg-[var(--bg-surface)] text-[var(--ink)] border border-[var(--border-strong)] w-[calc(100%-2rem)] max-w-2xl max-h-[80vh] shadow-2xl overflow-hidden open:flex flex-col"
 >
-  <div class="p-3.5 sm:px-4 border-b border-ink/15 bg-white flex items-center gap-2.5 shrink-0">
-    <svg
-      class="w-4 h-4 stroke-current text-ink/60 shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7"></circle>
-      <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-    </svg>
+  <div class="flex items-center gap-3 px-4 py-3 border-b border-[var(--hairline)]">
+    <span class="text-accent font-mono text-sm select-none" aria-hidden="true">/</span>
     <input
       id="search-input"
       type="search"
-      role="combobox"
-      aria-expanded="true"
-      aria-autocomplete="list"
       autocomplete="off"
       spellcheck="false"
-      placeholder="Search wire types, Prefix-Varint, Opaque, Go, Rust, Python, C++..."
+      placeholder={`search ${totalSitePages} pages (varint, wirearray, opaque, field #0...)`}
       aria-label="Search documentation"
       aria-controls="search-results"
-      aria-activedescendant="search-opt-0"
-      class="w-full bg-transparent text-ink placeholder:text-ink/50 text-sm sm:text-base focus:outline-none"
+      class="flex-1 bg-transparent text-sm text-[var(--ink)] focus:outline-none"
     />
     <button
-      type="button"
       id="search-clear"
-      class="hidden px-2 py-0.5 text-xs font-medium bg-[#EDE8DC] text-ink border border-ink/15 rounded hover:border-ink/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4F18] cursor-pointer shrink-0"
+      type="button"
+      class="hidden text-xs text-[var(--ink-2)] hover:text-accent cursor-pointer"
     >
-      Clear
+      clear
     </button>
     <button
-      type="button"
       id="search-close"
-      aria-label="Close search"
-      class="px-2 py-0.5 font-mono text-xs text-ink/65 bg-[#EDE8DC] border border-ink/15 rounded hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4F18] transition cursor-pointer shrink-0"
+      type="button"
+      class="text-xs text-[var(--ink-3)] hover:text-[var(--ink)] cursor-pointer"
     >
-      ESC
+      esc
     </button>
   </div>
 
@@ -647,9 +492,9 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
     id="search-results"
     role="listbox"
     aria-label="Search results"
-    class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-1.5"
+    class="flex-1 overflow-y-auto p-4 space-y-2"
   >
-    <div id="search-default-links" class="space-y-3">
+    <div id="search-default-links" class="space-y-4">
       <div class="grid sm:grid-cols-3 gap-2">
         <a
           id="search-opt-0"
@@ -658,21 +503,21 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
           aria-selected="true"
           data-search-item
           data-active="true"
-          class="block p-2.5 rounded-md border border-ink/15 hover:border-ink/35 transition"
+          class="block p-2.5 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
         >
-          <div class="text-xs font-medium text-ink/65">How It Works</div>
-          <div class="text-xs sm:text-sm font-semibold text-ink mt-0.5">The 16 Wire Types</div>
+          <div class="text-xs text-[var(--ink-3)]">how it works</div>
+          <div class="text-sm font-medium text-[var(--ink)] mt-0.5">16 wire types &amp; compare</div>
         </a>
         <a
           id="search-opt-1"
-          href="/spec"
+          href="/spec/v1"
           role="option"
           aria-selected="false"
           data-search-item
-          class="block p-2.5 rounded-md border border-ink/15 hover:border-ink/35 transition"
+          class="block p-2.5 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
         >
-          <div class="text-xs font-medium text-ink/65">Specification</div>
-          <div class="text-xs sm:text-sm font-semibold text-ink mt-0.5">Wire Specification v1</div>
+          <div class="text-xs text-[var(--ink-3)]">specification</div>
+          <div class="text-sm font-medium text-[var(--ink)] mt-0.5">wire specification v1</div>
         </a>
         <a
           id="search-opt-2"
@@ -680,17 +525,15 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
           role="option"
           aria-selected="false"
           data-search-item
-          class="block p-2.5 rounded-md border border-ink/15 hover:border-ink/35 transition"
+          class="block p-2.5 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
         >
-          <div class="text-xs font-medium text-ink/65">Tooling</div>
-          <div class="text-xs sm:text-sm font-semibold text-ink mt-0.5">
-            CLI &amp; Editor Extensions
-          </div>
+          <div class="text-xs text-[var(--ink-3)]">tooling</div>
+          <div class="text-sm font-medium text-[var(--ink)] mt-0.5">cli, editors &amp; traffic</div>
         </a>
       </div>
       <div>
-        <div class="text-xs font-medium text-ink/65 px-0.5 mb-1.5">Languages</div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="text-xs text-[var(--ink-3)] mb-1.5">languages</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
           {languageRuntimes.map((lang, idx) => (
             <a
               id={`search-opt-${idx + 3}`}
@@ -698,17 +541,17 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
               role="option"
               aria-selected="false"
               data-search-item
-              class="block p-2 rounded-md border border-ink/15 hover:border-ink/35 transition"
+              class="flex items-center gap-2 p-2 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
             >
-              <div class="text-xs font-semibold text-ink">{lang.label}</div>
-              <div class="font-mono text-xs text-ink/65 truncate">{lang.shortPackage}</div>
+              <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
+              <span class="text-sm text-[var(--ink)] truncate">{lang.label.toLowerCase()}</span>
             </a>
           ))}
         </div>
       </div>
       <div>
-        <div class="text-xs font-medium text-ink/65 px-0.5 mb-1.5">Game Engines</div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="text-xs text-[var(--ink-3)] mb-1.5">game engines</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
           {gameEngineRuntimes.map((lang, idx) => (
             <a
               id={`search-opt-${idx + 3 + languageRuntimes.length}`}
@@ -716,213 +559,139 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
               role="option"
               aria-selected="false"
               data-search-item
-              class="block p-2 rounded-md border border-ink/15 hover:border-ink/35 transition"
+              class="flex items-center gap-2 p-2 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
             >
-              <div class="text-xs font-semibold text-ink">{lang.label}</div>
-              <div class="font-mono text-xs text-ink/65 truncate">{lang.shortPackage}</div>
+              <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
+              <span class="text-sm text-[var(--ink)] truncate">{lang.label.toLowerCase()}</span>
             </a>
           ))}
         </div>
       </div>
     </div>
+
     <div id="search-dynamic-results" class="hidden space-y-1.5"></div>
   </div>
 
-  <div class="px-3.5 sm:px-4 py-2 bg-[#EDE8DC] border-t border-ink/12 flex items-center justify-between gap-2 font-mono text-xs text-ink/70 shrink-0">
-    <span
-      id="search-status"
-      aria-live="polite"
-      data-default-status={`Type to search all ${totalSitePages} pages`}
-    >
-      Type to search all {totalSitePages} pages
-    </span>
-    <div class="hidden sm:flex items-center gap-3">
-      <span>
-        <kbd class="px-1 py-0.5 bg-[#FAF8F2] border border-ink/20 rounded text-xs">
-          &uarr;&darr;
-        </kbd>{' '}
-        Navigate
-      </span>
-      <span>
-        <kbd class="px-1 py-0.5 bg-[#FAF8F2] border border-ink/20 rounded text-xs">&crarr;</kbd>{' '}
-        Open
-      </span>
-      <span>
-        <kbd class="px-1 py-0.5 bg-[#FAF8F2] border border-ink/20 rounded text-xs">ESC</kbd> Close
-      </span>
-    </div>
+  <div
+    id="search-status"
+    data-default-status="type to search documentation"
+    class="px-4 py-2 border-t border-[var(--hairline)] text-xs text-[var(--ink-3)] flex items-center justify-between"
+  >
+    <span>type to search documentation</span>
+    <span>&uarr;&darr; navigate &middot; enter open &middot; esc close</span>
   </div>
 </dialog>
 
 <script>
-  const mobileNavMenu = document.getElementById('mobile-nav-menu') as HTMLDetailsElement | null;
-  const docsNavMenu = document.getElementById('docs-nav-menu') as HTMLDivElement | null;
-  const langNavMenu = document.getElementById('lang-nav-menu') as HTMLDivElement | null;
-  const toolingNavMenu = document.getElementById('tooling-nav-menu') as HTMLDivElement | null;
-  const linkDropdowns = [docsNavMenu, langNavMenu, toolingNavMenu].filter(
-    (el): el is HTMLDivElement => el !== null,
+  const dropdownMenus = ['docs-nav-menu', 'lang-nav-menu', 'tooling-nav-menu']
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  function setMenuOpen(menu: HTMLElement, open: boolean) {
+    const toggle = menu.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+    menu.setAttribute('data-open', open ? 'true' : 'false');
+    menu.removeAttribute('data-closing');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+
+  function closeAllMenus(except?: HTMLElement) {
+    for (const menu of dropdownMenus) {
+      if (menu !== except) setMenuOpen(menu, false);
+    }
+  }
+
+  for (const menu of dropdownMenus) {
+    const toggle = menu.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+    let hoverTimer: number | undefined;
+
+    menu.addEventListener('pointerenter', () => {
+      window.clearTimeout(hoverTimer);
+      closeAllMenus(menu);
+      setMenuOpen(menu, true);
+    });
+
+    menu.addEventListener('pointerleave', () => {
+      hoverTimer = window.setTimeout(() => {
+        setMenuOpen(menu, false);
+      }, 120);
+    });
+
+    toggle?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const isOpen = menu.getAttribute('data-open') === 'true';
+      closeAllMenus(menu);
+      setMenuOpen(menu, !isOpen);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node | null;
+    if (!target) return;
+    for (const menu of dropdownMenus) {
+      if (!menu.contains(target)) setMenuOpen(menu, false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllMenus();
+    }
+  });
+
+  // Theme Toggle (Light / Dark)
+  const themeToggles = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'),
   );
-  const navMenus = [mobileNavMenu].filter((el): el is HTMLDetailsElement => el !== null);
 
-  const closeLinkMenu = (menu: HTMLDivElement) => {
-    menu.dataset.open = 'false';
-    delete menu.dataset.closing;
-    const toggleBtn = menu.querySelector<HTMLButtonElement>(
-      ':scope > button[data-dropdown-toggle]',
-    );
-    toggleBtn?.setAttribute('aria-expanded', 'false');
-  };
-
-  for (const menu of linkDropdowns) {
-    const HOVER_CLOSE_DELAY_MS = 260;
-    const FADE_OUT_MS = 140;
-    let hoverCloseTimer: number | null = null;
-    let fadeCloseTimer: number | null = null;
-    const rootLink = menu.querySelector<HTMLAnchorElement>(':scope > a');
-    const toggleBtn = menu.querySelector<HTMLButtonElement>(
-      ':scope > button[data-dropdown-toggle]',
-    );
-
-    const cancelLinkClose = () => {
-      if (hoverCloseTimer !== null) {
-        window.clearTimeout(hoverCloseTimer);
-        hoverCloseTimer = null;
-      }
-      if (fadeCloseTimer !== null) {
-        window.clearTimeout(fadeCloseTimer);
-        fadeCloseTimer = null;
-      }
-      delete menu.dataset.closing;
-    };
-
-    const openLinkMenu = () => {
-      for (const other of linkDropdowns) {
-        if (other !== menu && other.dataset.open === 'true') closeLinkMenu(other);
-      }
-      cancelLinkClose();
-      menu.dataset.open = 'true';
-      toggleBtn?.setAttribute('aria-expanded', 'true');
-    };
-
-    menu.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      openLinkMenu();
-    });
-    menu.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse' || menu.dataset.open !== 'true') return;
-      cancelLinkClose();
-      hoverCloseTimer = window.setTimeout(() => {
-        hoverCloseTimer = null;
-        menu.dataset.closing = 'true';
-        fadeCloseTimer = window.setTimeout(() => {
-          fadeCloseTimer = null;
-          closeLinkMenu(menu);
-        }, FADE_OUT_MS);
-      }, HOVER_CLOSE_DELAY_MS);
-    });
-    toggleBtn?.addEventListener('click', () => {
-      if (menu.dataset.open === 'true') {
-        cancelLinkClose();
-        closeLinkMenu(menu);
-      } else {
-        openLinkMenu();
-      }
-    });
-    const handleArrowOpen = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        openLinkMenu();
-        menu.querySelector<HTMLAnchorElement>('.link-dropdown-panel a')?.focus();
-      }
-    };
-    rootLink?.addEventListener('keydown', handleArrowOpen);
-    toggleBtn?.addEventListener('keydown', handleArrowOpen);
-    menu.addEventListener('focusout', (e) => {
-      const next = e.relatedTarget as Node | null;
-      if (!next || !menu.contains(next)) {
-        cancelLinkClose();
-        closeLinkMenu(menu);
-      }
-    });
-  }
-
-  if (navMenus.length > 0 || linkDropdowns.length > 0) {
-    document.addEventListener('click', (e) => {
-      for (const menu of navMenus) {
-        if (menu.open && !menu.contains(e.target as Node)) {
-          menu.open = false;
-        }
-      }
-      for (const menu of linkDropdowns) {
-        if (menu.dataset.open === 'true' && !menu.contains(e.target as Node)) {
-          closeLinkMenu(menu);
-        }
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        for (const menu of navMenus) {
-          if (menu.open) {
-            const wasInside = menu.contains(document.activeElement);
-            menu.open = false;
-            if (wasInside) {
-              menu.querySelector<HTMLElement>(':scope > summary')?.focus();
-            }
-          }
-        }
-        for (const menu of linkDropdowns) {
-          if (menu.dataset.open === 'true') {
-            const wasInside = menu.contains(document.activeElement);
-            closeLinkMenu(menu);
-            if (wasInside) {
-              (
-                menu.querySelector<HTMLButtonElement>(':scope > button[data-dropdown-toggle]') ??
-                menu.querySelector<HTMLAnchorElement>(':scope > a')
-              )?.focus();
-            }
-          }
-        }
-      }
-    });
-    for (const menu of navMenus) {
-      menu.addEventListener('focusout', (e) => {
-        const next = e.relatedTarget as Node | null;
-        if (menu.open && next && !menu.contains(next)) {
-          menu.open = false;
-        }
-      });
-    }
-  }
-
-  const themeToggle = document.getElementById('theme-toggle');
-  const sunIcon = document.querySelector<SVGElement>('[data-theme-icon="sun"]');
-  const moonIcon = document.querySelector<SVGElement>('[data-theme-icon="moon"]');
-
-  function syncThemeIcons() {
+  function syncThemeMetaAndButtons() {
     const isDark = document.documentElement.classList.contains('dark');
-    if (sunIcon && moonIcon) {
-      sunIcon.classList.toggle('hidden', !isDark);
-      moonIcon.classList.toggle('hidden', isDark);
-    }
-    if (themeToggle) {
-      themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#0a0a0a' : '#f7f5ef');
+    for (const btn of themeToggles) {
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
     }
   }
 
-  syncThemeIcons();
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
+  for (const btn of themeToggles) {
+    btn.addEventListener('click', () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', nextDark);
       try {
-        localStorage.setItem('omnibuf-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem('omnibuf-theme', nextDark ? 'dark' : 'light');
       } catch {
-        // Ignore storage errors
+        // Ignore storage errors in private browsing modes
       }
-      syncThemeIcons();
+      syncThemeMetaAndButtons();
     });
   }
 
+  const colorSchemeMedia = window.matchMedia?.('(prefers-color-scheme: light)');
+  colorSchemeMedia?.addEventListener('change', (e) => {
+    try {
+      if (localStorage.getItem('omnibuf-theme')) return;
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.classList.toggle('dark', !e.matches);
+    syncThemeMetaAndButtons();
+  });
+
+  syncThemeMetaAndButtons();
+
+  // Mobile menu
+  const mobileToggle = document.getElementById('mobile-menu-toggle');
+  const mobileDrawer = document.getElementById('mobile-nav-drawer');
+  mobileToggle?.addEventListener('click', () => {
+    const isHidden = mobileDrawer?.classList.contains('hidden');
+    mobileDrawer?.classList.toggle('hidden', !isHidden);
+    mobileToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+  });
+
+  // Search Modal
   interface SearchEntry {
     page: string;
     section: string;
@@ -932,32 +701,26 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
   }
 
   const searchDialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
-  const searchTrigger = document.getElementById('search-trigger') as HTMLButtonElement | null;
-  const searchClose = document.getElementById('search-close') as HTMLButtonElement | null;
+  const searchTrigger = document.getElementById('search-trigger');
+  const mobileSearchTrigger = document.getElementById('mobile-search-trigger');
+  const searchClose = document.getElementById('search-close');
   const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
-  const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
+  const searchClear = document.getElementById('search-clear');
   const searchDefaultLinks = document.getElementById('search-default-links');
   const searchDynamicResults = document.getElementById('search-dynamic-results');
   const searchStatus = document.getElementById('search-status');
 
   let searchIndexPromise: Promise<SearchEntry[] | null> | null = null;
-  let searchEntries: SearchEntry[] | null = null;
   let searchLoadFailed = false;
   let activeIndex = 0;
 
   function loadSearchIndex(): Promise<SearchEntry[] | null> {
-    if (searchEntries) return Promise.resolve(searchEntries);
     if (!searchIndexPromise) {
       searchLoadFailed = false;
       searchIndexPromise = fetch('/search-index.json')
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json() as Promise<SearchEntry[]>;
-        })
-        .then((data) => {
-          searchEntries = data;
-          searchLoadFailed = false;
-          return data;
         })
         .catch(() => {
           searchLoadFailed = true;
@@ -973,56 +736,38 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function escapeRegExp(str: string): string {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function highlightMatches(text: string, tokens: string[]): string {
-    if (tokens.length === 0) return escapeHtml(text);
-    const pattern = tokens
-      .slice()
-      .sort((a, b) => b.length - a.length)
-      .map(escapeRegExp)
-      .join('|');
-    if (!pattern) return escapeHtml(text);
-    const regex = new RegExp(`(${pattern})`, 'gi');
-    const parts = text.split(regex);
-    return parts
-      .map((part, i) =>
-        i % 2 === 1
-          ? `<mark class="underline decoration-[#FF4F18] decoration-2 underline-offset-2 font-semibold bg-transparent text-inherit">${escapeHtml(part)}</mark>`
-          : escapeHtml(part),
-      )
-      .join('');
+    let out = escapeHtml(text);
+    for (const token of tokens) {
+      if (token.length < 2) continue;
+      const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(
+        new RegExp(`(${escaped})`, 'gi'),
+        '<mark class="bg-[var(--accent)] text-[var(--accent-ink)] px-0.5">$1</mark>',
+      );
+    }
+    return out;
   }
 
   function buildSnippet(text: string, tokens: string[]): string {
-    if (!text) return '';
     const lower = text.toLowerCase();
-    let firstPos = -1;
-    for (const token of tokens) {
-      const idx = lower.indexOf(token);
-      if (idx !== -1 && (firstPos === -1 || idx < firstPos)) {
-        firstPos = idx;
-      }
+    let bestIdx = -1;
+    for (const t of tokens) {
+      const idx = lower.indexOf(t);
+      if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) bestIdx = idx;
     }
-    const maxLen = 145;
-    if (firstPos === -1 || text.length <= maxLen) {
-      const slice = text.slice(0, maxLen);
-      return highlightMatches(slice + (text.length > maxLen ? '…' : ''), tokens);
-    }
-    const start = Math.max(0, firstPos - 42);
-    const end = Math.min(text.length, start + maxLen);
-    const prefix = start > 0 ? '…' : '';
-    const suffix = end < text.length ? '…' : '';
-    return highlightMatches(prefix + text.slice(start, end) + suffix, tokens);
+    const start = Math.max(0, bestIdx - 48);
+    const slice = text.slice(start, start + 140).trim();
+    const prefix = start > 0 ? '...' : '';
+    const suffix = start + 140 < text.length ? '...' : '';
+    return `${prefix}${highlightMatches(slice, tokens)}${suffix}`;
   }
 
   function getVisibleItems(): HTMLAnchorElement[] {
-    if (!searchDialog) return [];
     const container =
       searchDynamicResults && !searchDynamicResults.classList.contains('hidden')
         ? searchDynamicResults
@@ -1031,22 +776,18 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
     return Array.from(container.querySelectorAll<HTMLAnchorElement>('a[data-search-item]'));
   }
 
-  function updateActiveItem(nextIndex: number) {
+  function updateActiveItem(nextIdx: number) {
     const items = getVisibleItems();
     if (items.length === 0) {
       activeIndex = 0;
-      searchInput?.removeAttribute('aria-activedescendant');
       return;
     }
-    activeIndex = ((nextIndex % items.length) + items.length) % items.length;
+    activeIndex = ((nextIdx % items.length) + items.length) % items.length;
     items.forEach((el, idx) => {
       const isSelected = idx === activeIndex;
       el.setAttribute('data-active', isSelected ? 'true' : 'false');
       el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
       if (isSelected) {
-        if (el.id) {
-          searchInput?.setAttribute('aria-activedescendant', el.id);
-        }
         el.scrollIntoView({ block: 'nearest' });
       }
     });
@@ -1062,8 +803,8 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
       searchDefaultLinks?.classList.remove('hidden');
       searchDynamicResults?.classList.add('hidden');
       if (searchStatus) {
-        searchStatus.textContent =
-          searchStatus.getAttribute('data-default-status') || 'Type to search documentation';
+        const span = searchStatus.firstElementChild;
+        if (span) span.textContent = 'type to search documentation';
       }
       updateActiveItem(0);
       return;
@@ -1074,23 +815,17 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
       searchDefaultLinks?.classList.add('hidden');
       if (searchDynamicResults) {
         searchDynamicResults.classList.remove('hidden');
-        searchDynamicResults.innerHTML = `
-          <div class="p-4 text-center space-y-2">
-            <div class="text-sm font-semibold text-ink">Could not load the search index</div>
-            <div class="text-xs text-ink/70">Check your network connection and retry, or use the top navigation links.</div>
-          </div>
-        `;
-      }
-      if (searchStatus) {
-        searchStatus.textContent = 'Search index unavailable';
+        searchDynamicResults.innerHTML =
+          '<div class="p-4 text-center text-xs text-[var(--ink-2)]">Could not load the search index.</div>';
       }
       updateActiveItem(0);
       return;
     }
+
     const lowerQuery = query.toLowerCase();
     const tokens = lowerQuery.split(/\s+/).filter(Boolean);
-
     const scored: { entry: SearchEntry; score: number }[] = [];
+
     for (const entry of entries) {
       const titleLower = entry.title.toLowerCase();
       const sectionLower = entry.section.toLowerCase();
@@ -1100,11 +835,9 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
 
       let matchedTokens = 0;
       let score = 0;
-
       if (titleLower === lowerQuery) score += 150;
       else if (titleLower.startsWith(lowerQuery)) score += 90;
       else if (titleLower.includes(lowerQuery)) score += 60;
-
       if (textLower.includes(lowerQuery)) score += 35;
 
       for (const token of tokens) {
@@ -1129,40 +862,7 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
     if (searchDynamicResults) {
       searchDynamicResults.classList.remove('hidden');
       if (topResults.length === 0) {
-        const suggestions = [
-          'Prefix-Varint',
-          'WireArray',
-          'Opaque',
-          'Field #0',
-          'Avro',
-          'FlatBuffers',
-        ];
-        searchDynamicResults.innerHTML = `
-          <div class="p-4 text-center space-y-3">
-            <div class="text-sm font-semibold text-ink">No sections matched &ldquo;${escapeHtml(query)}&rdquo;</div>
-            <div class="text-xs text-ink/65">Try one of these topics:</div>
-            <div class="flex flex-wrap justify-center gap-1.5 pt-1">
-              ${suggestions
-                .map(
-                  (s) =>
-                    `<button type="button" data-search-suggest="${escapeHtml(s)}" class="px-2.5 py-1 font-mono text-xs font-medium bg-[#EDE8DC] text-ink border border-ink/15 rounded hover:border-ink/35 cursor-pointer">${escapeHtml(s)}</button>`,
-                )
-                .join('')}
-            </div>
-          </div>
-        `;
-        searchDynamicResults
-          .querySelectorAll<HTMLButtonElement>('button[data-search-suggest]')
-          .forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const val = btn.getAttribute('data-search-suggest') || '';
-              if (searchInput) {
-                searchInput.value = val;
-                searchInput.focus();
-                void runSearch(val);
-              }
-            });
-          });
+        searchDynamicResults.innerHTML = `<div class="p-4 text-center text-xs text-[var(--ink-2)]">No sections matched &ldquo;${escapeHtml(query)}&rdquo;</div>`;
       } else {
         searchDynamicResults.innerHTML = topResults
           .map(({ entry }, idx) => {
@@ -1177,13 +877,13 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
                 aria-selected="${idx === 0 ? 'true' : 'false'}"
                 data-search-item
                 data-active="${idx === 0 ? 'true' : 'false'}"
-                class="block p-2.5 sm:p-3 rounded-md border border-transparent hover:border-ink/25 transition"
+                class="block p-2.5 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
               >
-                <div class="text-xs font-medium text-ink/65 truncate">${breadcrumb}</div>
-                <div class="text-xs sm:text-sm font-semibold text-ink mt-0.5">${highlightMatches(entry.title, tokens)}</div>
+                <div class="text-xs text-[var(--ink-3)] truncate">${breadcrumb}</div>
+                <div class="text-sm font-medium text-[var(--ink)] mt-0.5">${highlightMatches(entry.title, tokens)}</div>
                 ${
                   entry.text
-                    ? `<div class="text-xs text-ink/75 mt-1 line-clamp-2 leading-relaxed">${buildSnippet(entry.text, tokens)}</div>`
+                    ? `<div class="text-xs text-[var(--ink-2)] mt-1 line-clamp-2 leading-relaxed">${buildSnippet(entry.text, tokens)}</div>`
                     : ''
                 }
               </a>
@@ -1193,8 +893,8 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
       }
     }
 
-    if (searchStatus) {
-      searchStatus.textContent =
+    if (searchStatus?.firstElementChild) {
+      searchStatus.firstElementChild.textContent =
         topResults.length === 1 ? '1 match' : `${topResults.length} matches`;
     }
     updateActiveItem(0);
@@ -1202,9 +902,7 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
 
   function openSearch() {
     if (!searchDialog) return;
-    if (!searchDialog.open) {
-      searchDialog.showModal();
-    }
+    if (!searchDialog.open) searchDialog.showModal();
     void loadSearchIndex();
     if (searchInput) {
       searchInput.focus();
@@ -1214,15 +912,12 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
   }
 
   function closeSearch() {
-    if (searchDialog && searchDialog.open) {
-      searchDialog.close();
-    }
+    if (searchDialog?.open) searchDialog.close();
   }
 
-  searchTrigger?.addEventListener('mouseenter', () => {
-    void loadSearchIndex();
-  });
+  searchTrigger?.addEventListener('mouseenter', () => void loadSearchIndex());
   searchTrigger?.addEventListener('click', openSearch);
+  mobileSearchTrigger?.addEventListener('click', openSearch);
   searchClose?.addEventListener('click', closeSearch);
 
   searchClear?.addEventListener('click', () => {
@@ -1233,17 +928,14 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
     }
   });
 
-  searchInput?.addEventListener('input', () => {
-    void runSearch(searchInput.value);
-  });
+  searchInput?.addEventListener('input', () => void runSearch(searchInput.value));
 
   searchDialog?.addEventListener('click', (e) => {
     if (e.target === searchDialog) {
       closeSearch();
       return;
     }
-    const link = (e.target as HTMLElement | null)?.closest('a[data-search-item]');
-    if (link) {
+    if ((e.target as HTMLElement | null)?.closest('a[data-search-item]')) {
       closeSearch();
     }
   });
@@ -1251,11 +943,8 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      if (searchDialog?.open) {
-        closeSearch();
-      } else {
-        openSearch();
-      }
+      if (searchDialog?.open) closeSearch();
+      else openSearch();
       return;
     }
 
@@ -1294,8 +983,16 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
 </script>
 
 <style>
-  #lang-nav-menu .lang-dropdown-panel,
+  :global(html.dark) .theme-icon-moon {
+    display: none;
+  }
+
+  :global(html:not(.dark)) .theme-icon-sun {
+    display: none;
+  }
+
   #docs-nav-menu .lang-dropdown-panel,
+  #lang-nav-menu .lang-dropdown-panel,
   #tooling-nav-menu .lang-dropdown-panel {
     opacity: 1;
     transform: translateY(0);
@@ -1316,16 +1013,17 @@ const gameColFiller = (3 - (gameEngineRuntimes.length % 3)) % 3;
     transform: rotate(180deg);
   }
 
-  #lang-nav-menu[data-closing='true'] .lang-dropdown-panel,
-  #docs-nav-menu[data-closing='true'] .lang-dropdown-panel,
-  #tooling-nav-menu[data-closing='true'] .lang-dropdown-panel {
-    opacity: 0;
-    transform: translateY(-4px);
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.dark) .theme-icon-moon {
+    display: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  :global(html:not(.dark)) .theme-icon-sun {
+    display: none;
+  }
+
+  #docs-nav-menu .lang-dropdown-panel,
     #lang-nav-menu .lang-dropdown-panel,
-    #docs-nav-menu .lang-dropdown-panel,
     #tooling-nav-menu .lang-dropdown-panel {
       transition: none;
     }

@@ -55,7 +55,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     key: 'omnibuf',
     name: 'OmniBuf',
     verdict:
-      "Each chart scores five things from our benchmark suite. Encode and Decode Speed measure turning native structs into bytes and reading every field back. Memory Efficiency reflects heap allocations (buffer reuse and zeroCopy strings keep Go allocations at zero). Wire Size is the byte length on the 11-field PeerUpdate packet. Field Lookup measures reading one nested field out of raw bytes: jumping by byte length beats scanning varints, though FlatBuffers and Cap'n Proto are still faster here since they jump straight to an offset.",
+      "Each radar chart plots five numbers from our benchmark suite. Encode and Decode Speed time turning native structs into bytes and reading every field back out. Memory Efficiency tracks heap allocations (buffer reuse and zeroCopy strings keep Go at zero). Wire Size is the encoded byte length of our 11-field PeerUpdate packet. Field Lookup times grabbing one nested field straight out of raw bytes: jumping by byte length beats scanning Protobuf varints, though FlatBuffers and Cap'n Proto are still faster here since they jump straight to an offset.",
     stats: [
       { label: 'Wire Size', score: 94 },
       { label: 'Encode Speed', score: 100 },
@@ -69,7 +69,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: 'Protobuf',
     url: 'https://protobuf.dev/',
     verdict:
-      'Protobuf is about 7% smaller on the wire (341 B vs 366 B) and has libraries for almost every language on earth. OmniBuf keeps the same .proto schemas and generated structs, encodes in a single pass (around 6x faster in Go), decodes around 5x faster, and does not need the .proto file to inspect a packet.',
+      'Protobuf is about 7% smaller on the wire (341 B vs 366 B) and has twenty years of ecosystem support behind it. OmniBuf keeps the same .proto schemas and generated structs, encodes in one pass (around 6x faster in Go), decodes around 5x faster, and lets you inspect a raw packet with no .proto file on hand.',
     stats: [
       { label: 'Wire Size', score: 100 },
       { label: 'Encode Speed', score: 45 },
@@ -83,7 +83,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: 'FlatBuffers',
     url: 'https://flatbuffers.dev/',
     verdict:
-      'FlatBuffers reads fields straight out of a buffer by vtable offset, making it tough to beat for plucking two fields out of a huge message. The catch is authoring .fbs schemas and constructing messages through a builder API. On normal Go structs or TypeScript objects, OmniBuf is 39% smaller on the wire and much faster to encode.',
+      'FlatBuffers reads fields straight out of a buffer by vtable offset. Hard to beat if you want two fields out of a massive blob. The tradeoff is learning .fbs schemas and wiring up arena builders, which most teams do not want across their whole codebase. On regular Go structs or TypeScript objects, OmniBuf is about 39% smaller on the wire and much faster to encode.',
     stats: [
       { label: 'Wire Size', score: 57 },
       { label: 'Encode Speed', score: 60 },
@@ -97,7 +97,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: "Cap'n Proto",
     url: 'https://capnproto.org/',
     verdict:
-      "Cap'n Proto lays out messages in memory as fixed-offset pointer structures and has its own RPC protocol with promise pipelining. A single field read takes 6 ns in place. Serializing normal language structs still requires copying fields in and out of segment builders: OmniBuf is 35% smaller and several times faster to encode and decode.",
+      "Cap'n Proto lays messages out in memory as fixed-offset pointer graphs and brings its own RPC protocol with promise pipelining. A single field read in place takes around 6 ns. If your code works with normal language structs, though, you still end up copying fields into segment builders: OmniBuf is roughly 35% smaller and several times faster on full encode and decode.",
     stats: [
       { label: 'Wire Size', score: 61 },
       { label: 'Encode Speed', score: 56 },
@@ -111,7 +111,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: 'MessagePack',
     url: 'https://msgpack.org/',
     verdict:
-      'MessagePack fits arbitrary, untyped maps that have no schema at all. As a binary JSON encoding, an array of structs still repeats the string field names inside every element. OmniBuf is 44% smaller (and still 4% smaller even with Field #0 field names turned on, since array field names are only written once) and much faster in both Go and JS.',
+      'MessagePack is handy for arbitrary, untyped maps with no schema at all. Because it is basically binary JSON, an array of structs still repeats every string key on every item. OmniBuf is 44% smaller (and still about 4% smaller with Field #0 names turned on, since array field names only go out once) and way faster in both Go and JS.',
     stats: [
       { label: 'Wire Size', score: 52 },
       { label: 'Encode Speed', score: 15 },
@@ -125,7 +125,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: 'JSON',
     url: 'https://www.json.org/',
     verdict:
-      'JSON is the only format here that works straight in curl and jq with no schema or tooling. Once JSON parsing or payload size becomes a bottleneck, OmniBuf keeps the same Go struct-tag workflow (and defineMessage in TypeScript) at less than half the wire size and a fraction of the CPU time.',
+      'JSON is the only format here that passes the "send a friend a curl example" test with zero extra tooling. Nobody thinks JSON is fast or compact, though. Once parsing CPU or payload size actually starts hurting, OmniBuf keeps the same Go struct-tag workflow (and defineMessage in TypeScript) at less than half the wire size and a fraction of the CPU.',
     stats: [
       { label: 'Wire Size', score: 42 },
       { label: 'Encode Speed', score: 12 },
@@ -139,7 +139,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: 'Apache Avro',
     url: 'https://avro.apache.org/',
     verdict:
-      "Avro is everywhere in Kafka and Spark. Raw Avro strips out all field tags and byte lengths (making it 313 B vs OmniBuf's 366 B), which means you cannot decode a packet or even skip a single field unless the exact writer schema is loaded in memory. Avro container files (OCF) go the other way and embed the full JSON schema in the header (1,359 B).",
+      "Avro is everywhere in Kafka and Spark. Raw Avro drops every field tag and byte length (313 B vs OmniBuf's 366 B), which works fine when a schema registry pins the exact writer schema alongside the stream. Lose that writer schema and you can't even skip a field. Avro container files (OCF) go the opposite direction and stuff the entire JSON schema into the header (1,359 B).",
     stats: [
       { label: 'Wire Size', score: 98 },
       { label: 'Encode Speed', score: 58 },
@@ -153,7 +153,7 @@ export const formatProfiles: Record<string, FormatProfile> = {
     name: 'Apache Parquet',
     url: 'https://parquet.apache.org/',
     verdict:
-      'Parquet is not in the single-message charts; it is a columnar file format meant for batch analytics over thousands of rows, not RPC packets. Even a 1-row Parquet file carries column chunks, page headers, and a multi-kilobyte Thrift footer. Parquet fits event batches in S3 for DuckDB or Spark; OmniBuf fits individual messages over the network.',
+      'Parquet is not in the single-message charts on purpose. It is a columnar file format built for analytics scans over thousands of rows, not RPC packets. Even a 1-row Parquet file carries column chunks, page headers, and a multi-kilobyte Thrift footer. Use Parquet for event batches in S3 heading to DuckDB or Spark; use OmniBuf for messages on the wire.',
     stats: [
       { label: 'Wire Size', score: 15 },
       { label: 'Encode Speed', score: 8 },

@@ -98,14 +98,14 @@ const elixirFaqItems = [
     id: 'elixir-faq-dsl',
     question: 'Why is OmniBuf.Schema as fast as generated code on the BEAM?',
     paragraphs: [
-      '<code>use OmniBuf.Schema</code> expands at compile time into specialized iodata encoders and binary pattern-matching decoders. There is no runtime schema interpretation, so the DSL matches generated plugin modules in both encode and decode throughput.',
+      '<code>use OmniBuf.Schema</code> expands at compile time into specialized iodata encoders and binary pattern-matching decoders. Zero runtime schema interpretation. That means the DSL matches generated plugin modules on both encode and decode throughput.',
     ],
   },
   {
     id: 'elixir-faq-subbinaries',
     question: 'How do Opaque views avoid copying untouched fields in Elixir?',
     paragraphs: [
-      'BEAM binaries support zero-copy sub-binary slicing. <code>PeerUpdate.Opaque</code> records byte spans for untouched fields and reassembles mutated packets as iodata, keeping unmodified nested payloads as references into the original binary.',
+      'The BEAM lets you slice binaries without copying them. <code>PeerUpdate.Opaque</code> tracks byte spans for everything you didn&apos;t touch and returns an iodata list on re-encode, so unmodified sub-messages stay as references into the original binary.',
     ],
   },
   {
@@ -150,7 +150,7 @@ const elixirFaqJsonLd = {
         </span>
       </h1>
 
-      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-7 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
             Pure Elixir library on Hex.pm built for BEAM binary pattern matching and iodata. Define{' '}
@@ -243,7 +243,7 @@ end</code></pre>
           Three ways to use OmniBuf in Elixir.
         </h2>
         <p class="mt-2 text-base sm:text-lg text-ink/75">
-          All three emit identical v1 binaries on Elixir 1.17+ and Erlang/OTP 27+.
+          Same v1 binaries on Elixir 1.17+ and OTP 27+.
         </p>
       </div>
 
@@ -257,9 +257,9 @@ end</code></pre>
               Compile-time OmniBuf.Schema DSL
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Declare numbered fields straight inside an Elixir module with{' '}
-              <code>use OmniBuf.Schema</code>. Macros compile specialized iodata encoders and
-              pattern-matching decoders directly into your module.
+              Put numbered fields right inside an Elixir module with <code>use OmniBuf.Schema</code>
+              . Macros turn that into specialized iodata encoders and pattern-matching decoders at
+              compile time. No runtime schema walking.
             </p>
           </div>
 

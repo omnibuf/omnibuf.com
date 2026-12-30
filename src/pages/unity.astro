@@ -237,7 +237,7 @@ const unityFaqJsonLd = {
         </h2>
         <p class="mt-2 text-base sm:text-lg text-ink/75">
           No external NuGet graph, no runtime reflection, and full wire parity with the{' '}
-          <a href="/spec" class="doc-link">
+          <a href="/spec/v1" class="doc-link">
             OmniBuf v1 wire spec
           </a>
           .
@@ -262,10 +262,10 @@ const unityFaqJsonLd = {
               <code>partial</code>.
             </p>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Generated code runs straight over <code>ReadOnlySpan&lt;byte&gt;</code> with zero
-              reflection emit. It compiles cleanly under IL2CPP on mobile, console, and WebGL builds
-              while sharing the exact same <code>netstandard2.1;net8.0</code> core library with
-              Unity 7 CoreCLR and .NET 8 servers.
+              The emitted code works directly over <code>ReadOnlySpan&lt;byte&gt;</code> with zero
+              reflection emit, so IL2CPP builds for mobile, consoles, and WebGL compile cleanly.
+              That same <code>netstandard2.1;net8.0</code> core library also runs unmodified on
+              Unity 7 CoreCLR and headless .NET 8 servers.
             </p>
           </div>
 
@@ -346,10 +346,9 @@ const unityFaqJsonLd = {
               header hopping in <code>OmniBufOpaque</code>.
             </p>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Reads jump straight past untargeted containers using their byte-length prefixes. Write
-              a new value to a header field and <code>TryMarshal</code> splices the replacement
-              bytes directly into the buffer, keeping untouched submessages and collections
-              byte-for-byte intact.
+              Reads hop straight past untouched containers using their byte-length headers. Update a
+              header field and call <code>TryMarshal</code>: it splices the new bytes right into the
+              buffer and copies every untouched submessage or array verbatim.
             </p>
           </div>
 

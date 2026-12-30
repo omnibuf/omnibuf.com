@@ -112,7 +112,7 @@ const bloodFaqItems = [
     id: 'blood-faq-conformance',
     question: 'How is wire compatibility verified against other languages?',
     paragraphs: [
-      'CI runs 520 cross-language conformance cases via <code>conformance-runner</code> across Linux x86_64 and Linux arm64, along with macOS cross-target codegen verification. The suite covers 1/2/4/9-byte Prefix-Varint encoding, strict UTF-8 rejection via <code>std.bytes.validate_utf8</code>, canonical boolean arrays, <code>MAX_NESTING_DEPTH = 32</code>, and adversarial memory-amplification payloads. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/languages" class="doc-link">language matrix</a> for coverage across all runtimes.',
+      'CI runs 520 cross-language conformance cases via <code>conformance-runner</code> across Linux x86_64 and Linux arm64, along with macOS cross-target codegen verification. The suite covers 1/2/4/9-byte Prefix-Varint encoding, strict UTF-8 rejection via <code>std.bytes.validate_utf8</code>, canonical boolean arrays, <code>MAX_NESTING_DEPTH = 32</code>, and adversarial memory-amplification payloads. See the <a href="/spec/v1" class="doc-link">wire specification</a> and <a href="/languages" class="doc-link">language matrix</a> for coverage across all runtimes.',
     ],
   },
   {
@@ -309,10 +309,10 @@ const bloodFaqJsonLd = {
               Bounded decoding and shared DecodeBudget
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Untrusted network packets never trigger unbounded allocations. Every{' '}
-              <code>Decoder</code>, recursive validator, and blind parser threads one shared{' '}
-              <code>DecodeBudget</code> across nested sub-messages, arrays, and maps, capping total
-              message size, nesting depth, element count, and cumulative heap bytes.
+              Hostile network packets shouldn&apos;t OOM your process. Every <code>Decoder</code>,
+              validator, and blind parser passes around one shared <code>DecodeBudget</code> through
+              nested sub-messages, arrays, and maps, bounding total bytes, nesting depth, element
+              count, and heap allocations before anything grows too big.
             </p>
           </div>
 

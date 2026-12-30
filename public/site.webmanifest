@@ -4,8 +4,8 @@
   "description": "Fast, self-describing binary wire format for Protocol Buffers and native types.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f4f0e6",
-  "theme_color": "#ff4f18",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "icons": [
     {
       "src": "/favicon-32x32.png",

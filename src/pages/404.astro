@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
+import ToolingIcon from '../components/ToolingIcon.astro';
 import { languages, toolingPages } from '../data/languages';
 ---
 
@@ -11,73 +13,64 @@ import { languages, toolingPages } from '../data/languages';
   noindex={true}
 >
   <Navbar currentPage="none" />
-  <main id="main-content" class="py-16 sm:py-24 px-4 sm:px-6 max-w-4xl mx-auto">
-    <div class="os-window p-6 sm:p-10 space-y-8">
+  <main id="main-content" class="py-16 sm:py-24 px-4 sm:px-6 max-w-4xl mx-auto space-y-12">
+    <div class="space-y-4">
+      <h1 class="ob-wordmark text-5xl sm:text-6xl text-[var(--ink)]">
+        404 <span class="text-accent">not found</span>
+      </h1>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7] max-w-[60ch]">
+        that URL doesn&apos;t exist on omnibuf.com. search the docs or jump straight to a section
+        below.
+      </p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-base">
+        <a href="/" class="doc-link-accent">
+          overview &rarr;
+        </a>
+        <button type="button" id="not-found-search" class="doc-link cursor-pointer">
+          search documentation
+        </button>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-10 pt-8 border-t border-[var(--hairline)]">
       <div class="space-y-3">
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Page not <span class="text-accent">found</span>
-        </h1>
-        <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[60ch]">
-          The route you requested does not exist in the OmniBuf documentation or wire specification.
-        </p>
-        <div class="flex flex-wrap gap-2.5 pt-2 text-sm">
-          <a href="/" class="btn-primary px-4 py-2">
-            Overview &rarr;
-          </a>
-          <button type="button" id="not-found-search" class="btn-secondary px-4 py-2">
-            Search documentation
-          </button>
+        <h2 class="text-sm text-[var(--ink-3)]">documentation</h2>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 text-base">
+          <a href="/how-it-works" class="doc-link">how it works</a>
+          <a href="/benchmarks" class="doc-link">benchmarks</a>
+          <a href="/spec/v1" class="doc-link">wire specification</a>
         </div>
       </div>
 
-      <div class="grid sm:grid-cols-2 gap-6 pt-6 border-t border-ink/12">
-        <div class="space-y-2.5">
-          <h2 class="text-xs font-mono font-semibold text-ink/65">Documentation</h2>
-          <div class="flex flex-wrap gap-2 text-sm">
-            <a href="/how-it-works" class="btn-secondary px-3 py-1.5">
-              How It Works
-            </a>
-            <a href="/compare" class="btn-secondary px-3 py-1.5">
-              Compare
-            </a>
-            <a href="/benchmarks" class="btn-secondary px-3 py-1.5">
-              Benchmarks
-            </a>
-            <a href="/spec" class="btn-secondary px-3 py-1.5">
-              Wire Specification
-            </a>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
-          <h2 class="text-xs font-mono font-semibold text-ink/65">Tooling</h2>
-          <div class="flex flex-wrap gap-2 text-sm">
-            <a href="/tooling" class="btn-secondary px-3 py-1.5">
-              Tooling
-            </a>
-            {toolingPages.map((tool) => (
-              <a href={tool.href} class="btn-secondary px-3 py-1.5">
-                {tool.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-2.5 pt-6 border-t border-ink/12">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-mono font-semibold text-ink/65">Languages</h2>
-          <a href="/languages" class="doc-link text-xs font-mono">
-            All {languages.length} runtimes &rarr;
-          </a>
-        </div>
-        <div class="flex flex-wrap gap-2 text-sm">
-          {languages.map((lang) => (
-            <a href={lang.href} class="btn-secondary px-3 py-1.5">
-              {lang.label}
+      <div class="space-y-3">
+        <h2 class="text-sm text-[var(--ink-3)]">
+          <a href="/tooling" class="doc-link text-[var(--ink-2)]">tooling</a>
+        </h2>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+          {toolingPages.map((tool) => (
+            <a href={tool.href} class="rt-link text-sm">
+              <ToolingIcon tool={tool.key} class="w-5 h-5 shrink-0" />
+              <span>{tool.label.toLowerCase()}</span>
             </a>
           ))}
         </div>
+      </div>
+    </div>
+
+    <div class="space-y-4 pt-8 border-t border-[var(--hairline)]">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm text-[var(--ink-3)]">languages &amp; engines</h2>
+        <a href="/languages" class="doc-link-accent text-sm">
+          all {languages.length} runtimes &rarr;
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2.5">
+        {languages.map((lang) => (
+          <a href={lang.href} class="rt-link text-sm">
+            <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
+            <span>{lang.label.toLowerCase()}</span>
+          </a>
+        ))}
       </div>
     </div>
   </main>

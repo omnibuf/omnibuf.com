@@ -1,0 +1,572 @@
+---
+import { languages } from '../data/languages';
+import LanguageIcon from './LanguageIcon.astro';
+
+const total = languages.length;
+const stepDeg = 360 / total; // 18 deg per runtime
+
+// 120 perimeter ticks (every 3 deg): major detent every 18 deg (i % 6 === 0), half-step every 9 deg
+const ticks = Array.from({ length: 120 }, (_, i) => {
+  const deg = i * 3;
+  const rad = (deg * Math.PI) / 180;
+  const isMajor = i % 6 === 0;
+  const isMid = !isMajor && i % 3 === 0;
+  const rOuter = 267;
+  const rInner = isMajor ? 248 : isMid ? 256 : 260;
+  return {
+    x1: (Math.cos(rad) * rInner).toFixed(2),
+    y1: (Math.sin(rad) * rInner).toFixed(2),
+    x2: (Math.cos(rad) * rOuter).toFixed(2),
+    y2: (Math.sin(rad) * rOuter).toFixed(2),
+    isMajor,
+    isMid,
+  };
+});
+
+const dialItems = languages.map((lang, idx) => {
+  const deg = idx * stepDeg;
+  const rel = deg > 180 ? deg - 360 : deg;
+  const absRel = Math.abs(rel);
+  const initialOpacity = absRel < 50 ? Math.max(0, 1 - Math.pow(absRel / 48, 1.55)) : 0;
+  return {
+    idx,
+    key: lang.key,
+    label: lang.shortLabel.toLowerCase(),
+    fullLabel: lang.label.toLowerCase(),
+    href: lang.href,
+    deg,
+    initialOpacity: initialOpacity.toFixed(3),
+  };
+});
+---
+
+<div
+  data-runtime-dial
+  data-items={JSON.stringify(dialItems.map(({ key, label, fullLabel, href }) => ({ key, label, fullLabel, href })))}
+  data-step={stepDeg}
+  class="relative hidden lg:flex items-center justify-end w-full h-[380px] select-none"
+  aria-label="Interactive supported runtimes combination dial"
+>
+  <!-- Signal Orange Mechanical Index Pointer -->
+  <div
+    data-dial-pointer
+    class="relative z-30 shrink-0 flex items-center -mr-1.5 transition-transform duration-75"
+    aria-hidden="true"
+  >
+    <svg width="28" height="20" viewBox="0 0 28 20" fill="none">
+      <line x1="0" y1="10" x2="12" y2="10" stroke="var(--accent-bar)" stroke-width="1.6" />
+      <polygon points="11,3.5 27,10 11,16.5" fill="var(--accent-bar)" />
+    </svg>
+  </div>
+
+  <!-- Oversized Sweeping Combination-Lock Arc (fades off at top, bottom & right) -->
+  <div
+    data-dial-viewport
+    class="dial-viewport relative w-[264px] xl:w-[288px] h-[380px] overflow-hidden shrink-0"
+  >
+    <!-- Soft edge fades so the oversized wheel dissolves organically -->
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-24 z-20"
+      style="background: linear-gradient(to bottom, var(--ground) 14%, transparent 100%);"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-20"
+      style="background: linear-gradient(to top, var(--ground) 14%, transparent 100%);"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-y-0 right-0 w-16 z-20"
+      style="background: linear-gradient(to left, var(--ground) 10%, transparent 100%);"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Stationary Viewing-Window Rectangle Framing the Active Runtime -->
+    <div
+      class="pointer-events-none absolute left-[32px] top-1/2 -translate-y-1/2 w-[160px] h-[42px] border border-[var(--accent)] rounded-[2px] z-10"
+      style="box-shadow: inset 0 0 0 1px var(--accent-soft);"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Wheel Pivot (off-canvas to the right so only a bold sweeping arc enters view) -->
+    <div
+      data-dial-wheel
+      class="absolute left-[276px] top-[190px] w-0 h-0 will-change-transform"
+    >
+      <!-- Engraved Oversized Combination-Lock Wheel (R = 268px) -->
+      <svg
+        width="552"
+        height="552"
+        viewBox="-276 -276 552 552"
+        class="absolute -left-[276px] -top-[276px] pointer-events-none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="0"
+          cy="0"
+          r="268"
+          fill="var(--bg-surface)"
+          stroke="var(--border-strong)"
+          stroke-width="1.35"
+        />
+        <circle
+          cx="0"
+          cy="0"
+          r="246"
+          fill="none"
+          stroke="var(--hairline)"
+          stroke-width="1"
+        />
+
+        {ticks.map((t) => (
+          <line
+            x1={t.x1}
+            y1={t.y1}
+            x2={t.x2}
+            y2={t.y2}
+            stroke={
+              t.isMajor ? 'var(--ink-2)' : t.isMid ? 'var(--border-strong)' : 'var(--hairline)'
+            }
+            stroke-width={t.isMajor ? '1.65' : t.isMid ? '1.15' : '0.9'}
+          />
+        ))}
+
+        <!-- Inner Concentric Drafting Rings -->
+        <circle
+          cx="0"
+          cy="0"
+          r="84"
+          fill="var(--ground)"
+          stroke="var(--hairline)"
+          stroke-width="1"
+        />
+        <circle
+          cx="0"
+          cy="0"
+          r="72"
+          fill="none"
+          stroke="var(--hairline)"
+          stroke-width="1"
+          stroke-dasharray="4 4"
+        />
+      </svg>
+
+      <!-- 20 Radial Runtime Spokes along the oversized arc -->
+      {dialItems.map((item) => (
+        <button
+          type="button"
+          data-dial-spoke={item.idx}
+          data-active={item.idx === 0 ? 'true' : 'false'}
+          aria-label={
+            item.idx === 0
+              ? `Open ${item.fullLabel} documentation`
+              : `Rotate dial to ${item.fullLabel}`
+          }
+          style={`transform: rotate(${item.deg}deg); opacity: ${item.initialOpacity};`}
+          class="dial-spoke group"
+        >
+          <span class="dial-spoke-icon">
+            <LanguageIcon lang={item.key} class="w-5 h-5 shrink-0" />
+          </span>
+          <span class="dial-spoke-label truncate py-0.5">{item.label}</span>
+          <span class="dial-spoke-arrow" aria-hidden="true">
+            &rarr;
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .dial-viewport {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .dial-viewport.dial-dragging,
+  .dial-viewport.dial-dragging * {
+    cursor: grabbing !important;
+  }
+
+  .dial-spoke {
+    position: absolute;
+    right: 92px;
+    top: -19px;
+    width: 146px;
+    height: 38px;
+    transform-origin: calc(100% + 92px) 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      color 140ms ease,
+      opacity 120ms linear;
+  }
+
+  .dial-spoke:hover {
+    color: var(--ink);
+  }
+
+  .dial-spoke:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .dial-spoke[data-active='true'] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .dial-spoke-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink-3);
+    transition: color 140ms ease;
+  }
+
+  .dial-spoke:hover .dial-spoke-icon {
+    color: var(--ink);
+  }
+
+  .dial-spoke[data-active='true'] .dial-spoke-icon {
+    color: var(--accent);
+  }
+
+  .dial-spoke-arrow {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-2px);
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease;
+  }
+
+  .dial-spoke[data-active='true'] .dial-spoke-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .dial-spoke[data-active='true']:hover .dial-spoke-arrow {
+    transform: translateX(2px);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-runtime-dial]').forEach((root) => {
+    const rawItems = root.getAttribute('data-items');
+    const stepDeg = Number(root.getAttribute('data-step')) || 18;
+    const wheel = root.querySelector<HTMLElement>('[data-dial-wheel]');
+    const viewport = root.querySelector<HTMLElement>('[data-dial-viewport]');
+    const pointer = root.querySelector<HTMLElement>('[data-dial-pointer]');
+    const spokes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dial-spoke]'));
+
+    if (!rawItems || !wheel || spokes.length === 0) return;
+
+    interface DialItem {
+      key: string;
+      label: string;
+      fullLabel: string;
+      href: string;
+    }
+
+    const items = JSON.parse(rawItems) as DialItem[];
+    const count = items.length;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    let targetStep = 0; // Unwrapped integer notch index
+    let currentAngle = 0; // Degrees (wheel rotation = -step * stepDeg)
+    let velocity = 0; // Deg/sec
+    let rafId: number | null = null;
+    let lastTime = 0;
+    let paused = false;
+    let isDragging = false;
+    let pointerDown = false;
+    let activePointerId: number | null = null;
+    let startClientX = 0;
+    let startClientY = 0;
+    let lastPointerAngle = 0;
+    let lastMoveTime = 0;
+    let suppressNextClick = false;
+    let lastTickNotch = 0;
+    let pointerKickTimeout: number | undefined;
+
+    function mod(n: number, m: number): number {
+      return ((n % m) + m) % m;
+    }
+
+    function shortestAngleDelta(nextDeg: number, prevDeg: number): number {
+      let d = nextDeg - prevDeg;
+      while (d > 180) d -= 360;
+      while (d < -180) d += 360;
+      return d;
+    }
+
+    function pointerAngleDeg(clientX: number, clientY: number): number {
+      const rect = wheel!.getBoundingClientRect();
+      return (Math.atan2(clientY - rect.top, clientX - rect.left) * 180) / Math.PI;
+    }
+
+    function kickPointer(dir: number) {
+      if (!pointer || reducedMotion) return;
+      pointer.style.transform = `translateX(2px) rotate(${dir > 0 ? -5 : 5}deg)`;
+      window.clearTimeout(pointerKickTimeout);
+      pointerKickTimeout = window.setTimeout(() => {
+        pointer.style.transform = '';
+      }, 90);
+    }
+
+    function updateActiveSpoke(stepIndex: number) {
+      const idx = mod(stepIndex, count);
+      spokes.forEach((el, i) => {
+        const isActive = i === idx;
+        el.setAttribute('data-active', isActive ? 'true' : 'false');
+        el.setAttribute(
+          'aria-label',
+          isActive
+            ? `Open ${items[i].fullLabel} documentation`
+            : `Rotate dial to ${items[i].fullLabel}`,
+        );
+      });
+    }
+
+    function applyVisualAngle(angleDeg: number) {
+      wheel!.style.transform = `rotate(${angleDeg.toFixed(3)}deg)`;
+
+      // Fade spokes smoothly as they curve out of the top/bottom viewport arc
+      for (let i = 0; i < count; i++) {
+        let rel = (i * stepDeg + angleDeg) % 360;
+        if (rel > 180) rel -= 360;
+        if (rel < -180) rel += 360;
+        const absRel = Math.abs(rel);
+        const opacity = absRel < 50 ? Math.max(0, 1 - Math.pow(absRel / 48, 1.55)) : 0;
+        const spoke = spokes[i];
+        spoke.style.opacity = opacity.toFixed(3);
+        spoke.style.pointerEvents = absRel < 40 ? 'auto' : 'none';
+      }
+    }
+
+    function tickSpring(now: number) {
+      const dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 0.016;
+      lastTime = now;
+
+      const targetAngle = -targetStep * stepDeg;
+
+      // Underdamped harmonic spring: snaps into place, overshoots, and jiggles before settling
+      const stiffness = 230;
+      const damping = 9.2;
+      const displacement = targetAngle - currentAngle;
+      const accel = displacement * stiffness - velocity * damping;
+      velocity += accel * dt;
+      currentAngle += velocity * dt;
+
+      // Mechanical ratchet click kick when passing notch boundaries
+      const passedNotch = Math.round(-currentAngle / stepDeg);
+      if (passedNotch !== lastTickNotch) {
+        kickPointer(passedNotch - lastTickNotch);
+        lastTickNotch = passedNotch;
+      }
+
+      if (Math.abs(displacement) < 0.04 && Math.abs(velocity) < 0.12) {
+        currentAngle = targetAngle;
+        velocity = 0;
+        applyVisualAngle(currentAngle);
+        rafId = null;
+        lastTime = 0;
+        return;
+      }
+
+      applyVisualAngle(currentAngle);
+      rafId = window.requestAnimationFrame(tickSpring);
+    }
+
+    function moveToStep(nextStep: number) {
+      targetStep = nextStep;
+      updateActiveSpoke(targetStep);
+      if (reducedMotion) {
+        currentAngle = -targetStep * stepDeg;
+        velocity = 0;
+        applyVisualAngle(currentAngle);
+        return;
+      }
+      if (rafId === null) {
+        lastTime = 0;
+        rafId = window.requestAnimationFrame(tickSpring);
+      }
+    }
+
+    function spinToIndex(idx: number) {
+      const curIdx = mod(targetStep, count);
+      if (idx === curIdx) {
+        window.location.href = items[idx].href;
+        return;
+      }
+      let delta = idx - curIdx;
+      if (delta > count / 2) delta -= count;
+      if (delta < -count / 2) delta += count;
+      moveToStep(targetStep + delta);
+    }
+
+    spokes.forEach((btn, idx) => {
+      btn.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          e.preventDefault();
+          return;
+        }
+        spinToIndex(idx);
+      });
+    });
+
+    // Click-and-drag rotation with live detent clicks and momentum settle
+    viewport?.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      pointerDown = true;
+      isDragging = false;
+      suppressNextClick = false;
+      activePointerId = e.pointerId;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      lastPointerAngle = pointerAngleDeg(e.clientX, e.clientY);
+      lastMoveTime = performance.now();
+
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+        lastTime = 0;
+      }
+      velocity = 0;
+    });
+
+    viewport?.addEventListener('pointermove', (e) => {
+      if (!pointerDown || e.pointerId !== activePointerId) return;
+
+      if (!isDragging) {
+        const dist = Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
+        if (dist < 4) return;
+        isDragging = true;
+        viewport.classList.add('dial-dragging');
+        try {
+          viewport.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if capture is unsupported
+        }
+        lastPointerAngle = pointerAngleDeg(e.clientX, e.clientY);
+        lastMoveTime = performance.now();
+        return;
+      }
+
+      const now = performance.now();
+      const dt = Math.max(0.004, (now - lastMoveTime) / 1000);
+      const nextPtrAngle = pointerAngleDeg(e.clientX, e.clientY);
+      const dAngle = shortestAngleDelta(nextPtrAngle, lastPointerAngle);
+
+      currentAngle += dAngle;
+      const instantVel = dAngle / dt;
+      velocity = velocity * 0.55 + instantVel * 0.45;
+      lastPointerAngle = nextPtrAngle;
+      lastMoveTime = now;
+
+      const passedNotch = Math.round(-currentAngle / stepDeg);
+      if (passedNotch !== lastTickNotch) {
+        kickPointer(passedNotch - lastTickNotch);
+        lastTickNotch = passedNotch;
+        updateActiveSpoke(passedNotch);
+      }
+
+      applyVisualAngle(currentAngle);
+    });
+
+    function finishDrag(e: PointerEvent) {
+      if (!pointerDown || e.pointerId !== activePointerId) return;
+      pointerDown = false;
+      activePointerId = null;
+
+      if (isDragging) {
+        isDragging = false;
+        suppressNextClick = true;
+        viewport?.classList.remove('dial-dragging');
+        try {
+          if (viewport?.hasPointerCapture(e.pointerId)) {
+            viewport.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+
+        // Clamp flick velocity and snap to nearest detent with spring jiggle
+        velocity = Math.max(-520, Math.min(520, velocity));
+        const projectedAngle = currentAngle + velocity * 0.12;
+        targetStep = Math.round(-projectedAngle / stepDeg);
+        updateActiveSpoke(targetStep);
+
+        if (reducedMotion) {
+          currentAngle = -targetStep * stepDeg;
+          velocity = 0;
+          applyVisualAngle(currentAngle);
+        } else if (rafId === null) {
+          lastTime = 0;
+          rafId = window.requestAnimationFrame(tickSpring);
+        }
+
+        window.setTimeout(() => {
+          suppressNextClick = false;
+        }, 0);
+      }
+    }
+
+    viewport?.addEventListener('pointerup', finishDrag);
+    viewport?.addEventListener('pointercancel', finishDrag);
+
+    // Mouse-wheel tick interaction directly on the dial arc
+    let wheelCooldown = 0;
+    viewport?.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now - wheelCooldown < 110) return;
+        wheelCooldown = now;
+        moveToStep(targetStep + (e.deltaY > 0 ? 1 : -1));
+      },
+      { passive: false },
+    );
+
+    root.addEventListener('pointerenter', () => {
+      paused = true;
+    });
+    root.addEventListener('pointerleave', () => {
+      paused = false;
+    });
+    root.addEventListener('focusin', () => {
+      paused = true;
+    });
+    root.addEventListener('focusout', () => {
+      paused = false;
+    });
+
+    // Initial render
+    updateActiveSpoke(0);
+    applyVisualAngle(0);
+
+    // Periodic combination-lock tick
+    if (!reducedMotion) {
+      window.setInterval(() => {
+        if (paused || isDragging || pointerDown || document.hidden) return;
+        moveToStep(targetStep + 1);
+      }, 2400);
+    }
+  });
+</script>

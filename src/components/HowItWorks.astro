@@ -30,13 +30,13 @@ const nodeSchemaCode = `message Node {
         </h3>
         <!-- prettier-ignore -->
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          LEB128 varints in Protobuf put a continuation bit on every byte, forcing decoders to check one byte at a time until a <code>0</code> MSB appears. Prefix-Varints put the width bits at the bottom of the first byte. One <a href="https://en.wikipedia.org/wiki/Find_first_set" target="_blank" rel="noopener noreferrer" class="doc-link"><code>TZCNT</code></a> instruction gives the byte width (1, 2, 4, or 9 bytes), followed by a single little-endian word load and right shift. Signed integers use <a href="https://protobuf.dev/programming-guides/encoding/#signed-ints" target="_blank" rel="noopener noreferrer" class="doc-link">ZigZag mapping</a> (<code>WireSint = 1</code>).
+          Protobuf&apos;s LEB128 varints stick a continuation bit on every single byte, so decoders have to loop byte-by-byte until a <code>0</code> MSB turns up. That made sense in 2001, not so much on modern CPUs. Prefix-Varints move the width bits to the bottom of the first byte. One <a href="https://en.wikipedia.org/wiki/Find_first_set" target="_blank" rel="noopener noreferrer" class="doc-link"><code>TZCNT</code></a> instruction gives the byte width (1, 2, 4, or 9 bytes), and then you do one little-endian word load and a right shift. Signed integers use <a href="https://protobuf.dev/programming-guides/encoding/#signed-ints" target="_blank" rel="noopener noreferrer" class="doc-link">ZigZag mapping</a> (<code>WireSint = 1</code>).
         </p>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          Only four widths exist: 1, 2, 4, and 9 bytes. Numbers that would take 3, 5, 6, 7, or 8
-          bytes in LEB128 round up to the next CPU word size (8, 16, 32, or 64-bit load), and
-          unsigned values at or above <code>2^29</code> (<code>536,870,912</code>) take 9 bytes.
-          64-bit timestamps and random IDs fit better in 8-byte <code>fixed64</code> (
+          There are only four widths: 1, 2, 4, and 9 bytes. Values that would land on 3, 5, 6, 7, or
+          8 bytes in LEB128 round up to the next CPU word size (8-, 16-, 32-, or 64-bit load), and
+          anything at or above <code>2^29</code> (<code>536,870,912</code>) takes 9 bytes. For
+          64-bit timestamps or random IDs, just use 8-byte <code>fixed64</code> (
           <code>WireFixed64 = 5</code>).
         </p>
       </div>
@@ -129,19 +129,17 @@ const nodeSchemaCode = `message Node {
           Encode in one pass with 2-byte length slots
         </h3>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          Protobuf forbids overlong varints: lengths under 128 must use 1 byte, and lengths from 128
-          to 16,383 must use 2 bytes. A Protobuf encoder has to walk the entire sub-message tree
-          first just to compute byte sizes before writing anything. OmniBuf permits non-minimal
-          Prefix-Varint widths. The encoder reserves a 2-byte length slot (<code>00 00</code>),
-          writes the child fields forward into the output buffer, and patches{' '}
-          <code>LE16((byteLen &lt;&lt; 2) | 2)</code> into those two bytes when the sub-message
-          finishes.
+          Protobuf requires canonical minimal varints: lengths under 128 have to use 1 byte, and
+          lengths up to 16,383 have to use 2. That forces a Protobuf encoder to walk the whole
+          sub-message tree upfront just to calculate sizes before writing a single byte. OmniBuf
+          allows non-minimal Prefix-Varint widths. The encoder leaves a 2-byte length slot (
+          <code>00 00</code>), writes the child fields forward, and backfills{' '}
+          <code>LE16((byteLen &lt;&lt; 2) | 2)</code> once the sub-message is done.
         </p>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          Sub-messages under 128 bytes pay 1 extra header byte for that 2-byte reservation (~7%
-          larger on the <code>PeerUpdate</code> benchmark packet). Sub-messages that grow past
-          16,383 bytes shift their written body right by 2 bytes (<code>memmove</code>) and patch a
-          4-byte length header.
+          Small sub-messages under 128 bytes spend 1 extra header byte for that 2-byte slot (roughly
+          7% larger on <code>PeerUpdate</code>). Anything that grows past 16,383 bytes shifts its
+          body right by 2 bytes with <code>memmove</code> and writes a 4-byte length header.
         </p>
       </div>
       <div class="lg:col-span-6 min-w-0 space-y-3">
@@ -205,19 +203,20 @@ const nodeSchemaCode = `message Node {
           Native map wire type
         </h3>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[75ch]">
-          Protobuf has no dedicated wire type for maps. A declaration such as{' '}
-          <code>map&lt;string, uint64&gt; counters = 1</code> compiles down to a repeated
-          sub-message (<code>repeated CountersEntry</code>). Every key-value pair gets wrapped in 4
-          extra bytes of field tags and sub-message lengths (<code>0a 05</code>, <code>0a</code>,{' '}
-          <code>10</code>), and the decoder has to parse a sub-message for every entry in the map.
+          Protobuf maps are secretly lists. Write{' '}
+          <code>map&lt;string, uint64&gt; counters = 1</code> and the compiler lowers it to a
+          repeated sub-message (<code>repeated CountersEntry</code>). Every single entry gets
+          wrapped in 4 bytes of field tags and sub-message lengths (<code>0a 05</code>,{' '}
+          <code>0a</code>, <code>10</code>), which means the decoder parses a tiny sub-message for
+          every key-value pair. Annoying.
         </p>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[75ch]">
-          OmniBuf has a dedicated map wire type (<code>WireMap = 14</code>). It writes the key and
-          value types once in a 2-byte header (<code>0A 00</code> for <code>WireString</code> and{' '}
+          OmniBuf gives maps their own wire type (<code>WireMap = 14</code>). The key and value
+          types go out once in a 2-byte header (<code>0A 00</code> for <code>WireString</code> and{' '}
           <code>WireUint</code>), followed by the entry count and raw <code>[Key][Value]</code>{' '}
-          pairs back-to-back. Decoders pre-size the map from that count and read keys and values
-          straight through. Each entry in this example takes <strong>3 bytes instead of 7</strong>,
-          dropping a 10-entry map from 70 bytes to 36.
+          pairs back-to-back. Decoders pre-size the map from that count and read straight through.
+          In this example, each entry drops from 7 bytes to <strong>3 bytes</strong>, shrinking a
+          10-entry map from 70 bytes down to 36.
         </p>
       </div>
 
@@ -610,14 +609,13 @@ const nodeSchemaCode = `message Node {
             Skip fields by jumping their byte length
           </h3>
           <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-            Every field header tells the reader how many bytes follow. Booleans take <code>0</code>{' '}
-            value bytes, fixed numbers take <code>4</code> or <code>8</code>, Prefix-Varints put
-            their width (<code>1</code>, <code>2</code>, <code>4</code>, or <code>9</code> bytes) in
-            the first byte, and containers start with their <code>byteLen</code>. To skip a field,
-            the reader just adds that length to the buffer offset (<code>pos += byteLen</code>). The
-            reader still steps through earlier field headers in the message to find a tag, so it
-            isn't an <code>O(1)</code> offset table like FlatBuffers, but each hop is one addition,
-            not a byte-by-byte varint loop.
+            Every field header tells you how many bytes come next. Booleans take <code>0</code>{' '}
+            bytes, fixed numbers take <code>4</code> or <code>8</code>, Prefix-Varints encode their
+            width (<code>1</code>, <code>2</code>, <code>4</code>, or <code>9</code> bytes) right in
+            the first byte, and containers open with their <code>byteLen</code>. To skip a field,
+            you just add that length to the offset (<code>pos += byteLen</code>). You still step
+            through earlier headers to find a tag (so it&apos;s not an <code>O(1)</code> offset
+            table like FlatBuffers), but each hop is one addition, not a byte-by-byte varint loop.
           </p>
         </div>
         <div class="lg:col-span-6 min-w-0">
@@ -662,10 +660,10 @@ const nodeSchemaCode = `message Node {
         </div>
         <div class="lg:col-span-7 space-y-3 min-w-0">
           <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-            Suppose a reader wants <code>city</code> and needs to skip <code>id</code> and{' '}
-            <code>active</code>. Protobuf has to inspect <strong>every byte</strong> of the tag and
-            integer varints to find where they end. OmniBuf reads the width from the first byte and
-            jumps straight to the next header.
+            Say you only want <code>city</code> and need to get past <code>id</code> and{' '}
+            <code>active</code>. Protobuf has to check <strong>every byte</strong> of the tag and
+            integer varints just to figure out where they end. OmniBuf grabs the width off the first
+            byte and jumps straight to the next header.
           </p>
           <!-- Simple Color Key -->
           <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-mono pt-1">

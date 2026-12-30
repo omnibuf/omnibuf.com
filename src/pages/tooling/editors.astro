@@ -73,10 +73,10 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
         </div>
 
         <p class="text-sm sm:text-base text-ink/85 leading-relaxed max-w-[65ch]">
-          Custom editor for <code>*.obuf</code> files with syntax-highlighted JSON editing, Split
-          and 16-byte Hex views, live reload on disk changes, and optional{' '}
-          <code>FileDescriptorSet</code> schema settings. Invalid JSON blocks save so the underlying
-          binary file stays intact.
+          Opens <code>*.obuf</code> files in a custom editor with syntax-highlighted JSON, a Split
+          mode, and a 16-byte Hex view. Disk changes reload live, and you can point settings at a{' '}
+          <code>FileDescriptorSet</code> schema when you want names on compact packets. Broken JSON
+          blocks saving so you don&apos;t clobber the binary file by accident.
         </p>
 
         <div class="bg-ink text-paper rounded-lg border border-ink/15 overflow-hidden">
@@ -140,8 +140,8 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
             />
           </a>
           <figcaption class="text-xs text-ink/65">
-            VS Code custom editor in Split mode: editable JSON on the left, live 16-byte hex dump on
-            the right. Click image to view full size.
+            Split mode in VS Code: editable JSON on the left, live 16-byte hex dump on the right.
+            Click for full size.
           </figcaption>
         </figure>
       </div>
@@ -239,8 +239,8 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
             />
           </a>
           <figcaption class="text-xs text-ink/65">
-            <code>:OmnibufSplit</code> opening the decoded JSON buffer alongside a read-only{' '}
-            <code>xxd</code> hex view. Click image to view full size.
+            <code>:OmnibufSplit</code> puts the decoded JSON next to a read-only xxd hex buffer.
+            Click for full size.
           </figcaption>
         </figure>
       </div>

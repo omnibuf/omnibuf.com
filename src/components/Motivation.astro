@@ -1,509 +1,578 @@
 ---
-import { Code } from 'astro:components';
-import BenchmarkDiagram from './BenchmarkDiagram.astro';
 import WireLens from './WireLens.astro';
-import { languageBenchmarkList, type BenchmarkRow } from '../data/benchmarks';
+import { languageBenchmarkList } from '../data/benchmarks';
 
-function formatComparison(
-  competitorVal: number,
-  omniVal: number,
-): { multiple: string; direction: 'faster' | 'slower'; faster: boolean } {
-  if (omniVal <= 0 || competitorVal === omniVal) {
-    return { multiple: '1.0x', direction: 'faster', faster: true };
-  }
-  if (competitorVal > omniVal) {
-    const ratio = competitorVal / omniVal;
-    return {
-      multiple: ratio >= 10 ? `${Math.round(ratio)}x` : `${ratio.toFixed(1)}x`,
-      direction: 'faster',
-      faster: true,
-    };
-  }
-  const ratio = omniVal / competitorVal;
-  return {
-    multiple: ratio >= 10 ? `${Math.round(ratio)}x` : `${ratio.toFixed(1)}x`,
-    direction: 'slower',
-    faster: false,
-  };
-}
+const featuredKeys = ['go', 'rs', 'es', 'cpp', 'zig', 'blood', 'py'] as const;
 
-function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
-  const candidates = rows.filter(
-    (r) =>
-      !(r.baseline || r.highlight) &&
-      /protobuf|buffa|prost|nanopb|swiftprotobuf|elixir-protobuf|package:protobuf/i.test(r.name) &&
-      !/pure php|vtprotobuf safe/i.test(r.name),
-  );
-  if (candidates.length === 0) return undefined;
-  return (
-    candidates.find((r) =>
-      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
-        r.name,
-      ),
-    ) ?? candidates[0]
-  );
-}
-
-function findPrimaryJson(rows: BenchmarkRow[]): BenchmarkRow | undefined {
-  const candidates = rows.filter((r) => !(r.baseline || r.highlight) && /json|jason/i.test(r.name));
-  if (candidates.length === 0) return undefined;
-  return (
-    candidates.find((r) => /^OTP :json/i.test(r.name)) ??
-    candidates.find((r) => !/json\/v2/i.test(r.name)) ??
-    candidates[0]
-  );
-}
-
-function protobufLabelFor(langKey: string): string {
-  if (langKey === 'rs') return 'buffa';
-  if (langKey === 'nano') return 'nanopb';
-  if (langKey === 'es') return 'protobufjs';
-  if (langKey === 'php') return 'ext-protobuf';
-  if (langKey === 'rb') return 'google-protobuf';
-  if (langKey === 'zig') return 'zig-protobuf';
-  if (langKey === 'blood') return 'pkg/proto';
-  if (langKey === 'gamemaker') return 'protobuf-c';
-  if (langKey === 'godot') return 'godobuf';
-  if (langKey === 'luau') return 'protoc-gen-luau';
-  if (langKey === 'unreal') return 'libprotobuf';
-  return 'Protobuf';
-}
-
-function prepareAbbreviatedBars(rows: BenchmarkRow[]) {
-  const maxVal = Math.max(...rows.map((r) => r.val), 1);
-  return rows.map((r) => ({
-    name: r.name,
-    isOmni: Boolean(r.baseline || r.highlight),
-    pct: Math.max(3, Math.min(100, (r.val / maxVal) * 100)).toFixed(1),
-  }));
-}
-
-interface ComparisonStat {
-  multiple: string;
-  direction: 'faster' | 'slower';
-  faster: boolean;
-  label: string;
-}
-
-function buildComparisonStats(langKey: string, rows: BenchmarkRow[]): ComparisonStat[] {
-  const omni = rows.find((r) => r.baseline || r.highlight) ?? rows[0];
-  if (!omni) return [];
-  const stats: ComparisonStat[] = [];
-  const proto = findPrimaryProtobuf(rows);
-  if (proto) {
-    stats.push({
-      ...formatComparison(proto.val, omni.val),
-      label: protobufLabelFor(langKey),
-    });
-  }
-  const json = findPrimaryJson(rows);
-  if (json) {
-    stats.push({
-      ...formatComparison(json.val, omni.val),
-      label: 'JSON',
-    });
-  }
-  return stats;
-}
-
-const benchmarkPreviews = languageBenchmarkList.map((suite) => {
-  const encodeBars = prepareAbbreviatedBars(suite.butterflyEncodeRows);
-  const decodeBars = prepareAbbreviatedBars(suite.butterflyDecodeRows);
-  const rowCount = Math.max(encodeBars.length, decodeBars.length);
-  const pairedRows = Array.from({ length: rowCount }, (_, i) => ({
-    encode: encodeBars[i] ?? null,
-    decode: decodeBars[i] ?? null,
-  }));
-  const encodeStats = buildComparisonStats(suite.key, suite.butterflyEncodeRows);
-  const decodeStats = buildComparisonStats(suite.key, suite.butterflyDecodeRows);
-  const encAria = encodeStats.map((s) => `${s.multiple} ${s.direction} than ${s.label}`).join(', ');
-  const decAria = decodeStats.map((s) => `${s.multiple} ${s.direction} than ${s.label}`).join(', ');
-  return {
+const featuredSuites = featuredKeys
+  .map((key) => languageBenchmarkList.find((s) => s.key === key))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s))
+  .map((suite) => ({
     key: suite.key,
-    label: suite.label,
     shortLabel: suite.shortLabel,
     href: suite.href,
-    langHref: `/${suite.key}`,
-    pairedRows,
-    encodeStats,
-    decodeStats,
-    ariaLabel: `${suite.label}: decode (${decAria}) and encode (${encAria}).`,
-  };
-});
+    decode: suite.butterflyDecodeRows.slice(0, 5).map((r) => ({
+      name: r.name,
+      val: r.val,
+      omni: Boolean(r.baseline || r.highlight),
+    })),
+    encode: suite.butterflyEncodeRows.slice(0, 5).map((r) => ({
+      name: r.name,
+      val: r.val,
+      omni: Boolean(r.baseline || r.highlight),
+    })),
+  }));
 
-const spliceSnippet = `var view pb.OpaquePeerUpdate
-_ = view.Unmarshal(pkt)
-router := view.GetRouterId() // skips earlier fields by byte length
-view.SetActive(false)        // marks field #3 dirty
-pkt = view.MarshalAppend(nil)`;
-
-const pbAndStructSnippet = `// From .proto
-pkt, _ := omnibuf.Marshal(&pb.Node{Id: 1, City: "FRA"})
-
-// From a plain Go struct
-type Node struct {
-    ID   uint32 \`omnibuf:"1"\`
-    City string \`omnibuf:"2"\`
-}
-pkt, _ := omnibuf.Marshal(&Node{ID: 1, City: "FRA"})`;
-
-const cliSnippet = `brew install omnibuf/tap/omnibuf
-
-# Encode JSON to self-describing OmniBuf bytes
-omnibuf < event.json > event.obuf
-
-# Query binary packets with jq syntax
-omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
+const initialSuite = featuredSuites[0];
+const initialMax = Math.max(...initialSuite.decode.map((r) => r.val), 1);
+const initialOmni = (initialSuite.decode.find((r) => r.omni) ?? initialSuite.decode[0]).val;
+const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
 ---
 
-<section id="motivation" class="pb-14 sm:pb-20 px-4 sm:px-6 max-w-6xl mx-auto">
-  <div class="border-t border-ink/15 divide-y divide-ink/12">
-    <!-- 1. DECODE RAW PACKETS WITH NO SCHEMA -->
-    <WireLens />
+<section id="motivation" class="max-w-6xl mx-auto px-4 sm:px-6">
+  <!-- 1. REALLY FAST (CLEAN HORIZONTAL BENCHMARK BARS) -->
+  <article
+    id="faster-encoding"
+    class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
+    data-home-bench
+    data-suites={JSON.stringify(featuredSuites)}
+  >
+    <div class="space-y-3.5 min-w-0">
+      <h2 class="text-base font-medium text-[var(--ink)]">really fast</h2>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+        single-pass encoding and varints built for real CPUs, not byte-by-byte continuation loops.
+      </p>
+      <div class="pt-1 text-base">
+        <a href="/benchmarks" class="doc-link-accent">
+          all {languageBenchmarkList.length} benchmark results &rarr;
+        </a>
+      </div>
+    </div>
 
-    <!-- 2. FASTER TO ENCODE AND DECODE -->
-    <article
-      id="faster-encoding"
-      class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-    >
-      <div class="lg:col-span-4 space-y-3 min-w-0">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-          Faster to encode and decode
-        </h2>
-        <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
-          Nested messages encode in a single pass via 2-byte backpatched length slots. Prefix-Varint
-          integers decode in one unaligned load with no byte loop, and typed container headers skip
-          repeated per-item tags.
-        </p>
-        <p class="text-xs sm:text-sm text-ink/65 leading-relaxed">
-          Full 11-field <code>PeerUpdate</code> across all {benchmarkPreviews.length} runtimes
-          (Apple M1 Pro). Each cell stacks every tested codec, fastest at top.
-        </p>
-        <div class="pt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm font-mono">
-          <a href="/benchmarks" class="doc-link">
-            All {benchmarkPreviews.length} benchmarks &rarr;
-          </a>
-          <a href="/how-it-works" class="doc-link text-ink/75">
-            How It Works &rarr;
-          </a>
+    <div id="speed" class="min-w-0 scroll-mt-12">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5 mb-6">
+        <div class="flex flex-wrap gap-x-5 gap-y-2" role="tablist" aria-label="Runtime">
+          {featuredSuites.map((suite, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-home-bench-tab={suite.key}
+              class="ob-tab"
+            >
+              {suite.shortLabel.toLowerCase()}
+            </button>
+          ))}
+        </div>
+        <div class="flex gap-x-5" role="tablist" aria-label="Operation">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-home-bench-op="decode"
+            class="ob-tab"
+          >
+            decode
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-home-bench-op="encode"
+            class="ob-tab"
+          >
+            encode
+          </button>
         </div>
       </div>
 
-      <!-- 20-Runtime Open Benchmark Proof Matrix -->
-      <div id="speed" class="lg:col-span-8 min-w-0 scroll-mt-16 space-y-3" data-home-bench>
-        <!-- Open Key Bar -->
-        <div class="pb-2 border-b border-ink/15 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
+      <div data-home-bench-list class="space-y-3.5 text-[14.5px] leading-snug">
+        {initialSuite.decode.map((row) => {
+          const pct = Math.max(4, (row.val / initialMax) * 100).toFixed(1);
+          const ratio = row.omni ? '1.0x' : `${(row.val / initialOmni).toFixed(1)}x`;
+          return (
+            <div class="grid grid-cols-[minmax(140px,48%)_minmax(0,1fr)_58px] sm:grid-cols-[290px_minmax(0,1fr)_68px] gap-x-4 items-center">
               <span
-                class="inline-block w-3 h-1.5 rounded-[1.5px] bench-bar-omni"
-                aria-hidden="true"
-              ></span>
-              OmniBuf
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-ink/65">
+                class:list={[
+                  row.omni ? 'text-[var(--ink)] font-medium' : 'text-[var(--ink-2)]',
+                ]}
+              >
+                {row.name}
+              </span>
+              <span class="relative h-2.5 flex items-center">
+                <span
+                  class:list={[
+                    'block min-w-[4px] transition-[width] duration-300',
+                    row.omni ? 'h-2 bg-[var(--accent-bar)]' : 'h-1.5 bg-[var(--bar-dim)]',
+                  ]}
+                  style={`width: ${pct}%;${row.omni ? ' filter: url(#ob-stamp);' : ''}`}
+                />
+              </span>
               <span
-                class="inline-block w-3 h-1.5 rounded-[1.5px] bench-bar-competitor opacity-70"
-                aria-hidden="true"
-              ></span>
-              Other formats
-            </span>
+                class:list={[
+                  'text-right tabular-nums',
+                  row.omni ? 'text-accent font-semibold' : 'text-[var(--ink-3)]',
+                ]}
+              >
+                {ratio}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm text-[var(--ink-3)]">
+        <span data-home-bench-note>
+          shorter bar is faster &middot; {(initialWorst.val / initialOmni).toFixed(1)}x faster than{' '}
+          {initialWorst.name}
+        </span>
+        <a data-home-bench-link href={initialSuite.href} class="doc-link-accent">
+          see full {initialSuite.shortLabel.toLowerCase()} benchmarks &rarr;
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2. NO SCHEMA NEEDED (OPTICAL MAGNIFYING GLASS) -->
+  <WireLens />
+
+  <!-- 3. PREFIX-VARINTS (ADJUSTABLE SCRUBBER) -->
+  <article
+    id="prefix-varints"
+    class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
+    data-pv-widget
+  >
+    <div class="space-y-3.5 min-w-0">
+      <h2 class="text-base font-medium text-[var(--ink)]">prefix-varints</h2>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+        the first byte reveals the exact byte width up front so CPUs decode integers in one
+        instruction instead of looping byte by byte.
+      </p>
+      <p class="text-base text-[var(--ink-3)] leading-[1.7]">
+        drag the slider across byte-width boundaries to compare against LEB128.
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-4">
+        <span class="text-base">
+          value = <mark class="ob-stamp" data-pv-val>300</mark>
+        </span>
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-[var(--ink-3)]">
+          <span>jump:</span>
+          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="42" data-pos="82">
+            42
+          </button>
+          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="300" data-pos="256">
+            300
+          </button>
+          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="16384" data-pos="505">
+            16,384
+          </button>
+          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="536870912" data-pos="790">
+            536M
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2 mb-7">
+        <div class="relative h-[34px] flex items-center">
+          <div class="absolute inset-x-0 h-[6px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-[3px] overflow-hidden pointer-events-none">
+            <div data-pv-fill class="h-full bg-[var(--accent-bar)]" style="width: 25.6%"></div>
           </div>
-          <span class="font-mono text-xs text-ink/60">
-            &larr; decode <span class="mx-1 text-ink/35">|</span> encode &rarr;
+          <input
+            type="range"
+            min="0"
+            max="1000"
+            value="256"
+            data-pv-slider
+            aria-label="Adjust integer value"
+            class="obvious-slider"
+          />
+        </div>
+        <div
+          data-pv-ticks
+          class="grid grid-cols-[25%_25%_28%_22%] text-[13px] text-[var(--ink-3)] mt-1 select-none"
+        >
+          <span data-tier="1" class="border-l border-[var(--border-strong)] pl-1.5">1B (&le;127)</span>
+          <span data-tier="2" class="border-l border-[var(--accent)] pl-1.5 text-accent font-medium">
+            2B (&le;16k)
+          </span>
+          <span data-tier="4" class="border-l border-[var(--border-strong)] pl-1.5">4B (&le;536M)</span>
+          <span data-tier="9" class="border-l border-[var(--border-strong)] pl-1.5">9B (&gt;536M)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-[100px_minmax(0,1fr)] gap-x-5 gap-y-2.5 items-baseline">
+        <span class="text-sm text-[var(--ink-3)]">omnibuf</span>
+        <div data-pv-bytes class="flex flex-wrap gap-x-3.5 gap-y-1 tabular-nums">
+          <span class="inline-flex flex-col">
+            <span class="text-accent font-medium">b2</span>
+            <span class="text-[13px] text-[var(--ink-3)]">10110010</span>
+          </span>
+          <span class="inline-flex flex-col">
+            <span class="text-[var(--ink)] font-medium">04</span>
+            <span class="text-[13px] text-[var(--ink-3)]">00000100</span>
           </span>
         </div>
 
-        <!-- 20-Runtime Small-Multiples Butterfly Grid (open hairlines, no outer card) -->
-        <div
-          aria-label="Benchmarks by language"
-          class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-px bg-[var(--border-subtle)] border-b border-ink/15"
-        >
-          {benchmarkPreviews.map((suite, idx) => (
-            <a
-              id={`home-bench-tab-${suite.key}`}
-              href={suite.href}
-              data-home-bench-tab={suite.key}
-              data-active={idx === 0 ? 'true' : 'false'}
-              aria-label={suite.ariaLabel}
-              class="bench-matrix-cell group text-left px-3 py-2.5 flex flex-col justify-start gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] no-underline"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="bench-matrix-lang font-mono text-xs font-semibold text-ink">
-                  {suite.shortLabel}
-                </span>
-                <span
-                  class="bench-matrix-dot w-1.5 h-1.5 rounded-full transition-opacity"
-                  aria-hidden="true"
-                ></span>
-              </div>
+        <span class="text-sm text-[var(--ink-3)]">decode</span>
+        <span data-pv-width class="text-[var(--ink)]">2 bytes &middot; single load (1 trailing zero)</span>
 
-              <!-- Label-free mirrored micro-bars: Decode left | Encode right -->
-              <div class="relative flex flex-col gap-[3px] min-h-[53px]" aria-hidden="true">
-                <span class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-ink/15"></span>
-                {suite.pairedRows.map((pair) => (
-                  <div class="grid grid-cols-2 items-center gap-[5px] h-[5px]">
-                    <div class="flex justify-end items-center h-full">
-                      {pair.decode && (
-                        <span
-                          class:list={[
-                            'block h-full rounded-l-[1.5px] min-w-[4px]',
-                            pair.decode.isOmni
-                              ? 'bench-bar-omni'
-                              : 'bench-bar-competitor opacity-65',
-                          ]}
-                          style={`width: ${pair.decode.pct}%;`}
-                          title={`Decode: ${pair.decode.name}`}
-                        />
-                      )}
-                    </div>
-                    <div class="flex justify-start items-center h-full">
-                      {pair.encode && (
-                        <span
-                          class:list={[
-                            'block h-full rounded-r-[1.5px] min-w-[4px]',
-                            pair.encode.isOmni
-                              ? 'bench-bar-omni'
-                              : 'bench-bar-competitor opacity-65',
-                          ]}
-                          style={`width: ${pair.encode.pct}%;`}
-                          title={`Encode: ${pair.encode.name}`}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </a>
-          ))}
-        </div>
-
-        <!-- Relative Readout Strip for Selected / Hovered Language -->
-        <div class="py-3 border-b border-ink/12">
-          {benchmarkPreviews.map((suite, idx) => (
-            <div
-              id={`home-bench-panel-${suite.key}`}
-              data-home-bench-panel={suite.key}
-              class:list={['space-y-2', idx === 0 ? '' : 'hidden']}
-            >
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <div class="text-sm font-semibold text-ink leading-snug">{suite.label}</div>
-                <div class="flex items-baseline gap-x-4 text-xs font-mono shrink-0">
-                  <a href={suite.langHref} class="doc-link">
-                    {suite.shortLabel} guide
-                  </a>
-                  <a href={suite.href} class="doc-link text-ink/70">
-                    Full benchmarks &rarr;
-                  </a>
-                </div>
-              </div>
-
-              <dl class="grid grid-cols-[4rem_1fr] gap-x-3 gap-y-1 text-xs items-baseline min-w-0">
-                <dt class="font-medium text-ink/60">Decode</dt>
-                <dd class="font-mono tabular-nums text-ink/80 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  {suite.decodeStats.map((stat, statIdx) => (
-                    <>
-                      {statIdx > 0 && (
-                        <span class="text-ink/50 select-none" aria-hidden="true">
-                          &middot;
-                        </span>
-                      )}
-                      <span class="whitespace-nowrap">
-                        <span
-                          class={
-                            statIdx === 0 && stat.faster
-                              ? 'font-semibold text-accent'
-                              : 'font-semibold text-ink'
-                          }
-                        >
-                          {stat.multiple} {stat.direction}
-                        </span>{' '}
-                        <span class="text-ink/70">vs {stat.label}</span>
-                      </span>
-                    </>
-                  ))}
-                </dd>
-
-                <dt class="font-medium text-ink/60">Encode</dt>
-                <dd class="font-mono tabular-nums text-ink/80 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  {suite.encodeStats.map((stat, statIdx) => (
-                    <>
-                      {statIdx > 0 && (
-                        <span class="text-ink/50 select-none" aria-hidden="true">
-                          &middot;
-                        </span>
-                      )}
-                      <span class="whitespace-nowrap">
-                        <span
-                          class={
-                            statIdx === 0 && stat.faster
-                              ? 'font-semibold text-accent'
-                              : 'font-semibold text-ink'
-                          }
-                        >
-                          {stat.multiple} {stat.direction}
-                        </span>{' '}
-                        <span class="text-ink/70">vs {stat.label}</span>
-                      </span>
-                    </>
-                  ))}
-                </dd>
-              </dl>
-            </div>
-          ))}
-        </div>
-
-        <!-- Honest Tradeoffs -->
-        <p class="pt-1 text-xs sm:text-sm text-ink/70 leading-relaxed max-w-[68ch]">
-          Tradeoffs: Protobuf is ~7% smaller on dense messages (341 B vs 366 B on{' '}
-          <code>PeerUpdate</code>). FlatBuffers and Cap'n Proto read single fields from huge buffers
-          faster via offset tables at the cost of larger payloads and builder APIs. Public{' '}
-          <code>curl</code>-friendly APIs still belong on JSON.
-        </p>
+        <span class="text-sm text-[var(--ink-3)]">leb128</span>
+        <span data-pv-leb class="text-[var(--ink-2)]">ac 02 (2 loop steps)</span>
       </div>
-    </article>
+    </div>
+  </article>
 
-    <!-- 3. READ OR EDIT ONE FIELD IN PLACE -->
-    <article
-      id="read-or-splice"
-      class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-    >
-      <div class="lg:col-span-4 space-y-3.5 min-w-0">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-          Read or edit one field in place
-        </h2>
-        <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
-          Every field carries its byte length in the header, so readers jump past untouched fields.
-          Generated <code>Opaque</code> views pull one field or splice a replacement directly into
-          raw wire bytes while copying unknown fields through unchanged.
-        </p>
-        <BenchmarkDiagram kind="splice" class="max-w-[320px] pt-1" />
+  <!-- 4. SPLICE IN PLACE -->
+  <article
+    id="read-or-splice"
+    class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
+  >
+    <div class="space-y-3.5 min-w-0">
+      <h2 class="text-base font-medium text-[var(--ink)]">splice in place</h2>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+        containers declare their byte length up front. jump straight to one field or patch raw wire
+        bytes without decoding the rest.
+      </p>
+      <p class="text-base text-[var(--ink-3)] leading-[1.7]">
+        unknown fields from newer writers pass through untouched.
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <svg
+        class="block w-full max-w-[560px] h-auto mb-6"
+        viewBox="0 0 560 126"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="In-place splice patching one field from C2 02 2B to C2 02 2D while surrounding wire bytes stay untouched"
+      >
+        <text x="0" y="25" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+          before
+        </text>
+        <rect x="64" y="4" width="494" height="34" rx="2" stroke="var(--border-strong)" stroke-width="1" fill="var(--bg-surface)" />
+        <text x="148" y="25" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+          21 04 E0 55 ...
+        </text>
+        <rect x="236" y="10" width="96" height="22" rx="2" stroke="var(--accent)" stroke-width="1.2" fill="var(--accent-soft)" />
+        <text x="284" y="25" text-anchor="middle" fill="var(--ink)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">
+          C2 02 2B
+        </text>
+        <text x="444" y="25" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+          ... 72 02 75 0D 46 52 41
+        </text>
+
+        <line x1="284" y1="42" x2="284" y2="70" stroke="var(--accent)" stroke-width="1.5" />
+        <polygon points="279,68 284,76 289,68" fill="var(--accent)" />
+        <text x="298" y="61" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">
+          patch field in place
+        </text>
+
+        <text x="0" y="102" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+          after
+        </text>
+        <rect x="64" y="81" width="494" height="34" rx="2" stroke="var(--border-strong)" stroke-width="1" fill="var(--bg-surface)" />
+        <text x="148" y="102" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+          21 04 E0 55 ...
+        </text>
+        <rect x="236" y="87" width="96" height="22" rx="2" fill="var(--accent-bar)" />
+        <text x="284" y="102" text-anchor="middle" fill="var(--accent-ink)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">
+          C2 02 2D
+        </text>
+        <text x="444" y="102" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+          ... 72 02 75 0D 46 52 41
+        </text>
+      </svg>
+
+      <pre class="text-[15px] leading-[1.68] text-[var(--ink)] whitespace-pre-wrap overflow-x-auto"><code><span class="text-[var(--ink-2)]">var</span> view pb.OpaquePeerUpdate
+_ = view.Unmarshal(pkt)
+router := view.GetRouterId()   <span class="text-[var(--ink-3)] italic">// hops earlier fields by byte length</span>
+<mark class="ob-stamp">view.SetActive(false)</mark>          <span class="text-[var(--ink-3)] italic">// patches field #3 in place</span>
+pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></pre>
+    </div>
+  </article>
+
+  <!-- 5. PROTO OR STRUCTS (10 LANGUAGES) -->
+  <article
+    id="proto-or-plain-structs"
+    class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
+    data-src-switcher
+  >
+    <div class="space-y-3.5 min-w-0">
+      <h2 class="text-base font-medium text-[var(--ink)]">proto or structs</h2>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+        bring your <code>.proto</code> files with{' '}
+        <a href="https://grpc.io/" target="_blank" rel="noopener noreferrer" class="doc-link">
+          gRPC
+        </a>{' '}
+        and{' '}
+        <a href="https://connectrpc.com/" target="_blank" rel="noopener noreferrer" class="doc-link">
+          Connect
+        </a>
+        , or annotate native types directly.
+      </p>
+      <p class="text-base text-[var(--ink-3)] leading-[1.7]">
+        every target emits the exact same wire bytes.
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <div class="flex flex-wrap gap-x-5 gap-y-2 mb-5" role="tablist" aria-label="Source syntax">
+        <button type="button" role="tab" aria-selected="true" data-src-tab="proto" class="ob-tab">
+          .proto
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="go" class="ob-tab">
+          go
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="ts" class="ob-tab">
+          ts
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="rust" class="ob-tab">
+          rust
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="py" class="ob-tab">
+          python
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="cpp" class="ob-tab">
+          c++
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="java" class="ob-tab">
+          java
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="cs" class="ob-tab">
+          c#
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="zig" class="ob-tab">
+          zig
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-src-tab="blood" class="ob-tab">
+          blood
+        </button>
       </div>
 
-      <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
-        <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-paper/12 text-xs text-paper/60">
-          <span>splice.go</span>
-          <button
-            type="button"
-            data-copy={spliceSnippet}
-            class="copy-snippet-btn px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 text-paper border border-paper/20 rounded transition cursor-pointer"
-          >
-            Copy
-          </button>
-        </div>
-        <Code code={spliceSnippet} lang="go" theme="github-dark" />
-      </div>
-    </article>
+      <pre
+        data-src-code
+        class="text-[15px] leading-[1.68] text-[var(--ink)] whitespace-pre-wrap overflow-x-auto min-h-[7.5rem]"
+      ><code><span class="text-[var(--ink-2)]">message</span> Node &#123;
+  <span class="text-[var(--ink-2)]">uint32</span> id   = <span class="text-accent">1</span>;
+  <span class="text-[var(--ink-2)]">string</span> city = <span class="text-accent">2</span>;
+&#125;
+<span class="text-[var(--ink-3)] italic">// buf generate &rarr; generates codecs for all 20 runtimes</span></code></pre>
 
-    <!-- 4. PROTOBUF + GRPC OR PLAIN STRUCTS -->
-    <article
-      id="proto-or-plain-structs"
-      class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-    >
-      <div class="lg:col-span-4 space-y-3 min-w-0">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-          Use .proto files or plain structs
-        </h2>
-        <!-- prettier-ignore -->
-        <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
-          Drop OmniBuf into <a href="https://grpc.io/" target="_blank" rel="noopener noreferrer" class="doc-link">gRPC</a> or <a href="https://connectrpc.com/" target="_blank" rel="noopener noreferrer" class="doc-link">Connect</a> as a custom codec and keep existing <code>.proto</code> files and service stubs.
-        </p>
-        <!-- prettier-ignore -->
-        <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
-          Or skip <code>.proto</code> entirely. <a href="/go#struct-tags" class="doc-link">Go struct tags</a> (<code>omnibuf:"1"</code>), <a href="/rs" class="doc-link">Rust derive macros</a>, and <a href="/es#define-message" class="doc-link">TypeScript <code>defineMessage</code></a> emit the exact same bytes as <code>buf generate</code>.
-        </p>
+      <div class="mt-4 text-sm text-[var(--ink-3)]">
+        identical wire output (7 B):{' '}
+        <span class="text-[var(--ink)] tracking-[0.08em]">
+          <mark class="ob-stamp">21</mark> 03 <mark class="ob-stamp">55</mark> 07 46 52 41
+        </span>
       </div>
-
-      <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-3.5 overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
-        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-paper/12 text-xs text-paper/60">
-          <span>marshal.go</span>
-          <button
-            type="button"
-            data-copy={pbAndStructSnippet}
-            class="copy-snippet-btn px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 text-paper border border-paper/20 rounded transition cursor-pointer"
-          >
-            Copy
-          </button>
-        </div>
-        <Code code={pbAndStructSnippet} lang="go" theme="github-dark" />
-        <div class="pt-3 border-t border-paper/12 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-paper/60">Identical wire output (7 bytes)</span>
-          <span class="text-acid font-semibold">21 03 55 07 46 52 41</span>
-        </div>
-      </div>
-    </article>
-
-    <!-- 5. CLI, TOOLING & CONFORMANCE -->
-    <article
-      id="tooling-overview"
-      class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-    >
-      <div class="lg:col-span-4 space-y-3 min-w-0">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-          CLI, editors, and conformance
-        </h2>
-        <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
-          All 20 language and game engine runtimes pass the shared conformance suite (Editions
-          2023/2024/2026, malformed inputs, and decode memory budgets), so bytes encoded in Go
-          decode identically in Rust, TypeScript, Zig, Blood, Unity, or Godot.
-        </p>
-        <!-- prettier-ignore -->
-        <p class="text-sm text-ink/75 leading-relaxed">
-          Debug packets with the <a href="/tooling/cli" class="doc-link"><code>omnibuf</code> CLI</a>, <a href="/tooling/editors" class="doc-link">Editor Plugins</a>, <a href="/tooling/devtools" class="doc-link">DevTools</a>, and <a href="/tooling/traffic" class="doc-link">Traffic Inspection</a>.
-        </p>
-      </div>
-
-      <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
-        <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-paper/12 text-xs text-paper/60">
-          <span>terminal</span>
-          <button
-            type="button"
-            data-copy={cliSnippet}
-            class="copy-snippet-btn px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 text-paper border border-paper/20 rounded transition cursor-pointer"
-          >
-            Copy
-          </button>
-        </div>
-        <Code code={cliSnippet} lang="sh" theme="github-dark" />
-      </div>
-    </article>
-  </div>
+    </div>
+  </article>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-home-bench]').forEach((widget) => {
-    const cells = Array.from(widget.querySelectorAll<HTMLElement>('[data-home-bench-tab]'));
-    const panels = Array.from(widget.querySelectorAll<HTMLElement>('[data-home-bench-panel]'));
+  // 1. Horizontal Benchmark Bars
+  document.querySelectorAll<HTMLElement>('[data-home-bench]').forEach((root) => {
+    const raw = root.getAttribute('data-suites');
+    if (!raw) return;
+    interface Row {
+      name: string;
+      val: number;
+      omni: boolean;
+    }
+    interface Suite {
+      key: string;
+      shortLabel: string;
+      href: string;
+      decode: Row[];
+      encode: Row[];
+    }
+    const suites = JSON.parse(raw) as Suite[];
+    const listEl = root.querySelector<HTMLElement>('[data-home-bench-list]');
+    const noteEl = root.querySelector<HTMLElement>('[data-home-bench-note]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-home-bench-link]');
+    const langTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-home-bench-tab]'));
+    const opTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-home-bench-op]'));
 
-    function activate(key: string) {
-      cells.forEach((cell) => {
-        const isActive = cell.getAttribute('data-home-bench-tab') === key;
-        cell.setAttribute('data-active', isActive ? 'true' : 'false');
-      });
-      panels.forEach((panel) => {
-        panel.classList.toggle('hidden', panel.getAttribute('data-home-bench-panel') !== key);
-      });
+    let curLang = suites[0]?.key ?? 'go';
+    let curOp: 'decode' | 'encode' = 'decode';
+
+    function render() {
+      const suite = suites.find((s) => s.key === curLang) ?? suites[0];
+      if (!suite || !listEl) return;
+      const rows = suite[curOp];
+      const maxVal = Math.max(...rows.map((r) => r.val), 1);
+      const omniVal = (rows.find((r) => r.omni) ?? rows[0]).val;
+
+      listEl.innerHTML = rows
+        .map((row) => {
+          const pct = Math.max(4, (row.val / maxVal) * 100).toFixed(1);
+          const ratio = row.omni ? '1.0x' : `${(row.val / omniVal).toFixed(1)}x`;
+          return `
+            <div class="grid grid-cols-[minmax(140px,48%)_minmax(0,1fr)_58px] sm:grid-cols-[290px_minmax(0,1fr)_68px] gap-x-4 items-center">
+              <span class="${row.omni ? 'text-[var(--ink)] font-medium' : 'text-[var(--ink-2)]'}">${row.name}</span>
+              <span class="relative h-2.5 flex items-center">
+                <span class="block min-w-[4px] transition-[width] duration-300 ${row.omni ? 'h-2 bg-[var(--accent-bar)]' : 'h-1.5 bg-[var(--bar-dim)]'}" style="width:${pct}%;${row.omni ? 'filter:url(#ob-stamp);' : ''}"></span>
+              </span>
+              <span class="text-right tabular-nums ${row.omni ? 'text-accent font-semibold' : 'text-[var(--ink-3)]'}">${ratio}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const worst = rows[rows.length - 1];
+      if (noteEl && worst) {
+        noteEl.textContent = `shorter bar is faster · ${(worst.val / omniVal).toFixed(1)}x faster than ${worst.name}`;
+      }
+      if (linkEl) {
+        linkEl.href = suite.href;
+        linkEl.innerHTML = `see full ${suite.shortLabel.toLowerCase()} benchmarks &rarr;`;
+      }
     }
 
-    cells.forEach((cell, idx) => {
-      const key = cell.getAttribute('data-home-bench-tab');
-      cell.addEventListener('pointerenter', () => {
-        if (key) activate(key);
+    langTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        curLang = tab.getAttribute('data-home-bench-tab') || curLang;
+        langTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        render();
       });
-      cell.addEventListener('focus', () => {
-        if (key) activate(key);
+    });
+
+    opTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const op = tab.getAttribute('data-home-bench-op');
+        curOp = op === 'encode' ? 'encode' : 'decode';
+        opTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        render();
       });
-      cell.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const dir = e.key === 'ArrowRight' ? 1 : -1;
-          const next = cells[(idx + dir + cells.length) % cells.length];
-          if (next) {
-            next.focus();
-            const nextKey = next.getAttribute('data-home-bench-tab');
-            if (nextKey) activate(nextKey);
-          }
-        }
+    });
+  });
+
+  // 2. Prefix-Varint Scrubber
+  document.querySelectorAll<HTMLElement>('[data-pv-widget]').forEach((root) => {
+    const slider = root.querySelector<HTMLInputElement>('[data-pv-slider]');
+    const fill = root.querySelector<HTMLElement>('[data-pv-fill]');
+    const valEl = root.querySelector<HTMLElement>('[data-pv-val]');
+    const bytesEl = root.querySelector<HTMLElement>('[data-pv-bytes]');
+    const widthEl = root.querySelector<HTMLElement>('[data-pv-width]');
+    const lebEl = root.querySelector<HTMLElement>('[data-pv-leb]');
+    const ticks = Array.from(root.querySelectorAll<HTMLElement>('[data-pv-ticks] [data-tier]'));
+    const presets = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pv]'));
+
+    if (!slider || !fill || !valEl || !bytesEl || !widthEl || !lebEl) return;
+
+    function encodePV(n: number): number[] {
+      const v = BigInt(n);
+      if (v <= 127n) return [Number((v << 1n) | 1n)];
+      if (v <= 16383n) {
+        const u = (v << 2n) | 2n;
+        return [Number(u & 0xffn), Number((u >> 8n) & 0xffn)];
+      }
+      if (v <= 536870911n) {
+        const u = (v << 3n) | 4n;
+        return [0, 8, 16, 24].map((s) => Number((u >> BigInt(s)) & 0xffn));
+      }
+      const out = [0x00];
+      for (let i = 0; i < 8; i++) out.push(Number((v >> BigInt(i * 8)) & 0xffn));
+      return out;
+    }
+
+    function encodeLeb(n: number): number[] {
+      let v = BigInt(n);
+      const out: number[] = [];
+      do {
+        let b = Number(v & 0x7fn);
+        v >>= 7n;
+        if (v > 0n) b |= 0x80;
+        out.push(b);
+      } while (v > 0n);
+      return out;
+    }
+
+    function sliderToVal(pos: number): number {
+      if (pos <= 250) return Math.round((pos / 250) * 127);
+      if (pos <= 500) return Math.round(128 + ((pos - 250) / 250) * (16383 - 128));
+      if (pos <= 780)
+        return Math.round(16384 + Math.pow((pos - 500) / 280, 2.2) * (536870911 - 16384));
+      return Math.round(536870912 + ((pos - 780) / 220) * 500000000);
+    }
+
+    function renderPV(val: number, pos: number) {
+      valEl!.textContent = val.toLocaleString('en-US');
+      slider!.value = String(pos);
+      fill!.style.width = `${(pos / 10).toFixed(1)}%`;
+      const bytes = encodePV(val);
+      const leb = encodeLeb(val);
+      ticks.forEach((t) => {
+        const active = Number(t.getAttribute('data-tier')) === bytes.length;
+        t.classList.toggle('text-accent', active);
+        t.classList.toggle('font-medium', active);
+        t.classList.toggle('border-[var(--accent)]', active);
+        t.classList.toggle('border-[var(--border-strong)]', !active);
+      });
+      bytesEl!.innerHTML = bytes
+        .map(
+          (b, i) => `
+          <span class="inline-flex flex-col">
+            <span class="${i === 0 ? 'text-accent' : 'text-[var(--ink)]'} font-medium">${b.toString(16).padStart(2, '0')}</span>
+            <span class="text-[13px] text-[var(--ink-3)]">${b.toString(2).padStart(8, '0')}</span>
+          </span>`,
+        )
+        .join('');
+      widthEl!.textContent =
+        bytes.length === 1
+          ? '1 byte · single load (0 trailing zeros)'
+          : bytes.length === 2
+            ? '2 bytes · single load (1 trailing zero)'
+            : bytes.length === 4
+              ? '4 bytes · single load (2 trailing zeros)'
+              : '9 bytes · single 64-bit load (0x00 marker)';
+      lebEl!.textContent = `${leb.map((b) => b.toString(16).padStart(2, '0')).join(' ')} (${leb.length} loop step${leb.length === 1 ? '' : 's'})`;
+    }
+
+    slider.addEventListener('input', () => {
+      const pos = Number(slider.value);
+      renderPV(sliderToVal(pos), pos);
+    });
+
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderPV(Number(btn.getAttribute('data-pv')), Number(btn.getAttribute('data-pos')));
+      });
+    });
+  });
+
+  // 3. Proto or Structs 10-Language Switcher
+  document.querySelectorAll<HTMLElement>('[data-src-switcher]').forEach((root) => {
+    const codeEl = root.querySelector<HTMLElement>('[data-src-code]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-src-tab]'));
+    if (!codeEl) return;
+
+    const k = (s: string) => `<span class="text-[var(--ink-2)]">${s}</span>`;
+    const str = (s: string) => `<span class="text-[var(--code-str)]">${s}</span>`;
+    const c = (s: string) => `<span class="text-[var(--ink-3)] italic">${s}</span>`;
+    const n = (s: string) => `<span class="text-accent">${s}</span>`;
+
+    const snippets: Record<string, string> = {
+      proto: `${k('message')} Node {\n  ${k('uint32')} id   = ${n('1')};\n  ${k('string')} city = ${n('2')};\n}\n${c('// buf generate &rarr; generates codecs for all 20 runtimes')}`,
+      go: `${k('type')} Node ${k('struct')} {\n    ID   ${k('uint32')} ${str('`omnibuf:"1"`')}\n    City ${k('string')} ${str('`omnibuf:"2"`')}\n}\npkt, _ := omnibuf.Marshal(&amp;Node{ID: ${n('1')}, City: ${str('"FRA"')}})`,
+      ts: `${k('const')} Node = defineMessage({\n  id:   { fieldNum: ${n('1')}, type: ${str("'uint32'")} },\n  city: { fieldNum: ${n('2')}, type: ${str("'string'")} },\n});\n${k('const')} pkt = Node.encode({ id: ${n('1')}, city: ${str("'FRA'")} });`,
+      rust: `${c('#[derive(OmniBuf)]')}\n${k('struct')} Node {\n    ${c('#[omnibuf(1)]')} id: ${k('u32')},\n    ${c('#[omnibuf(2)]')} city: String,\n}\n${k('let')} pkt = omnibuf::to_vec(&amp;Node { id: ${n('1')}, city: ${str('"FRA"')}.into() });`,
+      py: `${c('@omnibuf_dataclass')}\n${k('class')} Node:\n    id:   Annotated[int, Field(${n('1')}, ${str('"uint32"')})]\n    city: Annotated[str, Field(${n('2')})]\n\npkt = Node(id=${n('1')}, city=${str('"FRA"')}).marshal()`,
+      cpp: `${k('struct')} Node {\n    ${k('uint32_t')}    id;\n    std::string city;\n};\nOMNIBUF_STRUCT(Node, (${n('1')}, id), (${n('2')}, city))\n${k('auto')} pkt = omnibuf::marshal(Node{${n('1')}, ${str('"FRA"')}});`,
+      java: `${k('public record')} Node(\n    ${c('@OmniField(1)')} ${k('int')} id,\n    ${c('@OmniField(2)')} String city\n) {}\n${k('byte')}[] pkt = OmniBuf.marshal(${k('new')} Node(${n('1')}, ${str('"FRA"')}));`,
+      cs: `${c('[OmniMessage]')}\n${k('public partial struct')} Node {\n    ${c('[OmniField(1)]')} ${k('public uint')} Id;\n    ${c('[OmniField(2)]')} ${k('public string')} City;\n}\n${k('byte')}[] pkt = OmniBuf.Marshal(${k('new')} Node { Id = ${n('1')}, City = ${str('"FRA"')} });`,
+      zig: `${k('const')} Node = ${k('struct')} {\n    id: ${k('u32')},\n    city: []${k('const u8')},\n    ${k('pub const')} omnibuf_fields = .{ .id = ${n('1')}, .city = ${n('2')} };\n};\n${k('const')} pkt = ${k('try')} omnibuf.marshal(alloc, Node{ .id = ${n('1')}, .city = ${str('"FRA"')} });`,
+      blood: `${c('@derive(OmniBuf)')}\n${k('struct')} Node {\n    ${c('@field(1)')} id: ${k('u32')},\n    ${c('@field(2)')} city: ${k('str')},\n}\n${k('let')} pkt = omnibuf.marshal(Node { id: ${n('1')}, city: ${str('"FRA"')} })`,
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-src-tab') || 'proto';
+        tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        codeEl.innerHTML = `<code>${snippets[key] ?? snippets.proto}</code>`;
       });
     });
   });

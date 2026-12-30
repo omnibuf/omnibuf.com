@@ -22,16 +22,16 @@
           Self-describing wire types
         </h3>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          Protobuf only has a 3-bit wire type, so strings, byte slices, sub-messages, maps, and
-          packed arrays all get lumped into <code>Wire Type 2</code>. Fixed 32-bit and 64-bit
-          numbers mix floats with signed and unsigned integers. OmniBuf widens the wire type to 4
-          bits and puts element types on arrays and maps. The{' '}
+          Protobuf only gives itself a 3-bit wire type, so strings, byte slices, sub-messages, maps,
+          and packed arrays all get shoved into <code>Wire Type 2</code>. Fixed 32-bit and 64-bit
+          values blur floats together with signed and unsigned ints too. OmniBuf widens that to 4
+          bits and puts explicit element types on arrays and maps. Hand a raw buffer to the{' '}
           <a href="/tooling/cli" class="doc-link">
             <code>omnibuf</code> CLI
           </a>{' '}
-          and <code>DecodeBlind</code> return the exact numbers, booleans, strings, arrays, and maps
-          straight from a raw buffer. You only need the schema for things that aren't sent on the
-          wire, like enum names, default values, or <code>oneof</code> groupings.
+          or <code>DecodeBlind</code> and you get exact numbers, booleans, strings, arrays, and maps
+          back. You only need a schema for stuff that never hits the wire, like enum names,
+          defaults, or <code>oneof</code> groupings.
         </p>
       </div>
       <div class="lg:col-span-6 space-y-3 font-mono text-sm min-w-0">
@@ -71,21 +71,22 @@
           Optional field names in Field #0
         </h3>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          By default, OmniBuf only writes numeric field IDs to keep packets small. Optional{' '}
-          <code>Field #0</code> (<code>omnibuf.v1.SchemaMeta</code>) writes a field-number-to-name
-          map once at the start of the packet so the wire bytes carry their own string field names.
+          By default, OmniBuf only puts numeric field IDs on the wire to keep packets small. Turn on
+          optional <code>Field #0</code> (<code>omnibuf.v1.SchemaMeta</code>) and the encoder writes
+          a field-number-to-name table once at the top of the packet so the bytes carry their own
+          field names.
         </p>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
-          For arrays and maps of structs, child field names are stored once in{' '}
-          <a href="/spec#sec-8-1" class="doc-link">
+          For arrays and maps of structs, child field names live once in{' '}
+          <a href="/spec/v1#sec-8-1" class="doc-link">
             <code>SchemaMeta.children</code>
           </a>{' '}
-          and inherited by every item in the list. In JSON or MessagePack, an array of 1,000 objects
-          repeats the key strings <code>"router_id"</code> and <code>"latency_ns"</code> 1,000
-          times. OmniBuf writes those strings once in Field #0 and uses compact field numbers inside
-          the elements. Even on our benchmark packet with just 4 <code>Neighbor</code> items, a
-          self-describing OmniBuf packet (630 B) is smaller than MessagePack (656 B) and JSON (803
-          B).
+          and every item inherits them. JSON and MessagePack repeat keys like{' '}
+          <code>&quot;router_id&quot;</code> and <code>&quot;latency_ns&quot;</code> 1,000 times in
+          a 1,000-object array. OmniBuf writes those strings once in Field #0 and uses compact field
+          numbers inside each element. Even with just 4 <code>Neighbor</code> items in our benchmark
+          packet, self-describing OmniBuf (630 B) still comes out smaller than MessagePack (656 B)
+          and JSON (803 B).
         </p>
       </div>
       <div class="lg:col-span-6 font-mono text-xs sm:text-sm min-w-0">

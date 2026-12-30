@@ -1,147 +1,44 @@
 ---
 import {
   benchmarksNavPage,
-  gameEngineRuntimes,
-  languageRuntimes,
+  cliNavPage,
   languagesNavPage,
-  primaryNavPages,
   specNavPage,
-  toolingPages,
 } from '../data/languages';
-
-const linkClass =
-  'text-sm text-ink/75 hover:text-[#FF4F18] hover:underline underline-offset-4 decoration-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18] rounded-sm transition-colors';
 ---
 
-<footer class="border-t border-ink/15 bg-[#FAF8F2] pt-12 pb-8 px-4 sm:px-6 no-print">
-  <div class="max-w-6xl mx-auto">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-      <!-- Brand Lockup -->
-      <div class="lg:col-span-3 space-y-3">
-        <a
-          href="/"
-          class="inline-flex items-center gap-2 font-bold text-base tracking-tight text-ink rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F18]"
-        >
-          <img
-            src="/favicon.svg"
-            alt=""
-            width="24"
-            height="24"
-            class="w-6 h-6 shrink-0"
-            aria-hidden="true"
-          />
-          <span>OmniBuf</span>
-        </a>
-        <p class="text-sm text-ink/75 leading-relaxed max-w-[30ch]">
-          Fast, self-describing binary wire format for <code>.proto</code> schemas and native
-          structs.
-        </p>
-        <div class="font-mono text-xs text-ink/60">Apache-2.0 &middot; v1</div>
-      </div>
-
-      <!-- Navigation Columns -->
-      <div class="lg:col-span-9 grid grid-cols-2 sm:grid-cols-12 gap-x-6 gap-y-8">
-        <div class="order-1 sm:order-1 col-span-1 sm:col-span-2">
-          <div class="text-xs font-semibold text-ink/65 mb-3">Documentation</div>
-          <ul class="space-y-2">
-            {primaryNavPages.map((p) => (
-              <li>
-                <a href={p.href} class={linkClass}>
-                  {p.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href={benchmarksNavPage.href} class={linkClass}>
-                {benchmarksNavPage.label}
-              </a>
-            </li>
-            <li>
-              <a href={specNavPage.href} class={linkClass}>
-                {specNavPage.label}
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="order-3 sm:order-2 col-span-2 sm:col-span-5">
-          <div class="text-xs font-semibold text-ink/65 mb-3">
-            <a
-              href={languagesNavPage.href}
-              class="hover:text-[#FF4F18] hover:underline underline-offset-4 transition-colors"
-            >
-              Languages
-            </a>
-          </div>
-          <ul class="grid grid-cols-3 gap-x-4 gap-y-2">
-            {languageRuntimes.map((lang) => (
-              <li>
-                <a href={lang.href} class={linkClass}>
-                  {lang.shortLabel}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="order-2 sm:order-3 col-span-1 sm:col-span-2">
-          <div class="text-xs font-semibold text-ink/65 mb-3">
-            <a
-              href={languagesNavPage.href}
-              class="hover:text-[#FF4F18] hover:underline underline-offset-4 transition-colors"
-            >
-              Game Engines
-            </a>
-          </div>
-          <ul class="space-y-2">
-            {gameEngineRuntimes.map((lang) => (
-              <li>
-                <a href={lang.href} class={linkClass}>
-                  {lang.shortLabel}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="order-4 sm:order-4 col-span-2 sm:col-span-3">
-          <div class="text-xs font-semibold text-ink/65 mb-3">Tooling &amp; Community</div>
-          <ul class="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-2">
-            {toolingPages.map((tool) => (
-              <li>
-                <a href={tool.href} class={linkClass}>
-                  {tool.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href="https://github.com/omnibuf"
-                target="_blank"
-                rel="noopener noreferrer"
-                class={linkClass}
-              >
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://github.com/orgs/omnibuf/discussions"
-                target="_blank"
-                rel="noopener noreferrer"
-                class={linkClass}
-              >
-                Discussions
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-10 pt-5 border-t border-ink/12 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/65">
-      <span>&copy; {new Date().getFullYear()} OmniBuf</span>
-      <span>Open wire specification &middot; Cross-language conformance suite</span>
-    </div>
+<footer class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-14 text-sm text-[var(--ink-3)] no-print">
+  <div class="pt-6 border-t border-[var(--hairline)] flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <a href="/" class="text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors">omnibuf</a>
+    <span aria-hidden="true">&middot;</span>
+    <span>apache-2.0</span>
+    <span aria-hidden="true">&middot;</span>
+    <a href="/how-it-works" class="doc-link text-[var(--ink-2)]">how it works</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href={specNavPage.href} class="doc-link text-[var(--ink-2)]">spec/v1</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href={benchmarksNavPage.href} class="doc-link text-[var(--ink-2)]">benchmarks</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href={languagesNavPage.href} class="doc-link text-[var(--ink-2)]">languages</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href={cliNavPage.href} class="doc-link text-[var(--ink-2)]">tooling</a>
+    <span aria-hidden="true">&middot;</span>
+    <a
+      href="https://github.com/omnibuf"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="doc-link text-[var(--ink-2)]"
+    >
+      github
+    </a>
+    <span aria-hidden="true">&middot;</span>
+    <a
+      href="https://github.com/orgs/omnibuf/discussions"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="doc-link text-[var(--ink-2)]"
+    >
+      discussions
+    </a>
   </div>
 </footer>

@@ -85,7 +85,7 @@ const cppFaqItems = [
     id: 'cpp-faq-blind',
     question: 'How does decode_blind_json handle unknown schemas?',
     paragraphs: [
-      'Compact packets decode into deterministic JSON with <code>field_1</code>, <code>field_2</code>, ... keys inferred from each tag&apos;s 4-bit wire type. Enabling <code>.self_describing = true</code> writes Field #0 so <code>decode_blind_json</code> restores exact field names.',
+      'Compact packets decode into deterministic JSON with <code>field_1</code>, <code>field_2</code>, ... keys pulled straight from each tag&apos;s 4-bit wire type. Set <code>.self_describing = true</code> on encode to write Field #0 so <code>decode_blind_json</code> gives you your real field names back.',
     ],
     codeBlock: blindCppCode,
     codeLabel: 'Example',
@@ -123,7 +123,7 @@ const cppFaqJsonLd = {
         </span>
       </h1>
 
-      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+      <div class="mt-6 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-7 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
             Single header-only C++20 runtime with zero external library dependencies. Map{' '}
@@ -187,7 +187,7 @@ const cppFaqJsonLd = {
           Three ways to use OmniBuf in C++20.
         </h2>
         <p class="mt-2 text-base sm:text-lg text-ink/75">
-          All three produce identical wire bytes with zero external library dependencies.
+          Same wire bytes. Zero external libraries to link.
         </p>
       </div>
 
@@ -201,10 +201,10 @@ const cppFaqJsonLd = {
               Compile-time StructTraits on plain C++ structs
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              <code>omnibuf::StructTraits&lt;T&gt;</code> binds member pointers to field IDs via{' '}
-              <code>constexpr</code> tuples. Standard containers (<code>std::optional</code>,{' '}
-              <code>std::vector</code>, <code>std::map</code>, <code>std::unique_ptr</code>) fold
-              into direct template code with zero virtual dispatch.
+              <code>omnibuf::StructTraits&lt;T&gt;</code> maps struct member pointers to field IDs
+              with <code>constexpr</code> tuples. Standard types like <code>std::optional</code>,{' '}
+              <code>std::vector</code>, <code>std::map</code>, and <code>std::unique_ptr</code> fold
+              down to straight template code. No virtual dispatch.
             </p>
           </div>
 

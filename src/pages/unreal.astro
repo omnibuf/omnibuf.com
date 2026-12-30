@@ -113,7 +113,7 @@ const unrealFaqItems = [
     id: 'unreal-faq-cpp20',
     question: 'What UE5 version is required, and how does just sync-cpp work?',
     paragraphs: [
-      '<code>OmniBuf.Build.cs</code> targets <code>CppStandardVersion.Cpp20</code>, which ships cleanly in Unreal Engine 5.3 and newer. The plugin vendors the standalone header-only <a href="/cpp" class="doc-link">omnibuf-cpp</a> headers under <code>Source/OmniBuf/ThirdParty/omnibuf/include</code>, so there is no external static library to build across Windows, Linux, and macOS toolchains.',
+      '<code>OmniBuf.Build.cs</code> sets <code>CppStandardVersion.Cpp20</code>, which works out of the box in Unreal Engine 5.3+. The standalone header-only <a href="/cpp" class="doc-link">omnibuf-cpp</a> library sits vendored under <code>Source/OmniBuf/ThirdParty/omnibuf/include</code>, so you don&apos;t have to cross-compile a static archive for Windows, Linux, and macOS.',
       'Run <code>just sync-cpp</code> to refresh those vendored headers straight from <code>omnibuf-cpp</code>. Local CI skips UnrealBuildTool completely: a standalone CMake target builds against lightweight UE5 type shims (<code>tests/ue_shims/</code>), so unit tests, ASan/UBSan checks, and benchmarks finish in a few seconds.',
     ],
   },
@@ -233,13 +233,13 @@ const unrealFaqJsonLd = {
           Native UE5 types straight to OmniBuf wire bytes.
         </h2>
         <p class="mt-2 text-base sm:text-lg text-ink/75">
-          Built on the zero-dependency{' '}
+          Same zero-dependency{' '}
           <a href="/cpp" class="doc-link">
-            C++20 OmniBuf runtime
-          </a>{' '}
-          and wire-compatible with every other language in the{' '}
+            C++20 runtime
+          </a>
+          , same wire bytes as every other{' '}
           <a href="/languages" class="doc-link">
-            OmniBuf ecosystem
+            OmniBuf target
           </a>
           .
         </p>

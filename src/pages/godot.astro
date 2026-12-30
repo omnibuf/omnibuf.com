@@ -70,7 +70,7 @@ const godotFaqItems = [
     question: 'Why pick OmniBuf over Godot var_to_bytes, and when do I need GDExtension?',
     paragraphs: [
       'Godot&apos;s built-in <code>var_to_bytes</code> is fine right up until a Go, Rust, or C# server needs to read your packet, or you ship a patch that adds a field to a save file. OmniBuf gives you forward-compatible numbered tags, strict UTF-8 and depth checks, and zero-schema debugging.',
-      'The pure GDScript runtime (<code>OmniBufEncoder</code>, <code>OmniBufDecoder</code>, <code>OmniBufOpaque</code>) has zero native dependencies, so it runs straight out of the box on HTML5 Web exports, iOS, and Android. On desktop targets, <code>OmniBufNative</code> loads automatically through <code>addons/omnibuf/omnibuf.gdextension</code> and hands hot-path encoding, blind JSON, and splicing to compiled C++20 SIMD code.',
+      'The pure GDScript runtime (<code>OmniBufEncoder</code>, <code>OmniBufDecoder</code>, <code>OmniBufOpaque</code>) has no native dependencies at all. HTML5 Web exports, iOS, and Android just work. On desktop, <code>OmniBufNative</code> loads through <code>addons/omnibuf/omnibuf.gdextension</code> and hands hot-path encode, blind JSON, and splicing to compiled C++20 SIMD.',
     ],
   },
   {
@@ -191,7 +191,7 @@ const godotFaqJsonLd = {
         </h2>
         <p class="mt-2 text-base sm:text-lg text-ink/75">
           Every component speaks the exact same{' '}
-          <a href="/spec" class="doc-link">
+          <a href="/spec/v1" class="doc-link">
             OmniBuf v1 wire format
           </a>{' '}
           as your backend services.
@@ -215,10 +215,10 @@ const godotFaqJsonLd = {
               <code>MaxNestingDepth = 32</code> directly over <code>PackedByteArray</code>.
             </p>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              <code>OmniBufVariant</code> handles <code>Vector2</code>, <code>Vector3</code>,{' '}
+              <code>OmniBufVariant</code> encodes <code>Vector2</code>, <code>Vector3</code>,{' '}
               <code>Vector4</code>, <code>Quaternion</code>, <code>Color</code>, and{' '}
-              <code>Transform3D</code> cleanly. Zero native shared libraries needed, so HTML5 Web
-              and mobile exports work right away.
+              <code>Transform3D</code> out of the box. No native shared libraries required, so HTML5
+              Web and mobile exports just work.
             </p>
           </div>
 

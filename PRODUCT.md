@@ -31,7 +31,7 @@ Its core wire-format mechanisms are:
 ## Operating Context
 
 - Evaluated alongside standard `.proto` toolchains (`protoc`, `buf`), Go benchmarks (`go test -bench`), Node/V8 benchmarks (`pnpm run bench`), and existing wire formats (`google.golang.org/protobuf`, `@bufbuild/protobuf`, `protobufjs`, FlatBuffers, Cap'n Proto, MessagePack, and JSON).
-- The web site (`omnibuf.com`) is an Astro + Tailwind CSS static site deployed to Cloudflare Pages with eleven primary surfaces: Overview (`/`), How It Works (`/how-it-works`), Wire Specification (`/spec`), Language Guides (`/go`, `/es`, `/rs`, `/py`, `/cpp`, `/java`, `/cs`), and CLI Guide (`/cli`).
+- The web site (`omnibuf.com`) is an Astro + Tailwind CSS static site deployed to Cloudflare Pages with eleven primary surfaces: Overview (`/`), How It Works (`/how-it-works`), Wire Specification (`/spec/v1`), Language Guides (`/go`, `/es`, `/rs`, `/py`, `/cpp`, `/java`, `/cs`), and CLI Guide (`/cli`).
 
 ## Capabilities and Constraints
 
@@ -48,7 +48,7 @@ Its core wire-format mechanisms are:
 
 - Reproducible Go benchmark suite in [`omnibuf_bench_test.go`](file:///Users/kevin/Projects/omnibuf/omnibuf-go/omnibuf_bench_test.go) and [`opaque_table_bench_test.go`](file:///Users/kevin/Projects/omnibuf/omnibuf-go/opaque_table_bench_test.go), plus TypeScript/JS benchmarks in [`bench.ts`](file:///Users/kevin/Projects/omnibuf/omnibuf-es/benchmarks/bench.ts), summarized in [`benchmarks.ts`](file:///Users/kevin/Projects/omnibuf/omnibuf.com/src/data/benchmarks.ts).
 - Complete Go wire-format implementation in [`omnibuf.go`](file:///Users/kevin/Projects/omnibuf/omnibuf-go/omnibuf.go), [`array.go`](file:///Users/kevin/Projects/omnibuf/omnibuf-go/array.go), [`opaque.go`](file:///Users/kevin/Projects/omnibuf/omnibuf-go/opaque.go), and code generator in [`main.go`](file:///Users/kevin/Projects/omnibuf/omnibuf-go/cmd/protoc-gen-omnibuf/main.go), alongside the TypeScript/JS packages (`@omnibuf/core`, `@omnibuf/web`, `@omnibuf/node`, `@omnibuf/protoc-gen-omnibuf-es`).
-- Wire specification in [`spec.astro`](file:///Users/kevin/Projects/omnibuf/omnibuf.com/src/pages/spec.astro).
+- Wire specification in [`spec/v1.astro`](file:///Users/kevin/Projects/omnibuf/omnibuf.com/src/pages/spec/v1.astro).
 - **Absences not to fabricate:** No external customer logos or third-party production case studies exist today; never invent them.
 
 ## Product Principles

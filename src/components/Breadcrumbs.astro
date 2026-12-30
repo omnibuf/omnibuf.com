@@ -30,9 +30,6 @@ function getBreadcrumbTrail(page: PageKey): Crumb[] {
   if (page === 'how-it-works') {
     return [home, { name: 'How It Works', href: '/how-it-works' }];
   }
-  if (page === 'compare') {
-    return [home, { name: 'Compare', href: '/compare' }];
-  }
   if (page === benchmarksNavPage.key) {
     return [home, { name: benchmarksNavPage.label, href: benchmarksNavPage.href }];
   }
@@ -95,28 +92,28 @@ const breadcrumbJsonLd =
 {trail.length > 0 && (
   <nav
     aria-label="Breadcrumb"
-    class:list={['mx-auto px-4 sm:px-6 pt-5 no-print', isNarrow ? 'max-w-4xl' : 'max-w-6xl']}
+    class:list={['mx-auto px-4 sm:px-6 pt-3 no-print', isNarrow ? 'max-w-4xl' : 'max-w-6xl']}
   >
-    <ol class="flex flex-wrap items-center gap-1.5 text-xs font-mono text-ink/65">
+    <ol class="flex flex-wrap items-center gap-1.5 text-sm font-mono text-[var(--ink-3)]">
       {trail.map((crumb, idx) => {
         const isLast = idx === trail.length - 1;
         return (
           <li class="inline-flex items-center gap-1.5 min-w-0">
             {idx > 0 && (
-              <span class="text-ink/50 select-none" aria-hidden="true">
+              <span class="text-[var(--border-strong)] select-none" aria-hidden="true">
                 /
               </span>
             )}
             {isLast ? (
-              <span aria-current="page" class="text-ink font-medium truncate">
-                {crumb.name}
+              <span aria-current="page" class="text-[var(--ink-2)] truncate">
+                {crumb.name.toLowerCase()}
               </span>
             ) : (
               <a
                 href={crumb.href}
-                class="hover:text-accent hover:underline underline-offset-4 transition-colors"
+                class="text-[var(--ink-3)] hover:text-accent hover:underline underline-offset-4 transition-colors"
               >
-                {crumb.name}
+                {crumb.name.toLowerCase()}
               </a>
             )}
           </li>

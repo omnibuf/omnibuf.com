@@ -161,7 +161,7 @@ const rsFaqItems = [
     question: 'What differs under the hood between buffa and prost integration?',
     paragraphs: [
       '<code>prost</code> encodes schema metadata inside <code>#[prost(...)]</code> field attributes, boxes recursive messages in <code>Option&lt;Box&lt;T&gt;&gt;</code>, and stores enums as bare <code>i32</code> values. <code>buffa</code> emits <code>/// Field N: `name`</code> doc attributes, wraps singular sub-messages in <code>buffa::MessageField&lt;T&gt;</code>, preserves unknown enum discriminants via <code>buffa::EnumValue&lt;E&gt;</code>, and exposes zero-allocation <code>Reflectable</code> vtables.',
-      '<code>#[derive(OmniBuf)]</code> recognizes both field layouts natively at macro expansion time. At runtime, <code>buffa_codec::encode_buffa_reflect</code> reads <code>buffa</code> structs in place through their <code>Reflectable</code> vtable and supports <a href="/spec#sec-11-4" class="doc-link">Editions 2023, 2024, and 2026</a>, whereas <code>prost_codec::encode_prost</code> converts through <code>prost_reflect::DynamicMessage</code> and stays <code>proto2</code>/<code>proto3</code> only (upstream <code>prost-reflect 0.16.5</code> does not parse Editions).',
+      '<code>#[derive(OmniBuf)]</code> recognizes both field layouts natively at macro expansion time. At runtime, <code>buffa_codec::encode_buffa_reflect</code> reads <code>buffa</code> structs in place through their <code>Reflectable</code> vtable and supports <a href="/spec/v1#sec-11-4" class="doc-link">Editions 2023, 2024, and 2026</a>, whereas <code>prost_codec::encode_prost</code> converts through <code>prost_reflect::DynamicMessage</code> and stays <code>proto2</code>/<code>proto3</code> only (upstream <code>prost-reflect 0.16.5</code> does not parse Editions).',
     ],
   },
   {
@@ -357,13 +357,12 @@ const rsFaqJsonLd = {
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
               First-class support for <code>anthropics/buffa</code> (
-              <code>features = [&quot;buffa&quot;]</code>, active by default) covers both static
-              co-derivation and runtime reflection. Attaching{' '}
-              <code>#[derive(::omnibuf::OmniBuf)]</code> via{' '}
-              <code>buffa_build::Config::message_attribute</code> and <code>oneof_attribute</code>{' '}
-              parses <code>/// Field N:</code> doc comments, unwraps{' '}
+              <code>features = [&quot;buffa&quot;]</code>, on by default) covers both static
+              co-derivation and runtime reflection. Hook <code>#[derive(::omnibuf::OmniBuf)]</code>{' '}
+              into <code>buffa_build::Config::message_attribute</code> and{' '}
+              <code>oneof_attribute</code> to parse <code>/// Field N:</code> doc comments, unwrap{' '}
               <code>buffa::MessageField&lt;T&gt;</code>, <code>buffa::EnumValue&lt;E&gt;</code>, and{' '}
-              <code>Option&lt;...&gt;</code> oneofs, and emits an unrolled zero-reflection codec.
+              <code>Option&lt;...&gt;</code> oneofs, and emit an unrolled zero-reflection codec.
             </p>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
               Pre-compiled <code>buffa</code> crates keep their <code>build.rs</code> untouched
@@ -418,13 +417,13 @@ const rsFaqJsonLd = {
               Protobuf messages with prost
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Workspaces built around <code>prost</code> and <code>tonic</code> pair static
-              co-derivation with runtime descriptors (<code>features = [&quot;prost&quot;]</code>,
-              active by default). Passing <code>#[derive(::omnibuf::OmniBuf)]</code> to{' '}
-              <code>prost_build::Config::type_attribute</code> compiles <code>#[prost(...)]</code>{' '}
-              field tags into monomorphized <code>Message</code> and <code>Oneof</code> impls.
-              Upstream crates implementing <code>prost_reflect::ReflectMessage</code> or{' '}
-              <code>DynamicMessage</code> pass directly into <code>encode_prost</code> and{' '}
+              Already on <code>prost</code> and <code>tonic</code>? Both static co-derivation and
+              runtime descriptors ship out of the box (<code>features = [&quot;prost&quot;]</code>).
+              Wire <code>#[derive(::omnibuf::OmniBuf)]</code> into{' '}
+              <code>prost_build::Config::type_attribute</code> and your <code>#[prost(...)]</code>{' '}
+              field tags compile into monomorphized <code>Message</code> and <code>Oneof</code>{' '}
+              impls. For pre-compiled crates, pass any <code>prost_reflect::ReflectMessage</code> or{' '}
+              <code>DynamicMessage</code> straight into <code>encode_prost</code> and{' '}
               <code>decode_prost</code>.
             </p>
           </div>
@@ -457,12 +456,12 @@ const rsFaqJsonLd = {
               Generated views with protoc-gen-omnibuf-rs
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Pointing <code>buf.gen.yaml</code> at <code>protoc-gen-omnibuf-rs</code> generates
-              owned Rust structs paired with lifetime-bound <code>Opaque&lt;&apos;a&gt;</code>{' '}
-              views. Getters hop across preceding field headers by byte length and borrow{' '}
-              <code>&amp;str</code> and <code>&amp;[u8]</code> straight from the packet slice.{' '}
-              <code>try_new</code> and <code>try_marshal</code> validate untrusted buffers up front,
-              while <code>splice_fields</code> rewrites dirty fields in place and copies clean spans
+              Add <code>protoc-gen-omnibuf-rs</code> to <code>buf.gen.yaml</code> to emit owned Rust
+              structs alongside lifetime-bound <code>Opaque&lt;&apos;a&gt;</code> views. Getters hop
+              past earlier field headers by byte length and borrow <code>&amp;str</code> and{' '}
+              <code>&amp;[u8]</code> straight out of the packet slice. <code>try_new</code> and{' '}
+              <code>try_marshal</code> validate untrusted input up front, while{' '}
+              <code>splice_fields</code> rewrites dirty fields in place and copies clean spans
               verbatim.
             </p>
           </div>
@@ -524,13 +523,12 @@ const rsFaqJsonLd = {
               Schema-less inspection with decode_blind
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Every OmniBuf tag carries an explicit 4-bit wire type. <code>decode_blind</code> and{' '}
-              <code>decode_blind_json</code> inspect arbitrary wire slices with zero compile-time
-              schemas, emitting synthetic <code>field_1</code>, <code>field_2</code>, ... keys with
-              exact integer signs, booleans, IEEE-754 <code>-0.0</code>, UTF-8 strings, and Base64
-              byte slices. Passing <code>EncodeOptions::self_describing()</code> prepends{' '}
-              <code>Field #0</code> (<code>SchemaMeta</code>) so keys resolve to declared field
-              names.
+              Every OmniBuf tag carries a 4-bit wire type. <code>decode_blind</code> and{' '}
+              <code>decode_blind_json</code> read arbitrary slices with no schema at all, using{' '}
+              <code>field_1</code>, <code>field_2</code>, ... keys with exact integer signs,
+              booleans, IEEE-754 <code>-0.0</code>, UTF-8 strings, and Base64 byte slices. Encode
+              with <code>EncodeOptions::self_describing()</code> to prepend <code>Field #0</code> (
+              <code>SchemaMeta</code>) so keys come back with their real field names.
             </p>
           </div>
 

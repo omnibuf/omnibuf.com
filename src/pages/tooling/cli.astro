@@ -44,9 +44,9 @@ omnibuf decode --schema descriptors.pb --type demo.v1.PeerUpdate packet.obuf`;
           OmniBuf CLI
         </h1>
         <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
-          Standalone command-line binary for decoding raw <code>.obuf</code> packets to JSON,
-          querying fields with built-in <code>jq</code> filters, and encoding JSON back to wire
-          bytes with or without a <code>FileDescriptorSet</code> schema.
+          One standalone binary for inspecting <code>.obuf</code> files. Dump raw packets straight
+          to JSON, run jq filters inline, or turn JSON back into wire bytes (with or without a{' '}
+          <code>FileDescriptorSet</code> schema).
         </p>
       </div>
 
@@ -234,13 +234,13 @@ omnibuf decode --schema descriptors.pb --type demo.v1.PeerUpdate packet.obuf`;
           Schemaless type mapping
         </h2>
         <p class="text-base text-ink/85 leading-relaxed max-w-[65ch]">
-          Converting JSON without <code>--schema</code> requires a top-level JSON object.{' '}
-          <code>omnibuf</code> infers each wire type from the JSON literal and assigns sequential
-          field numbers starting at <code>1</code> (keys named <code>field_&lt;N&gt;</code> reserve
-          field number <code>N</code> directly). Pass <code>--deterministic</code> to sort keys
-          lexicographically before numbering, or <code>--no-field0</code> to omit inline field
-          names. Pass <code>--schema descriptors.pb --type pkg.Msg</code> for exact{' '}
-          <code>.proto</code> field numbers, 32-bit floats, fixed-width integers, enums, and maps.
+          To encode JSON with no <code>--schema</code>, pass a top-level JSON object.{' '}
+          <code>omnibuf</code> picks a wire type for each literal and assigns field numbers starting
+          at <code>1</code> (keys named <code>field_&lt;N&gt;</code> claim field number{' '}
+          <code>N</code> directly). Add <code>--deterministic</code> to sort keys before numbering,
+          or <code>--no-field0</code> to drop inline field names. When you need exact{' '}
+          <code>.proto</code> field numbers, 32-bit floats, fixed-width integers, enums, or maps,
+          pass <code>--schema descriptors.pb --type pkg.Msg</code>.
         </p>
         <div class="border border-ink/15 rounded-lg overflow-hidden">
           <div class="overflow-x-auto bg-[#FAF8F2]">
@@ -399,8 +399,8 @@ omnibuf decode --schema descriptors.pb --type demo.v1.PeerUpdate packet.obuf`;
               <code>WireBytes</code> array.
             </li>
             <li>
-              Object arrays share a single field table. Nested and empty arrays are supported,{' '}
-              <code>null</code> elements are skipped, and mixed incompatible types return an error.
+              Object arrays share one field table. Nested and empty arrays work fine,{' '}
+              <code>null</code> entries get skipped, and mixing incompatible types returns an error.
             </li>
           </ul>
         </div>

@@ -263,7 +263,7 @@ const methodologyBenchmarks = [
     title: 'Embedded Message Growth',
     slug: 'growth',
     description:
-      'Measures encode latency as embedded sub-message sizes scale up across multiple thresholds. Tracking growth catches quadratic buffer shifting or repeated re-sizing early and verifies linear O(N) scaling across container sizes.',
+      'Measures encode latency as embedded sub-messages grow past the 16 KiB boundary. If a codec has a quadratic buffer-shifting bug or keeps reallocating in a loop, this test catches it fast.',
   },
 ];
 
@@ -285,9 +285,9 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             Runtime <span class="text-accent">benchmarks</span>
           </h1>
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
-            Every runtime runs the same 11-field <code>PeerUpdate</code> suite on an Apple M1 Pro
-            against Protobuf, JSON, and native serializers. Browse by language or compare all{' '}
-            {languageBenchmarkList.length} runtimes side by side.
+            All {languageBenchmarkList.length} runtimes run the same 11-field{' '}
+            <code>PeerUpdate</code> suite on an Apple M1 Pro against Protobuf, JSON, and native
+            serializers. Pick a workload to compare across languages, or drill into one ecosystem.
           </p>
         </div>
         <div class="flex flex-wrap gap-2 text-sm">
@@ -817,8 +817,8 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                 </div>
                 <div class="lg:col-span-8 space-y-2.5 text-sm sm:text-base text-ink/80 leading-relaxed max-w-[68ch]">
                   <p>
-                    These tests ran on an Apple M1 Pro MacBook Pro. Absolute times vary by machine,
-                    though the relative results stay consistent.
+                    Run on an Apple M1 Pro MacBook Pro. Your hardware will give different absolute
+                    numbers, but the relative gaps hold up.
                   </p>
                   {suite.environmentParagraphs.map((para) => (
                     <p class="text-xs sm:text-sm text-ink/70" set:html={para} />
@@ -841,13 +841,13 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
           <div class="lg:col-span-4 space-y-3">
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Wire size</h2>
             <p class="text-sm sm:text-base text-ink/85 leading-relaxed">
-              Packet size is identical across all {languageBenchmarkList.length} OmniBuf runtimes.
-              Protobuf saves ~7% on dense messages by omitting type disambiguation, while OmniBuf
-              stays 35% to 54% smaller than Cap&apos;n Proto, FlatBuffers, MessagePack, and JSON.
+              Every OmniBuf runtime writes the exact same bytes. Protobuf comes out about 7% smaller
+              on dense messages because it leaves wire types ambiguous, while OmniBuf is roughly a
+              third to half the size of Cap&apos;n Proto, FlatBuffers, MessagePack, and JSON.
             </p>
             <p class="text-xs sm:text-sm text-ink/75 leading-relaxed">
-              Even with optional <strong>Field #0</strong> metadata enabled (writing field names
-              once at the top of the packet), OmniBuf is still 4% smaller than MessagePack.
+              Turn on optional <strong>Field #0</strong> metadata (writing field names once up top)
+              and OmniBuf still beats MessagePack by about 4%.
             </p>
           </div>
 
@@ -929,9 +929,9 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
           Benchmark methodology
         </h2>
         <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
-          Every runtime runs the same six workloads on the same Apple M1 Pro machine against
-          idiomatic Protobuf, JSON, and native serializers. Each test targets a specific wire-format
-          property so fast paths cannot hide regressions elsewhere.
+          Every runtime runs the same six workloads on an Apple M1 Pro against Protobuf, JSON, and
+          whatever native serializer people actually reach for in that language. Six different
+          workloads keep a fast path on tiny structs from hiding a cliff somewhere else.
         </p>
       </div>
 
@@ -959,10 +959,10 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               Every Field Actually Read
             </div>
             <p class="md:col-span-9 text-sm sm:text-base text-ink/85 leading-relaxed max-w-[58ch]">
-              Some formats (like FlatBuffers or C <code>upb</code>) decode lazily and only unpack a
-              field when your code asks for it. Every full-decode benchmark reads all 11 fields and
-              folds them into a checksum the compiler cannot optimize away, so lazy and eager
-              decoders both do the same amount of work.
+              Lazy formats like FlatBuffers or C <code>upb</code> only unpack a field when your code
+              touches it, which makes naive decode benchmarks look artificially fast. Every
+              full-decode test here reads all 11 fields and folds them into a checksum the compiler
+              can&apos;t optimize out. Lazy and eager decoders do the exact same work.
             </p>
           </div>
           <div class="py-4 grid md:grid-cols-12 gap-2 md:gap-8 items-baseline">
