@@ -141,6 +141,12 @@ const crossLangDefs: CrossLangBenchDef[] = [
 ];
 
 const langMetaByKey = new Map(languages.map((l) => [l.key, l]));
+const coreLanguageSuites = languageBenchmarkList.filter(
+  (suite) => langMetaByKey.get(suite.key)?.category !== 'game',
+);
+const gameEngineSuites = languageBenchmarkList.filter(
+  (suite) => langMetaByKey.get(suite.key)?.category === 'game',
+);
 
 const crossLangPanels = crossLangDefs.map((def) => {
   const rawEntries = languageBenchmarkList
@@ -272,9 +278,9 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       <!-- Compact Sticky Explorer Controls (sticks until after #results) -->
       <div
         data-explorer-bar
-        class="sticky top-14 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-5 bg-[var(--bg-paper)]"
+        class="md:sticky md:top-14 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-5 bg-[var(--bg-paper)]"
       >
-        <div class="bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm px-2.5 py-1.5 flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-2.5">
+        <div class="bg-[#FAF8F2] border border-ink/15 rounded-lg shadow-sm px-2.5 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <!-- Mode Switcher -->
           <div
             role="tablist"
@@ -307,37 +313,18 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             </button>
           </div>
 
-          <span class="hidden lg:block w-px h-5 bg-ink/15 shrink-0" aria-hidden="true"></span>
-
-          <!-- Sub-tabs: Languages (By Language mode) -->
-          <div
-            data-language-subtabs
-            role="tablist"
-            aria-label="Select language runtime"
-            class="hidden items-center gap-1 overflow-x-auto pt-1.5 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
-          >
-            {languageBenchmarkList.map((suite, idx) => (
-              <button
-                type="button"
-                role="tab"
-                id={`lang-tab-${suite.key}`}
-                data-lang-tab={suite.key}
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                aria-controls={`lang-panel-${suite.key}`}
-                tabindex={idx === 0 ? 0 : -1}
-                class="seg-tab px-2 py-1.5 sm:py-1 whitespace-nowrap shrink-0"
-              >
-                {suite.shortLabel}
-              </button>
-            ))}
-          </div>
+          <span
+            data-compare-divider
+            class="hidden lg:block w-px h-5 bg-ink/15 shrink-0"
+            aria-hidden="true"
+          ></span>
 
           <!-- Sub-tabs: 6 Workloads (Compare Languages mode) -->
           <div
             data-compare-subtabs
             role="tablist"
             aria-label="Select benchmark workload"
-            class="flex items-center gap-1 overflow-x-auto pt-1.5 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
+            class="flex flex-wrap items-center gap-1 w-full lg:w-auto pt-2 border-t border-ink/12 lg:pt-0 lg:border-t-0 font-mono text-xs min-w-0"
           >
             {crossLangPanels.map((panel, idx) => (
               <button
@@ -348,11 +335,74 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                 aria-selected={idx === 0 ? 'true' : 'false'}
                 aria-controls={`bench-panel-${panel.slug}`}
                 tabindex={idx === 0 ? 0 : -1}
-                class="seg-tab px-2 py-1.5 sm:py-1 whitespace-nowrap shrink-0"
+                class="seg-tab px-2 py-1.5 sm:py-1 whitespace-nowrap"
               >
                 {panel.shortLabel}
               </button>
             ))}
+          </div>
+
+          <!-- Sub-tabs: Languages (By Language mode) -->
+          <div
+            data-language-subtabs
+            role="tablist"
+            aria-label="Select language runtime"
+            class="hidden flex-col gap-1.5 w-full basis-full pt-2 border-t border-ink/12 font-mono text-xs"
+          >
+            <div
+              role="presentation"
+              class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-2.5"
+            >
+              <span
+                class="text-xs font-mono text-ink/50 sm:w-[4.75rem] shrink-0 select-none"
+                aria-hidden="true"
+              >
+                Languages
+              </span>
+              <div role="presentation" class="flex flex-wrap items-center gap-1">
+                {coreLanguageSuites.map((suite, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`lang-tab-${suite.key}`}
+                    data-lang-tab={suite.key}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    aria-controls={`lang-panel-${suite.key}`}
+                    tabindex={idx === 0 ? 0 : -1}
+                    class="seg-tab px-2 py-1.5 sm:py-1 whitespace-nowrap"
+                  >
+                    {suite.shortLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div
+              role="presentation"
+              class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-2.5"
+            >
+              <span
+                class="text-xs font-mono text-ink/50 sm:w-[4.75rem] shrink-0 select-none"
+                aria-hidden="true"
+              >
+                Engines
+              </span>
+              <div role="presentation" class="flex flex-wrap items-center gap-1">
+                {gameEngineSuites.map((suite) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`lang-tab-${suite.key}`}
+                    data-lang-tab={suite.key}
+                    aria-selected="false"
+                    aria-controls={`lang-panel-${suite.key}`}
+                    tabindex={-1}
+                    class="seg-tab px-2 py-1.5 sm:py-1 whitespace-nowrap"
+                  >
+                    {suite.shortLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -864,6 +914,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
   if (root) {
     const viewTabs = Array.from(root.querySelectorAll('[data-view-tab]'));
     const viewPanels = Array.from(root.querySelectorAll('[data-view-panel]'));
+    const compareDivider = root.querySelector('[data-compare-divider]');
     const compareSubtabs = root.querySelector('[data-compare-subtabs]');
     const languageSubtabs = root.querySelector('[data-language-subtabs]');
     const benchTabs = Array.from(root.querySelectorAll('[data-bench-tab]'));
@@ -919,6 +970,9 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         const isActive = panel.getAttribute('data-view-panel') === activeView;
         panel.classList.toggle('hidden', !isActive);
       });
+      if (compareDivider) {
+        compareDivider.classList.toggle('lg:block', activeView === 'compare');
+      }
       if (compareSubtabs) {
         compareSubtabs.classList.toggle('hidden', activeView !== 'compare');
         compareSubtabs.classList.toggle('flex', activeView === 'compare');
@@ -936,7 +990,6 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       benchTabs.forEach((tab) => {
         const isActive = tab.getAttribute('data-bench-tab') === activeBench;
         setTabStyle(tab, isActive);
-        if (isActive) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       });
       benchPanels.forEach((panel) => {
         panel.classList.toggle('hidden', panel.getAttribute('data-bench-panel') !== activeBench);
@@ -950,7 +1003,6 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       langTabs.forEach((tab) => {
         const isActive = tab.getAttribute('data-lang-tab') === activeLang;
         setTabStyle(tab, isActive);
-        if (isActive) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       });
       langPanels.forEach((panel) => {
         panel.classList.toggle('hidden', panel.getAttribute('data-lang-panel') !== activeLang);
