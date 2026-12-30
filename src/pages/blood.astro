@@ -8,7 +8,7 @@ import TypeMappingTable from '../components/TypeMappingTable.astro';
 import Footer from '../components/Footer.astro';
 import { defaultTypeMappings } from '../data/typeMappings';
 
-let bloodVersion = '0.1.0';
+let bloodVersion = '0.1.2';
 const isNewerSemver = (candidate: string, current: string) => {
   const pa = candidate.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
   const pb = current.split(/[.-]/).map((n) => Number.parseInt(n, 10) || 0);
@@ -38,7 +38,7 @@ try {
 const bloodTag = `v${bloodVersion}`;
 const bloodPkgAddCommand = `blood pkg add --name=omnibuf --tag=${bloodTag} https://github.com/omnibuf/omnibuf-blood.git`;
 
-const bloodCodecSnippet = `namespace example
+const bloodEncodeSnippet = `namespace example
 
 pub fn encode_peer(enc: mut omnibuf.Encoder) -> () fails { omnibuf.Error } {
     enc.reset()
@@ -51,9 +51,9 @@ pub fn encode_peer(enc: mut omnibuf.Encoder) -> () fails { omnibuf.Error } {
     enc.end_container(loc)
 
     enc.write_uint_field(11u32, 9_876_543_210u64)
-}
+}`;
 
-pub fn decode_peer(wire: Span<u8>) -> u64 fails { omnibuf.Error } {
+const bloodDecodeSnippet = `pub fn decode_peer(wire: Span<u8>) -> u64 fails { omnibuf.Error } {
     let dec = omnibuf.Decoder.new(wire, omnibuf.DecodeOptions.standard())
     let seq = 0u64
     while dec.has_more() {
@@ -112,7 +112,7 @@ const bloodFaqItems = [
     id: 'blood-faq-conformance',
     question: 'How is wire compatibility verified against other languages?',
     paragraphs: [
-      'CI runs 513 cross-language conformance cases via <code>conformance-runner</code> across Linux x86_64, Linux arm64, and macOS arm64. That suite tests 1/2/4/9-byte Prefix-Varint encoding, strict UTF-8 rejection via <code>std.bytes.validate_utf8</code>, canonical boolean arrays, <code>MAX_NESTING_DEPTH = 32</code>, and adversarial memory-amplification payloads. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/languages" class="doc-link">language matrix</a> for coverage across all runtimes.',
+      'CI runs 520 cross-language conformance cases via <code>conformance-runner</code> across Linux x86_64 and Linux arm64, along with macOS cross-target codegen verification. The suite covers 1/2/4/9-byte Prefix-Varint encoding, strict UTF-8 rejection via <code>std.bytes.validate_utf8</code>, canonical boolean arrays, <code>MAX_NESTING_DEPTH = 32</code>, and adversarial memory-amplification payloads. See the <a href="/spec" class="doc-link">wire specification</a> and <a href="/languages" class="doc-link">language matrix</a> for coverage across all runtimes.',
     ],
   },
   {
@@ -161,11 +161,15 @@ const bloodFaqJsonLd = {
         <div class="lg:col-span-6 space-y-4">
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
             Pure safe Blood runtime for OmniBuf v1 with zero dependencies, zero FFI, and{' '}
-            <code>caps: []</code>. Encode structs in one pass with reusable{' '}
-            <a href="#encoder-decoder" class="doc-link">
-              <code>Encoder</code> and <code>Decoder</code>
-            </a>{' '}
-            buffers, guard untrusted inputs with{' '}
+            <code>caps: []</code>. Write structs in one pass with a reusable{' '}
+            <a href="#encoder" class="doc-link">
+              <code>Encoder</code>
+            </a>
+            , read borrowed wire slices with{' '}
+            <a href="#decoder" class="doc-link">
+              <code>Decoder</code>
+            </a>
+            , guard untrusted inputs with{' '}
             <a href="#decode-budgets" class="doc-link">
               explicit <code>DecodeOptions</code> budgets
             </a>
@@ -230,39 +234,70 @@ const bloodFaqJsonLd = {
 
       <div class="border-t border-ink/15 divide-y divide-ink/12">
         <div
-          id="encoder-decoder"
+          id="encoder"
           class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
         >
           <div class="lg:col-span-5 space-y-3.5 min-w-0">
             <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
-              Single-pass Encoder and zero-copy Span Decoder
+              Single-pass Encoder
             </h3>
             <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
-              Reuse a single <code>omnibuf.Encoder</code> across messages via{' '}
-              <code>enc.reset()</code> with zero-memset scratch storage and automatic in-place
-              container backpatching. On decode, <code>omnibuf.Decoder</code> reads straight from a
-              borrowed <code>Span&lt;u8&gt;</code>, decodes 1/2/4/9-byte Prefix-Varints inline, and
-              validates UTF-8 with <code>std.bytes.validate_utf8</code>.
+              Reuse one <code>omnibuf.Encoder</code> across messages via <code>enc.reset()</code>.
+              Scratch storage stays warm with zero memset overhead, and nested sub-messages
+              backpatch their length headers in place.
             </p>
           </div>
 
           <div class="lg:col-span-7 min-w-0">
             <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
               <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
-                <div class="text-xs font-medium text-paper/70">Encoder &amp; Decoder</div>
+                <div class="text-xs font-medium text-paper/70">Single-Pass Encoder</div>
                 <button
                   type="button"
-                  data-copy={bloodCodecSnippet}
+                  data-copy={bloodEncodeSnippet}
                   class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
                 >
                   Copy
                 </button>
               </div>
-              <Code code={bloodCodecSnippet} lang="rust" theme="github-dark" />
+              <Code code={bloodEncodeSnippet} lang="rust" theme="github-dark" />
             </div>
           </div>
 
           <TypeMappingTable {...defaultTypeMappings.blood} />
+        </div>
+
+        <div
+          id="decoder"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Zero-copy Span Decoder
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>omnibuf.Decoder</code> reads straight from a borrowed{' '}
+              <code>Span&lt;u8&gt;</code> with no intermediate buffer copies. Prefix-Varints decode
+              inline, unknown fields skip by byte length, and strings pass strict{' '}
+              <code>std.bytes.validate_utf8</code> checks.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Zero-Copy Span Decoder</div>
+                <button
+                  type="button"
+                  data-copy={bloodDecodeSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={bloodDecodeSnippet} lang="rust" theme="github-dark" />
+            </div>
+          </div>
         </div>
 
         <div
