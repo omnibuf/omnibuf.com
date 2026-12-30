@@ -85,10 +85,19 @@ const lines: FieldLine[] = [
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
             Decode raw packets with no schema
           </h2>
-          <!-- prettier-ignore -->
-          <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
-            Even <a href="https://github.com/protocolbuffers/protoscope" target="_blank" rel="noopener noreferrer" class="doc-link cursor-pointer"><code>protoscope</code></a> <span class="inline-grid align-baseline"><span class="col-start-1 row-start-1">guesses at</span><span class="col-start-1 row-start-1 invisible font-semibold" aria-hidden="true">bullshits</span></span> half the fields in a Protobuf message, because strings, bytes, arrays, and sub-messages share one wire type.
-          </p>
+          <div class="grid">
+            <!-- prettier-ignore -->
+            <p class="col-start-1 row-start-1 text-sm sm:text-base text-ink/80 leading-relaxed">
+              Even <a href="https://github.com/protocolbuffers/protoscope" target="_blank" rel="noopener noreferrer" class="doc-link cursor-pointer"><code>protoscope</code></a> guesses at half the fields in a Protobuf message, because strings, bytes, arrays, and sub-messages share one wire type.
+            </p>
+            <p
+              class="col-start-1 row-start-1 invisible text-sm sm:text-base leading-relaxed"
+              aria-hidden="true"
+            >
+              Lose the <code>.proto</code> file and those bytes are basically unreadable. Good luck
+              guessing whether a payload is text, raw bytes, or a nested message.
+            </p>
+          </div>
           <!-- prettier-ignore -->
           <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
             OmniBuf tags every field with a 4-bit type (16 wire types total). Point the <a href="/tooling/cli" class="doc-link cursor-pointer"><code>omnibuf</code> CLI</a> at any raw <code>.obuf</code> payload for exact typed JSON, or enable <strong>Field #0</strong> to embed field names once at the top of the packet.
@@ -176,10 +185,18 @@ const lines: FieldLine[] = [
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
             Decode raw packets with no schema
           </h2>
-          <!-- prettier-ignore -->
-          <p class="text-sm sm:text-base text-ink/85 leading-relaxed">
-            Even <span class="doc-link"><code>protoscope</code></span> <span class="inline-grid align-baseline"><span class="col-start-1 row-start-1 invisible" aria-hidden="true">guesses at</span><span class="col-start-1 row-start-1 text-accent font-semibold">bullshits</span></span> half the fields in a Protobuf message, because strings, bytes, arrays, and sub-messages share one wire type.
-          </p>
+          <div class="grid">
+            <!-- prettier-ignore -->
+            <p class="col-start-1 row-start-1 invisible text-sm sm:text-base leading-relaxed">
+              Even <span><code>protoscope</code></span> guesses at half the fields in a Protobuf message, because strings, bytes, arrays, and sub-messages share one wire type.
+            </p>
+            <p class="col-start-1 row-start-1 text-sm sm:text-base text-ink/85 leading-relaxed">
+              <span class="text-accent font-semibold">
+                Lose the <code>.proto</code> file and those bytes are basically unreadable.
+              </span>{' '}
+              Good luck guessing whether a payload is text, raw bytes, or a nested message.
+            </p>
+          </div>
           <!-- prettier-ignore -->
           <p class="text-sm sm:text-base text-ink/85 leading-relaxed">
             OmniBuf tags every field with a 4-bit type (16 wire types total). Point the <span class="doc-link"><code>omnibuf</code> CLI</span> at any raw <code>.obuf</code> payload for exact typed JSON, or enable <strong>Field #0</strong> to embed field names once at the top of the packet.
