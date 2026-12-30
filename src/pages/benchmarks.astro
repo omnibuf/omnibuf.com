@@ -147,6 +147,7 @@ const crossLangDefs: CrossLangBenchDef[] = [
 const benchMetaByTitle = new Map<string, CrossLangBenchDef>(
   crossLangDefs.map((def) => [def.title, def]),
 );
+const benchOrderByTitle = new Map<string, number>(crossLangDefs.map((def, i) => [def.title, i]));
 
 const benchmarkCodeUrlByKey: Record<LanguageKey, string> = {
   go: 'https://github.com/omnibuf/omnibuf-go/tree/main/benchmarks',
@@ -229,16 +230,16 @@ const wireSizeCategory = benchmarkCategories.find((cat) => cat.unit === 'B');
 
 const methodologyBenchmarks = [
   {
-    title: 'Full Message Encode Speed',
-    slug: 'encode',
-    description:
-      'Serializes the 11-field PeerUpdate struct into a byte buffer. Every RPC response, event producer, and cache write hits full-message encoding on the hot path, and this workload directly tests whether single-pass 2-byte length slots and Prefix-Varint writes outperform Protobuf two-pass Size() walks and LEB128 loops.',
-  },
-  {
     title: 'Full Message Decode Speed',
     slug: 'decode',
     description:
       'Decodes PeerUpdate into a reused struct and reads all 11 fields into a checksum the compiler cannot optimize away. That forces lazy decoders (like FlatBuffers or C upb) to unpack every field just like eager structs, isolating Prefix-Varint loads and packed arrays against LEB128 byte loops and JSON parsers.',
+  },
+  {
+    title: 'Full Message Encode Speed',
+    slug: 'encode',
+    description:
+      'Serializes the 11-field PeerUpdate struct into a byte buffer. Every RPC response, event producer, and cache write hits full-message encoding on the hot path, and this workload directly tests whether single-pass 2-byte length slots and Prefix-Varint writes outperform Protobuf two-pass Size() walks and LEB128 loops.',
   },
   {
     title: 'Read a Single Nested Field',
@@ -698,103 +699,112 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               </div>
 
               <div class="divide-y divide-ink/15">
-                {suite.categories.map((cat, catIdx) => {
-                  const benchMeta = benchMetaByTitle.get(cat.title);
-                  return (
-                    <div
-                      class:list={[
-                        'grid lg:grid-cols-12 gap-6 lg:gap-10 items-start',
-                        catIdx === 0 ? 'pb-12 sm:pb-16' : 'py-12 sm:py-16',
-                      ]}
-                    >
-                      <!-- Heading, Diagram & Concise Prose directly on page background -->
-                      <div class="lg:col-span-4 space-y-4">
-                        <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
-                          {cat.title}
-                        </h3>
-                        {benchMeta && (
-                          <BenchmarkDiagram kind={benchMeta.slug} class="max-w-[340px]" />
-                        )}
-                        <p class="text-sm text-ink/80 leading-relaxed">
-                          {benchMeta ? benchMeta.summary : cat.methodology}
-                        </p>
-                      </div>
-
-                      <!-- Open Borderless Result Table -->
-                      <div class="lg:col-span-8">
-                        <div class="hidden sm:grid sm:grid-cols-[minmax(0,14.75rem)_minmax(4.5rem,1fr)_11.75rem] gap-x-3 px-3 pb-2 border-b border-ink/15 font-mono text-xs text-ink/55">
-                          <div>Codec</div>
-                          <div>Latency (shorter = faster)</div>
-                          <div class="text-right">Relative</div>
+                {[...suite.categories]
+                  .sort(
+                    (a, b) =>
+                      (benchOrderByTitle.get(a.title) ?? 99) -
+                      (benchOrderByTitle.get(b.title) ?? 99),
+                  )
+                  .map((cat, catIdx) => {
+                    const benchMeta = benchMetaByTitle.get(cat.title);
+                    return (
+                      <div
+                        class:list={[
+                          'grid lg:grid-cols-12 gap-6 lg:gap-10 items-start',
+                          catIdx === 0 ? 'pb-12 sm:pb-16' : 'py-12 sm:py-16',
+                        ]}
+                      >
+                        <!-- Heading, Diagram & Concise Prose directly on page background -->
+                        <div class="lg:col-span-4 space-y-4">
+                          <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+                            {cat.title}
+                          </h3>
+                          {benchMeta && (
+                            <BenchmarkDiagram kind={benchMeta.slug} class="max-w-[340px]" />
+                          )}
+                          <p class="text-sm text-ink/80 leading-relaxed">
+                            {benchMeta ? benchMeta.summary : cat.methodology}
+                          </p>
                         </div>
-                        <div class="divide-y divide-ink/10 border-b border-ink/15">
-                          {(() => {
-                            const sortedRows = [...cat.rows].sort((a, b) => a.val - b.val);
-                            const omniVal =
-                              sortedRows.find((row) => row.baseline)?.val ??
-                              sortedRows.find((row) => row.highlight)?.val ??
-                              sortedRows[0].val;
-                            return sortedRows.map((r) => {
-                              const numPct = Math.max(2, Math.min(100, (r.val / cat.maxVal) * 100));
-                              const pct = numPct.toFixed(1);
-                              let ratioStr = r.ratio ?? '1.0x (base)';
-                              if (!r.ratio && r.val !== omniVal) {
-                                ratioStr =
-                                  r.val < omniVal
-                                    ? `${(omniVal / r.val).toFixed(1)}x faster`
-                                    : `${(r.val / omniVal).toFixed(1)}x slower`;
-                              }
-                              const rowTitle = r.ops
-                                ? `${r.name}: ${r.val.toLocaleString('en-US')} ${cat.unit} (${r.ops})`
-                                : r.name;
-                              return (
-                                <div
-                                  class:list={[
-                                    'grid grid-cols-1 sm:grid-cols-[minmax(0,14.75rem)_minmax(4.5rem,1fr)_11.75rem] gap-x-3 gap-y-1.5 items-center px-3 py-2.5 min-w-0',
-                                    r.baseline
-                                      ? 'bench-open-row-omni font-semibold'
-                                      : r.highlight
-                                        ? 'bench-open-row-omni-secondary font-medium'
-                                        : 'bench-open-row',
-                                  ]}
-                                  title={rowTitle}
-                                >
-                                  <div class="font-mono text-xs text-ink leading-snug break-words">
-                                    {r.name}
-                                  </div>
-                                  <div class="flex items-center min-w-0">
-                                    <div class="w-full bench-track h-2.5 rounded-full overflow-hidden">
-                                      <div
+
+                        <!-- Open Borderless Result Table -->
+                        <div class="lg:col-span-8">
+                          <div class="hidden sm:grid sm:grid-cols-[minmax(0,14.75rem)_minmax(4.5rem,1fr)_11.75rem] gap-x-3 px-3 pb-2 border-b border-ink/15 font-mono text-xs text-ink/55">
+                            <div>Codec</div>
+                            <div>Latency (shorter = faster)</div>
+                            <div class="text-right">Relative</div>
+                          </div>
+                          <div class="divide-y divide-ink/10 border-b border-ink/15">
+                            {(() => {
+                              const sortedRows = [...cat.rows].sort((a, b) => a.val - b.val);
+                              const omniVal =
+                                sortedRows.find((row) => row.baseline)?.val ??
+                                sortedRows.find((row) => row.highlight)?.val ??
+                                sortedRows[0].val;
+                              return sortedRows.map((r) => {
+                                const numPct = Math.max(
+                                  2,
+                                  Math.min(100, (r.val / cat.maxVal) * 100),
+                                );
+                                const pct = numPct.toFixed(1);
+                                let ratioStr = r.ratio ?? '1.0x (base)';
+                                if (!r.ratio && r.val !== omniVal) {
+                                  ratioStr =
+                                    r.val < omniVal
+                                      ? `${(omniVal / r.val).toFixed(1)}x faster`
+                                      : `${(r.val / omniVal).toFixed(1)}x slower`;
+                                }
+                                const rowTitle = r.ops
+                                  ? `${r.name}: ${r.val.toLocaleString('en-US')} ${cat.unit} (${r.ops})`
+                                  : r.name;
+                                return (
+                                  <div
+                                    class:list={[
+                                      'grid grid-cols-1 sm:grid-cols-[minmax(0,14.75rem)_minmax(4.5rem,1fr)_11.75rem] gap-x-3 gap-y-1.5 items-center px-3 py-2.5 min-w-0',
+                                      r.baseline
+                                        ? 'bench-open-row-omni font-semibold'
+                                        : r.highlight
+                                          ? 'bench-open-row-omni-secondary font-medium'
+                                          : 'bench-open-row',
+                                    ]}
+                                    title={rowTitle}
+                                  >
+                                    <div class="font-mono text-xs text-ink leading-snug break-words">
+                                      {r.name}
+                                    </div>
+                                    <div class="flex items-center min-w-0">
+                                      <div class="w-full bench-track h-2.5 rounded-full overflow-hidden">
+                                        <div
+                                          class:list={[
+                                            'h-full rounded-full',
+                                            r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
+                                          ]}
+                                          style={`width: ${pct}%;`}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div class="flex items-baseline justify-between sm:justify-end gap-1.5 font-mono text-xs tabular-nums whitespace-nowrap leading-none">
+                                      <span
                                         class:list={[
-                                          'h-full rounded-full',
-                                          r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
+                                          'font-semibold',
+                                          r.baseline ? 'text-accent' : 'text-ink',
                                         ]}
-                                        style={`width: ${pct}%;`}
-                                      />
+                                      >
+                                        {ratioStr}
+                                      </span>
+                                      <span class="text-ink/60 font-normal">
+                                        ({formatMetric(r.val, cat.unit)})
+                                      </span>
                                     </div>
                                   </div>
-                                  <div class="flex items-baseline justify-between sm:justify-end gap-1.5 font-mono text-xs tabular-nums whitespace-nowrap leading-none">
-                                    <span
-                                      class:list={[
-                                        'font-semibold',
-                                        r.baseline ? 'text-accent' : 'text-ink',
-                                      ]}
-                                    >
-                                      {ratioStr}
-                                    </span>
-                                    <span class="text-ink/60 font-normal">
-                                      ({formatMetric(r.val, cat.unit)})
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            });
-                          })()}
+                                );
+                              });
+                            })()}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
 
               <!-- Per-Language Runtime & Reproducibility Notes -->

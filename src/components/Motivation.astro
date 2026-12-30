@@ -127,7 +127,7 @@ const benchmarkPreviews = languageBenchmarkList.map((suite) => {
     pairedRows,
     encodeStats,
     decodeStats,
-    ariaLabel: `${suite.label}: encode (${encAria}) and decode (${decAria}).`,
+    ariaLabel: `${suite.label}: decode (${decAria}) and encode (${encAria}).`,
   };
 });
 
@@ -210,7 +210,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
             </span>
           </div>
           <span class="font-mono text-xs text-ink/60">
-            &larr; encode <span class="mx-1 text-ink/35">|</span> decode &rarr;
+            &larr; decode <span class="mx-1 text-ink/35">|</span> encode &rarr;
           </span>
         </div>
 
@@ -238,36 +238,36 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
                 ></span>
               </div>
 
-              <!-- Label-free mirrored micro-bars: Encode left | Decode right -->
+              <!-- Label-free mirrored micro-bars: Decode left | Encode right -->
               <div class="relative flex flex-col gap-[3px] min-h-[53px]" aria-hidden="true">
                 <span class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-ink/15"></span>
                 {suite.pairedRows.map((pair) => (
                   <div class="grid grid-cols-2 items-center gap-[5px] h-[5px]">
                     <div class="flex justify-end items-center h-full">
-                      {pair.encode && (
-                        <span
-                          class:list={[
-                            'block h-full rounded-l-[1.5px] min-w-[4px]',
-                            pair.encode.isOmni
-                              ? 'bench-bar-omni'
-                              : 'bench-bar-competitor opacity-65',
-                          ]}
-                          style={`width: ${pair.encode.pct}%;`}
-                          title={`Encode: ${pair.encode.name}`}
-                        />
-                      )}
-                    </div>
-                    <div class="flex justify-start items-center h-full">
                       {pair.decode && (
                         <span
                           class:list={[
-                            'block h-full rounded-r-[1.5px] min-w-[4px]',
+                            'block h-full rounded-l-[1.5px] min-w-[4px]',
                             pair.decode.isOmni
                               ? 'bench-bar-omni'
                               : 'bench-bar-competitor opacity-65',
                           ]}
                           style={`width: ${pair.decode.pct}%;`}
                           title={`Decode: ${pair.decode.name}`}
+                        />
+                      )}
+                    </div>
+                    <div class="flex justify-start items-center h-full">
+                      {pair.encode && (
+                        <span
+                          class:list={[
+                            'block h-full rounded-r-[1.5px] min-w-[4px]',
+                            pair.encode.isOmni
+                              ? 'bench-bar-omni'
+                              : 'bench-bar-competitor opacity-65',
+                          ]}
+                          style={`width: ${pair.encode.pct}%;`}
+                          title={`Encode: ${pair.encode.name}`}
                         />
                       )}
                     </div>
@@ -299,12 +299,12 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
               </div>
 
               <dl class="grid grid-cols-[4rem_1fr] gap-x-3 gap-y-1 text-xs items-baseline min-w-0">
-                <dt class="font-medium text-ink/60">Encode</dt>
+                <dt class="font-medium text-ink/60">Decode</dt>
                 <dd class="font-mono tabular-nums text-ink/80 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  {suite.encodeStats.map((stat, statIdx) => (
+                  {suite.decodeStats.map((stat, statIdx) => (
                     <>
                       {statIdx > 0 && (
-                        <span class="text-ink/35 select-none" aria-hidden="true">
+                        <span class="text-ink/50 select-none" aria-hidden="true">
                           &middot;
                         </span>
                       )}
@@ -324,12 +324,12 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
                   ))}
                 </dd>
 
-                <dt class="font-medium text-ink/60">Decode</dt>
+                <dt class="font-medium text-ink/60">Encode</dt>
                 <dd class="font-mono tabular-nums text-ink/80 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  {suite.decodeStats.map((stat, statIdx) => (
+                  {suite.encodeStats.map((stat, statIdx) => (
                     <>
                       {statIdx > 0 && (
-                        <span class="text-ink/35 select-none" aria-hidden="true">
+                        <span class="text-ink/50 select-none" aria-hidden="true">
                           &middot;
                         </span>
                       )}
