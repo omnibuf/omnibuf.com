@@ -1,6 +1,7 @@
 ---
 import { Code } from 'astro:components';
 import BenchmarkDiagram from './BenchmarkDiagram.astro';
+import WireLens from './WireLens.astro';
 import { languageBenchmarkList, type BenchmarkRow } from '../data/benchmarks';
 
 function formatComparison(
@@ -162,7 +163,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
       id="inspectable-without-schema"
       class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
     >
-      <div class="lg:col-span-4 space-y-3">
+      <div class="lg:col-span-4 space-y-3 min-w-0">
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
           Decode raw packets with no schema
         </h2>
@@ -181,33 +182,8 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         </div>
       </div>
 
-      <div class="lg:col-span-8 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-4">
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
-            <span class="font-semibold text-paper/85">$ protoscope packet.pb</span>
-            <span class="text-paper/65">Protobuf &middot; guesses types</span>
-          </div>
-          <pre class="leading-relaxed overflow-x-auto"><code><span class="text-paper/80">1:</span> 1          <span class="text-paper/65"># bool, uint, sint, or enum?</span>
-<span class="text-paper/80">2:</span> 3          <span class="text-paper/65"># +3 uint or -2 sint?</span>
-<span class="text-paper/80">3:</span> &#123;<span class="text-paper/90">"FRA"</span>&#125;    <span class="text-paper/65"># string, bytes, or sub-message?</span>
-<span class="text-paper/80">4:</span> <span class="text-paper/90">"\x0a\x14"</span> <span class="text-paper/65"># bytes, string, or packed array?</span></code></pre>
-        </div>
-
-        <div class="pt-3.5 border-t border-paper/12">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
-            <span class="font-semibold text-[#FF7A4D]">$ omnibuf -c packet.obuf</span>
-            <span class="text-paper/65">OmniBuf &middot; exact values, no schema</span>
-          </div>
-          <pre class="leading-relaxed overflow-x-auto"><code>&#123;<span class="text-acid">"field_1"</span>: <span class="text-[#FF7A4D]">true</span>, <span class="text-acid">"field_2"</span>: -2, <span class="text-acid">"field_3"</span>: <span class="text-acid">"FRA"</span>, <span class="text-acid">"field_4"</span>: [10, 20]&#125;</code></pre>
-        </div>
-
-        <div class="pt-3.5 border-t border-paper/12">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
-            <span class="font-semibold text-[#FF7A4D]">$ omnibuf -c packet-field0.obuf</span>
-            <span class="text-paper/65">OmniBuf + Field #0 &middot; values and names</span>
-          </div>
-          <pre class="leading-relaxed overflow-x-auto"><code>&#123;<span class="text-acid">"active"</span>: <span class="text-[#FF7A4D]">true</span>, <span class="text-acid">"delta"</span>: -2, <span class="text-acid">"city"</span>: <span class="text-acid">"FRA"</span>, <span class="text-acid">"peers"</span>: [10, 20]&#125;</code></pre>
-        </div>
+      <div class="lg:col-span-8 min-w-0">
+        <WireLens />
       </div>
     </article>
 
@@ -216,7 +192,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
       id="faster-encoding"
       class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
     >
-      <div class="lg:col-span-4 space-y-3">
+      <div class="lg:col-span-4 space-y-3 min-w-0">
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
           Faster to encode and decode
         </h2>
@@ -240,7 +216,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
       </div>
 
       <!-- 20-Runtime Open Benchmark Proof Matrix -->
-      <div id="speed" class="lg:col-span-8 scroll-mt-16 space-y-3" data-home-bench>
+      <div id="speed" class="lg:col-span-8 min-w-0 scroll-mt-16 space-y-3" data-home-bench>
         <!-- Open Key Bar -->
         <div class="pb-2 border-b border-ink/15 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -416,7 +392,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
       id="read-or-splice"
       class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
     >
-      <div class="lg:col-span-4 space-y-3.5">
+      <div class="lg:col-span-4 space-y-3.5 min-w-0">
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
           Read or edit one field in place
         </h2>
@@ -428,7 +404,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         <BenchmarkDiagram kind="splice" class="max-w-[320px] pt-1" />
       </div>
 
-      <div class="lg:col-span-8 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
+      <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
         <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-paper/12 text-xs text-paper/60">
           <span>splice.go</span>
           <button
@@ -448,7 +424,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
       id="proto-or-plain-structs"
       class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
     >
-      <div class="lg:col-span-4 space-y-3">
+      <div class="lg:col-span-4 space-y-3 min-w-0">
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
           Use .proto files or plain structs
         </h2>
@@ -462,7 +438,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         </p>
       </div>
 
-      <div class="lg:col-span-8 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-3.5 overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
+      <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-3.5 overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
         <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-paper/12 text-xs text-paper/60">
           <span>marshal.go</span>
           <button
@@ -486,7 +462,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
       id="tooling-overview"
       class="scroll-mt-16 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
     >
-      <div class="lg:col-span-4 space-y-3">
+      <div class="lg:col-span-4 space-y-3 min-w-0">
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">
           CLI, editors, and conformance
         </h2>
@@ -501,7 +477,7 @@ omnibuf -r '.neighbors[] | select(.established) | .router' event.obuf`;
         </p>
       </div>
 
-      <div class="lg:col-span-8 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
+      <div class="lg:col-span-8 min-w-0 bg-ink text-paper rounded-lg border border-ink/15 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:leading-relaxed">
         <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-paper/12 text-xs text-paper/60">
           <span>terminal</span>
           <button

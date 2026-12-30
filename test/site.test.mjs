@@ -32,7 +32,7 @@ test('/es defineMessage snippet and prose match @omnibuf/core FieldSpec', () => 
 });
 
 test('schema-less omnibuf -c and DecodeBlind examples use field_<N> keys', () => {
-  for (const file of ['src/pages/tooling/cli.astro', 'src/components/Motivation.astro']) {
+  for (const file of ['src/pages/tooling/cli.astro', 'src/components/WireLens.astro']) {
     const src = readRepoFile(file);
     assert.match(src, /"field_1"/);
     assert.match(src, /"field_2"/);
