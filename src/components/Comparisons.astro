@@ -598,9 +598,7 @@ const compareFaqJsonLd = {
                     <tbody class="divide-y divide-[var(--hairline-soft)]">
                       {summary.rows.map((row, idx) => (
                         <tr
-                          class={
-                            idx % 2 === 0 ? 'bg-[var(--ground)]' : 'bg-[var(--bg-surface)]/55'
-                          }
+                          class={idx % 2 === 0 ? 'bg-[var(--ground)]' : 'bg-[var(--bg-surface)]/55'}
                         >
                           <td class="px-3 py-1.5 whitespace-nowrap">
                             <a href={row.href} class="doc-link font-semibold">
@@ -715,10 +713,12 @@ const compareFaqJsonLd = {
             <div class="bg-[var(--bg-surface)] text-[var(--ink)] border border-[var(--hairline)] rounded-[2px] p-5 sm:p-6">
               <div class="flex items-center justify-between border-b border-[var(--hairline)] pb-3 mb-4 font-mono text-xs">
                 <span class="flex items-center gap-2 font-semibold text-accent">
-                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[var(--accent-bar)] inline-block" /> OmniBuf
+                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[var(--accent-bar)] inline-block" />{' '}
+                  OmniBuf
                 </span>
                 <span class="flex items-center gap-2 font-semibold text-[var(--radar-opp-text)]">
-                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[var(--radar-opp)] inline-block" /> {opp.name}
+                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[var(--radar-opp)] inline-block" />{' '}
+                  {opp.name}
                 </span>
               </div>
               <RadarChart oppKey={oppKey} />

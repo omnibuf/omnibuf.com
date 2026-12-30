@@ -198,7 +198,10 @@ const tocSections = sectionTitles.map((title, index) => ({
 
     <!-- Sticky Mobile Section Jump Bar (< lg viewports) -->
     <div class="lg:hidden sticky top-3 z-30 mb-6 flex items-start gap-2 font-mono text-sm no-print select-none">
-      <details id="mobile-spec-toc" class="flex-1 bg-[var(--bg-surface)] border border-[var(--hairline)]">
+      <details
+        id="mobile-spec-toc"
+        class="flex-1 bg-[var(--bg-surface)] border border-[var(--hairline)]"
+      >
         <summary class="px-4 py-2.5 font-medium cursor-pointer text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
           <span id="mobile-spec-toc-label">jump to spec section</span>
         </summary>

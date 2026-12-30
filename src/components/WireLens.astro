@@ -8,7 +8,13 @@ interface Field0Line {
 }
 
 const field0Lines: Field0Line[] = [
-  { off: '00', hex: '19 43 5d 3f 00 0a 09', key: '#0 map:', val: 'SchemaMeta.fields', meta: '35 B' },
+  {
+    off: '00',
+    hex: '19 43 5d 3f 00 0a 09',
+    key: '#0 map:',
+    val: 'SchemaMeta.fields',
+    meta: '35 B',
+  },
   { off: '07', hex: '03 0d 61 63 74 69 76 65', key: '#1 name:', val: '"active"', meta: 'key' },
   { off: '0f', hex: '05 0b 64 65 6c 74 61', key: '#2 name:', val: '"delta"', meta: 'key' },
   { off: '16', hex: '07 09 63 69 74 79', key: '#3 name:', val: '"city"', meta: 'key' },
@@ -108,10 +114,7 @@ const lines: FieldLine[] = [
               even <code>protoscope</code> guesses at half the fields in a protobuf message, because
               strings, bytes, arrays, and sub-messages share one wire type.
             </p>
-            <p
-              class="col-start-1 row-start-1 invisible text-base leading-[1.7]"
-              aria-hidden="true"
-            >
+            <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]" aria-hidden="true">
               without the .proto file, those bytes are basically unreadable. good luck guessing
               whether a payload is text, raw bytes, or a nested message.
             </p>
@@ -154,7 +157,11 @@ const lines: FieldLine[] = [
               />
               <span class="f0-switch" aria-hidden="true"></span>
               <span>
-                field #0 names (<span data-f0-bytes class="text-[var(--ink)]">50 B</span>)
+                field #0 names (
+                <span data-f0-bytes class="text-[var(--ink)]">
+                  50 B
+                </span>
+                )
               </span>
             </label>
           </div>

@@ -28,7 +28,10 @@ import ToolingIcon from '../components/ToolingIcon.astro';
         class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <div class="flex items-start gap-3">
-          <ToolingIcon tool="tooling-cli" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <ToolingIcon
+            tool="tooling-cli"
+            class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+          />
           <div>
             <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
               cli
@@ -50,7 +53,10 @@ import ToolingIcon from '../components/ToolingIcon.astro';
         class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <div class="flex items-start gap-3">
-          <ToolingIcon tool="tooling-editors" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <ToolingIcon
+            tool="tooling-editors"
+            class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+          />
           <div>
             <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
               editor plugins
@@ -72,7 +78,10 @@ import ToolingIcon from '../components/ToolingIcon.astro';
         class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <div class="flex items-start gap-3">
-          <ToolingIcon tool="tooling-devtools" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <ToolingIcon
+            tool="tooling-devtools"
+            class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+          />
           <div>
             <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
               devtools
@@ -94,7 +103,10 @@ import ToolingIcon from '../components/ToolingIcon.astro';
         class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <div class="flex items-start gap-3">
-          <ToolingIcon tool="tooling-traffic" class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors" />
+          <ToolingIcon
+            tool="tooling-traffic"
+            class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+          />
           <div>
             <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
               traffic inspection
@@ -115,10 +127,18 @@ import ToolingIcon from '../components/ToolingIcon.astro';
     <section class="py-10 border-t border-[var(--hairline)] no-print flex flex-wrap items-baseline justify-between gap-4 text-[14px]">
       <span class="text-[var(--ink-3)]">libraries &amp; specification</span>
       <div class="flex flex-wrap gap-x-6 gap-y-2">
-        <a href="/go" class="doc-link">go &rarr;</a>
-        <a href="/es" class="doc-link">typescript &rarr;</a>
-        <a href="/how-it-works" class="doc-link">how it works &rarr;</a>
-        <a href="/spec/v1" class="doc-link-accent">wire spec v1 &rarr;</a>
+        <a href="/go" class="doc-link">
+          go &rarr;
+        </a>
+        <a href="/es" class="doc-link">
+          typescript &rarr;
+        </a>
+        <a href="/how-it-works" class="doc-link">
+          how it works &rarr;
+        </a>
+        <a href="/spec/v1" class="doc-link-accent">
+          wire spec v1 &rarr;
+        </a>
       </div>
     </section>
   </main>

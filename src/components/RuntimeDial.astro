@@ -42,7 +42,9 @@ const dialItems = languages.map((lang, idx) => {
 
 <div
   data-runtime-dial
-  data-items={JSON.stringify(dialItems.map(({ key, label, fullLabel, href }) => ({ key, label, fullLabel, href })))}
+  data-items={JSON.stringify(
+    dialItems.map(({ key, label, fullLabel, href }) => ({ key, label, fullLabel, href })),
+  )}
   data-step={stepDeg}
   class="relative hidden lg:flex items-center justify-end w-full h-[380px] select-none"
   aria-label="Interactive supported runtimes combination dial"
@@ -89,10 +91,7 @@ const dialItems = languages.map((lang, idx) => {
     ></div>
 
     <!-- Wheel Pivot (off-canvas to the right so only a bold sweeping arc enters view) -->
-    <div
-      data-dial-wheel
-      class="absolute left-[276px] top-[190px] w-0 h-0 will-change-transform"
-    >
+    <div data-dial-wheel class="absolute left-[276px] top-[190px] w-0 h-0 will-change-transform">
       <!-- Engraved Oversized Combination-Lock Wheel (R = 268px) -->
       <svg
         width="552"
@@ -109,14 +108,7 @@ const dialItems = languages.map((lang, idx) => {
           stroke="var(--border-strong)"
           stroke-width="1.35"
         />
-        <circle
-          cx="0"
-          cy="0"
-          r="246"
-          fill="none"
-          stroke="var(--hairline)"
-          stroke-width="1"
-        />
+        <circle cx="0" cy="0" r="246" fill="none" stroke="var(--hairline)" stroke-width="1" />
 
         {ticks.map((t) => (
           <line

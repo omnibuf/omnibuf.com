@@ -103,7 +103,12 @@ const dots = angles.map((a, i) => {
   ))}
   {isSelfOnly ? (
     <>
-      <polygon points={omniPts} fill="var(--radar-omni-fill)" stroke="var(--accent-bar)" stroke-width="2" />
+      <polygon
+        points={omniPts}
+        fill="var(--radar-omni-fill)"
+        stroke="var(--accent-bar)"
+        stroke-width="2"
+      />
       {dots.map((d) => (
         <circle
           cx={d.omniX}
@@ -118,7 +123,12 @@ const dots = angles.map((a, i) => {
   ) : (
     <>
       <!-- OmniBuf reference baseline in Signal Orange -->
-      <polygon points={omniPts} fill="var(--radar-omni-fill)" stroke="var(--accent-bar)" stroke-width="2" />
+      <polygon
+        points={omniPts}
+        fill="var(--radar-omni-fill)"
+        stroke="var(--accent-bar)"
+        stroke-width="2"
+      />
       {dots.map((d) => (
         <circle
           cx={d.omniX}

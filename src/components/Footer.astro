@@ -1,27 +1,34 @@
 ---
-import {
-  benchmarksNavPage,
-  cliNavPage,
-  languagesNavPage,
-  specNavPage,
-} from '../data/languages';
+import { benchmarksNavPage, cliNavPage, languagesNavPage, specNavPage } from '../data/languages';
 ---
 
 <footer class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-14 text-sm text-[var(--ink-3)] no-print">
   <div class="pt-6 border-t border-[var(--hairline)] flex flex-wrap items-center gap-x-3 gap-y-1.5">
-    <a href="/" class="text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors">omnibuf</a>
+    <a href="/" class="text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors">
+      omnibuf
+    </a>
     <span aria-hidden="true">&middot;</span>
     <span>apache-2.0</span>
     <span aria-hidden="true">&middot;</span>
-    <a href="/how-it-works" class="doc-link text-[var(--ink-2)]">how it works</a>
+    <a href="/how-it-works" class="doc-link text-[var(--ink-2)]">
+      how it works
+    </a>
     <span aria-hidden="true">&middot;</span>
-    <a href={specNavPage.href} class="doc-link text-[var(--ink-2)]">spec/v1</a>
+    <a href={specNavPage.href} class="doc-link text-[var(--ink-2)]">
+      spec/v1
+    </a>
     <span aria-hidden="true">&middot;</span>
-    <a href={benchmarksNavPage.href} class="doc-link text-[var(--ink-2)]">benchmarks</a>
+    <a href={benchmarksNavPage.href} class="doc-link text-[var(--ink-2)]">
+      benchmarks
+    </a>
     <span aria-hidden="true">&middot;</span>
-    <a href={languagesNavPage.href} class="doc-link text-[var(--ink-2)]">languages</a>
+    <a href={languagesNavPage.href} class="doc-link text-[var(--ink-2)]">
+      languages
+    </a>
     <span aria-hidden="true">&middot;</span>
-    <a href={cliNavPage.href} class="doc-link text-[var(--ink-2)]">tooling</a>
+    <a href={cliNavPage.href} class="doc-link text-[var(--ink-2)]">
+      tooling
+    </a>
     <span aria-hidden="true">&middot;</span>
     <a
       href="https://github.com/omnibuf"

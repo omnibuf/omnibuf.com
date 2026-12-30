@@ -93,9 +93,7 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
           return (
             <div class="grid grid-cols-[minmax(140px,48%)_minmax(0,1fr)_58px] sm:grid-cols-[290px_minmax(0,1fr)_68px] gap-x-4 items-center">
               <span
-                class:list={[
-                  row.omni ? 'text-[var(--ink)] font-medium' : 'text-[var(--ink-2)]',
-                ]}
+                class:list={[row.omni ? 'text-[var(--ink)] font-medium' : 'text-[var(--ink-2)]']}
               >
                 {row.name}
               </span>
@@ -156,20 +154,43 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
     <div class="min-w-0">
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-4">
         <span class="text-base">
-          value = <mark class="ob-stamp" data-pv-val>300</mark>
+          value ={' '}
+          <mark class="ob-stamp" data-pv-val>
+            300
+          </mark>
         </span>
         <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-[var(--ink-3)]">
           <span>jump:</span>
-          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="42" data-pos="82">
+          <button
+            type="button"
+            class="doc-link text-[var(--ink-2)] cursor-pointer"
+            data-pv="42"
+            data-pos="82"
+          >
             42
           </button>
-          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="300" data-pos="256">
+          <button
+            type="button"
+            class="doc-link text-[var(--ink-2)] cursor-pointer"
+            data-pv="300"
+            data-pos="256"
+          >
             300
           </button>
-          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="16384" data-pos="505">
+          <button
+            type="button"
+            class="doc-link text-[var(--ink-2)] cursor-pointer"
+            data-pv="16384"
+            data-pos="505"
+          >
             16,384
           </button>
-          <button type="button" class="doc-link text-[var(--ink-2)] cursor-pointer" data-pv="536870912" data-pos="790">
+          <button
+            type="button"
+            class="doc-link text-[var(--ink-2)] cursor-pointer"
+            data-pv="536870912"
+            data-pos="790"
+          >
             536M
           </button>
         </div>
@@ -194,12 +215,21 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
           data-pv-ticks
           class="grid grid-cols-[25%_25%_28%_22%] text-[13px] text-[var(--ink-3)] mt-1 select-none"
         >
-          <span data-tier="1" class="border-l border-[var(--border-strong)] pl-1.5">1B (&le;127)</span>
-          <span data-tier="2" class="border-l border-[var(--accent)] pl-1.5 text-accent font-medium">
+          <span data-tier="1" class="border-l border-[var(--border-strong)] pl-1.5">
+            1B (&le;127)
+          </span>
+          <span
+            data-tier="2"
+            class="border-l border-[var(--accent)] pl-1.5 text-accent font-medium"
+          >
             2B (&le;16k)
           </span>
-          <span data-tier="4" class="border-l border-[var(--border-strong)] pl-1.5">4B (&le;536M)</span>
-          <span data-tier="9" class="border-l border-[var(--border-strong)] pl-1.5">9B (&gt;536M)</span>
+          <span data-tier="4" class="border-l border-[var(--border-strong)] pl-1.5">
+            4B (&le;536M)
+          </span>
+          <span data-tier="9" class="border-l border-[var(--border-strong)] pl-1.5">
+            9B (&gt;536M)
+          </span>
         </div>
       </div>
 
@@ -217,10 +247,14 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
         </div>
 
         <span class="text-sm text-[var(--ink-3)]">decode</span>
-        <span data-pv-width class="text-[var(--ink)]">2 bytes &middot; single load (1 trailing zero)</span>
+        <span data-pv-width class="text-[var(--ink)]">
+          2 bytes &middot; single load (1 trailing zero)
+        </span>
 
         <span class="text-sm text-[var(--ink-3)]">leb128</span>
-        <span data-pv-leb class="text-[var(--ink-2)]">ac 02 (2 loop steps)</span>
+        <span data-pv-leb class="text-[var(--ink-2)]">
+          ac 02 (2 loop steps)
+        </span>
       </div>
     </div>
   </article>
@@ -250,39 +284,129 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
         role="img"
         aria-label="In-place splice patching one field from C2 02 2B to C2 02 2D while surrounding wire bytes stay untouched"
       >
-        <text x="0" y="25" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+        <text
+          x="0"
+          y="25"
+          fill="var(--ink-3)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+        >
           before
         </text>
-        <rect x="64" y="4" width="494" height="34" rx="2" stroke="var(--border-strong)" stroke-width="1" fill="var(--bg-surface)" />
-        <text x="148" y="25" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+        <rect
+          x="64"
+          y="4"
+          width="494"
+          height="34"
+          rx="2"
+          stroke="var(--border-strong)"
+          stroke-width="1"
+          fill="var(--bg-surface)"
+        />
+        <text
+          x="148"
+          y="25"
+          text-anchor="middle"
+          fill="var(--ink-3)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+        >
           21 04 E0 55 ...
         </text>
-        <rect x="236" y="10" width="96" height="22" rx="2" stroke="var(--accent)" stroke-width="1.2" fill="var(--accent-soft)" />
-        <text x="284" y="25" text-anchor="middle" fill="var(--ink)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">
+        <rect
+          x="236"
+          y="10"
+          width="96"
+          height="22"
+          rx="2"
+          stroke="var(--accent)"
+          stroke-width="1.2"
+          fill="var(--accent-soft)"
+        />
+        <text
+          x="284"
+          y="25"
+          text-anchor="middle"
+          fill="var(--ink)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+          font-weight="600"
+        >
           C2 02 2B
         </text>
-        <text x="444" y="25" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+        <text
+          x="444"
+          y="25"
+          text-anchor="middle"
+          fill="var(--ink-3)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+        >
           ... 72 02 75 0D 46 52 41
         </text>
 
         <line x1="284" y1="42" x2="284" y2="70" stroke="var(--accent)" stroke-width="1.5" />
         <polygon points="279,68 284,76 289,68" fill="var(--accent)" />
-        <text x="298" y="61" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">
+        <text
+          x="298"
+          y="61"
+          fill="var(--accent)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+          font-weight="500"
+        >
           patch field in place
         </text>
 
-        <text x="0" y="102" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+        <text
+          x="0"
+          y="102"
+          fill="var(--ink-3)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+        >
           after
         </text>
-        <rect x="64" y="81" width="494" height="34" rx="2" stroke="var(--border-strong)" stroke-width="1" fill="var(--bg-surface)" />
-        <text x="148" y="102" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+        <rect
+          x="64"
+          y="81"
+          width="494"
+          height="34"
+          rx="2"
+          stroke="var(--border-strong)"
+          stroke-width="1"
+          fill="var(--bg-surface)"
+        />
+        <text
+          x="148"
+          y="102"
+          text-anchor="middle"
+          fill="var(--ink-3)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+        >
           21 04 E0 55 ...
         </text>
         <rect x="236" y="87" width="96" height="22" rx="2" fill="var(--accent-bar)" />
-        <text x="284" y="102" text-anchor="middle" fill="var(--accent-ink)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">
+        <text
+          x="284"
+          y="102"
+          text-anchor="middle"
+          fill="var(--accent-ink)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+          font-weight="700"
+        >
           C2 02 2D
         </text>
-        <text x="444" y="102" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="12">
+        <text
+          x="444"
+          y="102"
+          text-anchor="middle"
+          fill="var(--ink-3)"
+          font-family="IBM Plex Mono, monospace"
+          font-size="12"
+        >
           ... 72 02 75 0D 46 52 41
         </text>
       </svg>
@@ -309,7 +433,12 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
           gRPC
         </a>{' '}
         and{' '}
-        <a href="https://connectrpc.com/" target="_blank" rel="noopener noreferrer" class="doc-link">
+        <a
+          href="https://connectrpc.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="doc-link"
+        >
           Connect
         </a>
         , or annotate native types directly.

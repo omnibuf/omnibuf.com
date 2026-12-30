@@ -118,12 +118,36 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : route
     <!-- Shared SVG ink-stamp displacement filters -->
     <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
       <filter id="ob-ink" x="-4%" y="-4%" width="108%" height="108%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="4" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.02 0.03"
+          numOctaves="2"
+          seed="4"
+          result="n"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="n"
+          scale="1.4"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
       </filter>
       <filter id="ob-stamp" x="-8%" y="-18%" width="116%" height="136%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.055 0.085" numOctaves="2" seed="11" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.055 0.085"
+          numOctaves="2"
+          seed="11"
+          result="n"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="n"
+          scale="2.4"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
       </filter>
     </svg>
     <div class="ob-grain no-print" aria-hidden="true"></div>

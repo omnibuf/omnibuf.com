@@ -79,10 +79,18 @@ const wireTypeRows: WireTypeRow[] = [
       </p>
 
       <nav aria-label="Page sections" class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-        <a href="#wire-format" class="doc-link">packet anatomy</a>
-        <a href="#wire-types" class="doc-link">16 wire types</a>
-        <a href="#comparisons" class="doc-link-accent">format comparisons &rarr;</a>
-        <a href="/spec/v1" class="doc-link text-[var(--ink-2)]">spec/v1</a>
+        <a href="#wire-format" class="doc-link">
+          packet anatomy
+        </a>
+        <a href="#wire-types" class="doc-link">
+          16 wire types
+        </a>
+        <a href="#comparisons" class="doc-link-accent">
+          format comparisons &rarr;
+        </a>
+        <a href="/spec/v1" class="doc-link text-[var(--ink-2)]">
+          spec/v1
+        </a>
       </nav>
     </section>
 
@@ -163,18 +171,30 @@ const wireTypeRows: WireTypeRow[] = [
             <div class="grid sm:grid-cols-12 gap-2 items-center py-3">
               <div class="sm:col-span-3 font-medium text-[var(--ink)]">#1 id</div>
               <div class="sm:col-span-4 flex items-center gap-2">
-                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">21</span>
-                <span class="px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[var(--ink)]">03</span>
+                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">
+                  21
+                </span>
+                <span class="px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[var(--ink)]">
+                  03
+                </span>
               </div>
-              <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">WireUint (0) &middot; value = 1</div>
+              <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">
+                WireUint (0) &middot; value = 1
+              </div>
             </div>
 
             <div class="grid sm:grid-cols-12 gap-2 items-center py-3">
               <div class="sm:col-span-3 font-medium text-[var(--ink)]">#2 city</div>
               <div class="sm:col-span-4 flex items-center gap-2">
-                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">55</span>
-                <span class="px-1.5 py-0.5 bg-[var(--code-str)] text-[var(--accent-ink)] font-semibold">07</span>
-                <span class="px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[var(--ink)]">46 52 41</span>
+                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">
+                  55
+                </span>
+                <span class="px-1.5 py-0.5 bg-[var(--code-str)] text-[var(--accent-ink)] font-semibold">
+                  07
+                </span>
+                <span class="px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[var(--ink)]">
+                  46 52 41
+                </span>
               </div>
               <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">
                 WireString (10) &middot; len = 3 &middot; &quot;FRA&quot;
@@ -184,7 +204,9 @@ const wireTypeRows: WireTypeRow[] = [
             <div class="grid sm:grid-cols-12 gap-2 items-center py-3">
               <div class="sm:col-span-3 font-medium text-[var(--ink)]">#3 active</div>
               <div class="sm:col-span-4 flex items-center gap-2">
-                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">67</span>
+                <span class="px-1.5 py-0.5 bg-[var(--accent-bar)] text-[var(--accent-ink)] font-semibold">
+                  67
+                </span>
               </div>
               <div class="sm:col-span-5 text-[var(--ink-2)] text-xs">
                 WireBoolTrue (3) &middot; 0 value bytes

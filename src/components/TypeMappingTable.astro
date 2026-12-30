@@ -26,9 +26,7 @@ const { title, nativeLabel, rows, noteHtml } = Astro.props;
       </div>
       {rows.map((row) => (
         <div class="grid grid-cols-12 gap-3 py-2 px-2.5 items-baseline hover:bg-[var(--bg-surface)] transition-colors">
-          <dt class="col-span-7 sm:col-span-6 text-[var(--ink)] break-words">
-            {row.nativeType}
-          </dt>
+          <dt class="col-span-7 sm:col-span-6 text-[var(--ink)] break-words">{row.nativeType}</dt>
           <dd class="col-span-5 sm:col-span-6 text-accent font-medium break-words">
             {row.protoType}
           </dd>
