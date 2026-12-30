@@ -203,7 +203,7 @@
         <!-- Connector paths: muted comparison lines first so accent lines paint cleanly over crossings -->
         <!-- .proto -> Protobuf (muted) -->
         <path
-          d="M 300 130 H 330 V 203 H 398"
+          d="M 300 132 H 330 V 167 H 398"
           fill="none"
           class="arch-line"
           stroke-width="1.25"
@@ -212,7 +212,7 @@
         ></path>
         <!-- Plain structs -> JSON (muted) -->
         <path
-          d="M 300 273 H 398"
+          d="M 300 262 H 398"
           fill="none"
           class="arch-line"
           stroke-width="1.25"
@@ -221,7 +221,7 @@
         ></path>
         <!-- .proto -> OmniBuf (primary) -->
         <path
-          d="M 300 96 H 398"
+          d="M 300 72 H 398"
           fill="none"
           class="arch-line-accent"
           stroke-width="1.75"
@@ -229,7 +229,7 @@
         ></path>
         <!-- Plain structs -> OmniBuf (primary, terminates at junction) -->
         <path
-          d="M 300 226 H 354 V 96"
+          d="M 300 218 H 354 V 72"
           fill="none"
           class="arch-line-accent"
           stroke-width="1.75"
@@ -240,14 +240,14 @@
           x="408"
           y="32"
           width="396"
-          height="128"
+          height="80"
           rx="8"
           class="arch-card-accent"
           stroke-width="1.5"
         ></rect>
         <text
           x="424"
-          y="59"
+          y="61"
           class="arch-accent"
           font-family="Space Grotesk, sans-serif"
           font-size="14"
@@ -255,10 +255,10 @@
         >
           OmniBuf
         </text>
-        <rect x="730" y="42" width="58" height="22" rx="4" class="arch-pill-accent"></rect>
+        <rect x="730" y="45" width="58" height="22" rx="4" class="arch-pill-accent"></rect>
         <text
           x="759"
-          y="57"
+          y="60"
           text-anchor="middle"
           class="arch-accent"
           font-family="IBM Plex Mono, monospace"
@@ -267,28 +267,9 @@
         >
           366 B
         </text>
-        <rect
-          x="424"
-          y="74"
-          width="364"
-          height="34"
-          rx="5"
-          class="arch-code-well"
-          stroke-width="1"
-        ></rect>
-        <text
-          x="436"
-          y="95"
-          class="arch-title"
-          font-family="IBM Plex Mono, monospace"
-          font-size="12"
-          font-weight="500"
-        >
-          21 03 55 07 46 52 41 ...
-        </text>
         <text
           x="424"
-          y="134"
+          y="88"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
           font-size="12"
@@ -299,27 +280,27 @@
         <!-- Output 2: Protobuf -->
         <rect
           x="408"
-          y="174"
+          y="127"
           width="396"
-          height="58"
+          height="80"
           rx="8"
           class="arch-card-muted"
           stroke-width="1"
         ></rect>
         <text
           x="424"
-          y="198"
+          y="156"
           class="arch-title"
           font-family="Space Grotesk, sans-serif"
-          font-size="13"
+          font-size="13.5"
           font-weight="600"
         >
           Protobuf
         </text>
-        <rect x="730" y="183" width="58" height="20" rx="4" class="arch-pill"></rect>
+        <rect x="730" y="140" width="58" height="22" rx="4" class="arch-pill"></rect>
         <text
           x="759"
-          y="197"
+          y="155"
           text-anchor="middle"
           class="arch-muted"
           font-family="IBM Plex Mono, monospace"
@@ -330,10 +311,10 @@
         </text>
         <text
           x="424"
-          y="218"
+          y="183"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
-          font-size="11.5"
+          font-size="12"
         >
           Smallest on the wire &middot; needs schema to decode
         </text>
@@ -341,27 +322,27 @@
         <!-- Output 3: JSON -->
         <rect
           x="408"
-          y="244"
+          y="222"
           width="396"
-          height="58"
+          height="80"
           rx="8"
           class="arch-card-muted"
           stroke-width="1"
         ></rect>
         <text
           x="424"
-          y="268"
+          y="251"
           class="arch-title"
           font-family="Space Grotesk, sans-serif"
-          font-size="13"
+          font-size="13.5"
           font-weight="600"
         >
           JSON
         </text>
-        <rect x="730" y="253" width="58" height="20" rx="4" class="arch-pill"></rect>
+        <rect x="730" y="235" width="58" height="22" rx="4" class="arch-pill"></rect>
         <text
           x="759"
-          y="267"
+          y="250"
           text-anchor="middle"
           class="arch-muted"
           font-family="IBM Plex Mono, monospace"
@@ -372,10 +353,10 @@
         </text>
         <text
           x="424"
-          y="288"
+          y="278"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
-          font-size="11.5"
+          font-size="12"
         >
           Human-readable text &middot; slow and bloated
         </text>
@@ -383,7 +364,7 @@
 
       <!-- Mobile Vertical SVG -->
       <svg
-        viewBox="0 0 360 392"
+        viewBox="0 0 360 364"
         class="block md:hidden w-full h-auto"
         role="img"
         aria-label="Diagram showing peer.proto schemas and plain native structs both encoding into identical self-describing OmniBuf wire bytes (366 bytes), compared with Protobuf (341 bytes) and JSON (803 bytes)."
@@ -491,7 +472,7 @@
           x="8"
           y="134"
           width="344"
-          height="94"
+          height="64"
           rx="8"
           class="arch-card-accent"
           stroke-width="1.5"
@@ -521,15 +502,6 @@
         <text
           x="22"
           y="182"
-          class="arch-title"
-          font-family="IBM Plex Mono, monospace"
-          font-size="11.5"
-        >
-          21 03 55 07 46 52 41 ...
-        </text>
-        <text
-          x="22"
-          y="205"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
           font-size="11.5"
@@ -540,16 +512,16 @@
         <!-- Comparison divider -->
         <line
           x1="12"
-          y1="250"
+          y1="222"
           x2="112"
-          y2="250"
+          y2="222"
           class="arch-line"
           stroke-width="1"
           stroke-dasharray="3 3"
         ></line>
         <text
           x="180"
-          y="254"
+          y="226"
           text-anchor="middle"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
@@ -560,9 +532,9 @@
         </text>
         <line
           x1="248"
-          y1="250"
+          y1="222"
           x2="348"
-          y2="250"
+          y2="222"
           class="arch-line"
           stroke-width="1"
           stroke-dasharray="3 3"
@@ -571,7 +543,7 @@
         <!-- Output 2: Protobuf -->
         <rect
           x="8"
-          y="268"
+          y="240"
           width="344"
           height="52"
           rx="8"
@@ -580,7 +552,7 @@
         ></rect>
         <text
           x="22"
-          y="290"
+          y="262"
           class="arch-title"
           font-family="Space Grotesk, sans-serif"
           font-size="12.5"
@@ -590,7 +562,7 @@
         </text>
         <text
           x="338"
-          y="290"
+          y="262"
           text-anchor="end"
           class="arch-muted"
           font-family="IBM Plex Mono, monospace"
@@ -600,7 +572,7 @@
         </text>
         <text
           x="22"
-          y="308"
+          y="280"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
           font-size="11"
@@ -611,7 +583,7 @@
         <!-- Output 3: JSON -->
         <rect
           x="8"
-          y="330"
+          y="302"
           width="344"
           height="52"
           rx="8"
@@ -620,7 +592,7 @@
         ></rect>
         <text
           x="22"
-          y="352"
+          y="324"
           class="arch-title"
           font-family="Space Grotesk, sans-serif"
           font-size="12.5"
@@ -630,7 +602,7 @@
         </text>
         <text
           x="338"
-          y="352"
+          y="324"
           text-anchor="end"
           class="arch-muted"
           font-family="IBM Plex Mono, monospace"
@@ -640,7 +612,7 @@
         </text>
         <text
           x="22"
-          y="370"
+          y="342"
           class="arch-muted"
           font-family="Space Grotesk, sans-serif"
           font-size="11"
