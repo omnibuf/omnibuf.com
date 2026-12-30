@@ -666,7 +666,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               role="tabpanel"
               aria-labelledby={`lang-tab-${suite.key}`}
               data-lang-panel={suite.key}
-              class:list={['space-y-6', sIdx !== 0 && 'hidden']}
+              class:list={['space-y-10 sm:space-y-12', sIdx !== 0 && 'hidden']}
             >
               <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
@@ -703,12 +703,12 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                   return (
                     <div
                       class:list={[
-                        'grid lg:grid-cols-12 gap-5 lg:gap-8 items-start',
-                        catIdx === 0 ? 'pb-8' : 'py-8',
+                        'grid lg:grid-cols-12 gap-6 lg:gap-10 items-start',
+                        catIdx === 0 ? 'pb-12 sm:pb-16' : 'py-12 sm:py-16',
                       ]}
                     >
                       <!-- Heading, Diagram & Concise Prose directly on page background -->
-                      <div class="lg:col-span-4 space-y-3">
+                      <div class="lg:col-span-4 space-y-4">
                         <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
                           {cat.title}
                         </h3>
@@ -798,7 +798,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               </div>
 
               <!-- Per-Language Runtime & Reproducibility Notes -->
-              <div class="pt-8 border-t border-ink/15 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+              <div class="pt-12 sm:pt-14 border-t border-ink/15 grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
                 <div class="lg:col-span-4 border-l-2 border-ink/20 pl-4 space-y-1 font-mono text-xs">
                   <div class="text-accent font-semibold">{suite.label} environment</div>
                   {suite.hardwareLines.map((line) => (
@@ -821,7 +821,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
     {wireSizeCategory && (
       <section
         id="wire-size"
-        class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+        class="scroll-mt-16 py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
       >
         <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           <div class="lg:col-span-4 space-y-3">
