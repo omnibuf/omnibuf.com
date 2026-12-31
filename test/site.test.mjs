@@ -116,11 +116,11 @@ test('Hero and Comparisons scope benchmark widgets, ARIA tab linkage, and clean 
     assert.match(block, /baseline:\s*true/);
   }
 
-  assert.match(comparisons, /\[data-butterfly-widget="comparisons"\]/);
-  assert.doesNotMatch(comparisons, /querySelectorAll<HTMLElement>\('\[data-butterfly-widget\]'\)/);
-  assert.match(comparisons, /aria-controls=/);
-  assert.match(comparisons, /aria-labelledby=/);
-  assert.match(comparisons, /tabindex=/);
+  const lapTrack = readRepoFile('src/components/BenchmarkLapTrack.astro');
+  assert.match(comparisons, /<BenchmarkLapTrack\b/);
+  assert.match(lapTrack, /data-lap-track/);
+  assert.match(lapTrack, /data-lap-prev/);
+  assert.match(lapTrack, /data-lap-next/);
 });
 
 test('public/install.sh enforces checksum presence and creates custom BIN_DIR', () => {

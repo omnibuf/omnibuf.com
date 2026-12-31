@@ -1,0 +1,868 @@
+---
+import { languageBenchmarkList, type BenchmarkRow } from '../data/benchmarks';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+interface WorkloadDef {
+  slug: string;
+  label: string;
+  title: string;
+}
+
+const workloads: WorkloadDef[] = [
+  { slug: 'decode', label: 'Full Decode', title: 'Full Message Decode Speed' },
+  { slug: 'encode', label: 'Full Encode', title: 'Full Message Encode Speed' },
+  { slug: 'nested-read', label: 'Nested Read', title: 'Read a Single Nested Field' },
+  { slug: 'splice', label: 'Field Splice', title: 'Selective Single-Field Mutation' },
+  { slug: 'large-embed', label: 'Large Embed', title: 'Large Embedded Message Encode' },
+  { slug: 'growth', label: 'Growth', title: 'Embedded Message Growth' },
+];
+
+function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
+  const candidates = rows.filter(
+    (r) =>
+      !r.highlight &&
+      /protobuf|prost|buffa|libprotobuf|upb|swiftprotobuf|package:protobuf|elixir-protobuf|nanopb/i.test(
+        r.name,
+      ) &&
+      !/pure php|vtprotobuf safe/i.test(r.name),
+  );
+  if (candidates.length === 0) return undefined;
+  return (
+    candidates.find((r) =>
+      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|pkg\/proto|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
+        r.name,
+      ),
+    ) ?? candidates[0]
+  );
+}
+
+function findPrimaryJson(rows: BenchmarkRow[]): BenchmarkRow | undefined {
+  const candidates = rows.filter((r) => !r.highlight && /json|jason/i.test(r.name));
+  if (candidates.length === 0) return undefined;
+  return (
+    candidates.find((r) => /^OTP :json/i.test(r.name)) ??
+    candidates.find((r) => !/json\/v2/i.test(r.name)) ??
+    candidates[0]
+  );
+}
+
+function formatRatio(r: number): string {
+  return r >= 10 ? `${Math.round(r)}x` : `${r.toFixed(1)}x`;
+}
+
+function formatLatency(ns: number): string {
+  if (ns >= 1_000_000) return `${(ns / 1_000_000).toFixed(2)} ms`;
+  if (ns >= 10_000) return `${(ns / 1_000).toFixed(1)} µs`;
+  return `${Math.round(ns).toLocaleString('en-US')} ns`;
+}
+
+interface RankedRuntimeEntry {
+  key: string;
+  label: string;
+  omniText: string;
+  omniVal: number;
+  proto: number | null;
+  json: number | null;
+}
+
+const byBench: Record<string, { label: string; entries: RankedRuntimeEntry[] }> = {};
+
+for (const w of workloads) {
+  const entries: RankedRuntimeEntry[] = [];
+  for (const suite of languageBenchmarkList) {
+    const cat = suite.categories.find((c) => c.title === w.title);
+    if (!cat) continue;
+    const omni =
+      cat.rows.find((r) => r.baseline) ?? cat.rows.find((r) => r.highlight) ?? cat.rows[0];
+    if (!omni || omni.val <= 0) continue;
+    const pb = findPrimaryProtobuf(cat.rows);
+    const js = findPrimaryJson(cat.rows);
+    if (!pb && !js) continue;
+    entries.push({
+      key: suite.key,
+      label: suite.label,
+      omniText: formatLatency(omni.val),
+      omniVal: omni.val,
+      proto: pb ? Number((pb.val / omni.val).toFixed(2)) : null,
+      json: js ? Number((js.val / omni.val).toFixed(2)) : null,
+    });
+  }
+  entries.sort((a, b) => a.omniVal - b.omniVal);
+  byBench[w.slug] = { label: w.label, entries };
+}
+
+const initialBench = byBench.decode;
+const initialEntry = initialBench.entries[0];
+const totalInitial = initialBench.entries.length;
+
+// 60 engraved perimeter ticks around the outer drafting bezel (r = 128..135)
+const ticks = Array.from({ length: 60 }, (_, i) => {
+  const deg = i * 6 - 90;
+  const rad = (deg * Math.PI) / 180;
+  const isQuarter = i % 15 === 0;
+  const isMajor = i % 5 === 0;
+  const rOuter = 135;
+  const rInner = isQuarter ? 125 : isMajor ? 128 : 131;
+  return {
+    x1: (Math.cos(rad) * rInner).toFixed(2),
+    y1: (Math.sin(rad) * rInner).toFixed(2),
+    x2: (Math.cos(rad) * rOuter).toFixed(2),
+    y2: (Math.sin(rad) * rOuter).toFixed(2),
+    isMajor: isQuarter || isMajor,
+  };
+});
+
+function trailArc(r: number, spanDeg: number) {
+  const startRad = ((-90 - spanDeg) * Math.PI) / 180;
+  const sx = Number((Math.cos(startRad) * r).toFixed(2));
+  const sy = Number((Math.sin(startRad) * r).toFixed(2));
+  const largeArc = spanDeg > 180 ? 1 : 0;
+  return {
+    sx,
+    sy,
+    spanDeg,
+    // Path starts at head (0, -r) and sweeps counter-clockwise back to tail tip
+    // so stroke-dashoffset reveals the tail smoothly behind the dot as it moves.
+    d: `M 0 ${-r} A ${r} ${r} 0 ${largeArc} 0 ${sx} ${sy}`,
+  };
+}
+
+const omniTrail = trailArc(112, 105);
+const protoTrail = trailArc(82, 34);
+const jsonTrail = trailArc(52, 18);
+
+const lapPayload = { byBench };
+---
+
+<div
+  data-lap-track
+  data-payload={JSON.stringify(lapPayload)}
+  class:list={[
+    'w-full select-none flex flex-col sm:flex-row items-center',
+    compact ? 'gap-4 xl:gap-5' : 'gap-5 sm:gap-7',
+  ]}
+>
+  <!-- Concentric Orbital Lap Track -->
+  <div class:list={['shrink-0', compact ? 'w-[212px] xl:w-[232px]' : 'w-[244px] sm:w-[268px]']}>
+    <svg
+      viewBox="0 0 296 296"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label={`Concentric lap race for ${initialEntry.label} (${initialBench.label}): OmniBuf vs Protobuf and JSON.`}
+      class="w-full h-auto block overflow-visible"
+    >
+      <defs>
+        <linearGradient
+          id="lap-trail-omni"
+          gradientUnits="userSpaceOnUse"
+          x1={omniTrail.sx}
+          y1={omniTrail.sy}
+          x2="0"
+          y2="-112"
+        >
+          <stop offset="0%" stop-color="var(--accent-bar)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--accent-bar)" stop-opacity="0.92" />
+        </linearGradient>
+
+        <linearGradient
+          id="lap-trail-proto"
+          gradientUnits="userSpaceOnUse"
+          x1={protoTrail.sx}
+          y1={protoTrail.sy}
+          x2="0"
+          y2="-82"
+        >
+          <stop offset="0%" stop-color="var(--ink-2)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--ink-2)" stop-opacity="0.72" />
+        </linearGradient>
+
+        <linearGradient
+          id="lap-trail-json"
+          gradientUnits="userSpaceOnUse"
+          x1={jsonTrail.sx}
+          y1={jsonTrail.sy}
+          x2="0"
+          y2="-52"
+        >
+          <stop offset="0%" stop-color="var(--ink-3)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--ink-3)" stop-opacity="0.58" />
+        </linearGradient>
+      </defs>
+
+      <g transform="translate(148, 150)">
+        <!-- Engraved Perimeter Bezel & Ticks -->
+        <circle
+          cx="0"
+          cy="0"
+          r="135"
+          fill="var(--bg-surface)"
+          fill-opacity="0.45"
+          stroke="var(--hairline)"
+          stroke-width="1"
+        />
+        {ticks.map((t) => (
+          <line
+            x1={t.x1}
+            y1={t.y1}
+            x2={t.x2}
+            y2={t.y2}
+            stroke={t.isMajor ? 'var(--border-strong)' : 'var(--hairline)'}
+            stroke-width={t.isMajor ? '1.35' : '0.9'}
+          />
+        ))}
+
+        <!-- Three Concentric Lane Hairlines -->
+        <circle cx="0" cy="0" r="112" stroke="var(--hairline)" stroke-width="1.5" />
+        <circle
+          data-lap-ring="proto"
+          cx="0"
+          cy="0"
+          r="82"
+          stroke="var(--hairline)"
+          stroke-width="1.25"
+          class="lap-fade"
+        />
+        <circle
+          data-lap-ring="json"
+          cx="0"
+          cy="0"
+          r="52"
+          stroke="var(--hairline)"
+          stroke-width="1.25"
+          class="lap-fade"
+        />
+
+        <!-- Inner Drafting Crosshair -->
+        <circle cx="0" cy="0" r="22" stroke="var(--hairline-soft)" stroke-width="1" />
+        <line x1="-6" y1="0" x2="6" y2="0" stroke="var(--hairline)" stroke-width="1" />
+        <line x1="0" y1="-6" x2="0" y2="6" stroke="var(--hairline)" stroke-width="1" />
+
+        <!-- 12 o'clock Finish Gate -->
+        <line
+          data-lap-gate
+          x1="0"
+          y1="-136"
+          x2="0"
+          y2="-40"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="3 3"
+          class="lap-gate"
+        />
+        <polygon points="0,-138 -4,-145 4,-145" fill="var(--accent-bar)" />
+
+        <!-- Ring 3: JSON (Inner, Slowest) -->
+        <g data-lap-runner="json" transform="rotate(38)" class="lap-fade">
+          <path
+            data-lap-trail="json"
+            d={jsonTrail.d}
+            pathLength="100"
+            stroke="url(#lap-trail-json)"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="100"
+            stroke-dashoffset="0"
+          />
+          <circle cx="0" cy="-52" r="4.2" fill="var(--ink-3)" />
+        </g>
+
+        <!-- Ring 2: Protobuf (Middle) -->
+        <g data-lap-runner="proto" transform="rotate(74)" class="lap-fade">
+          <path
+            data-lap-trail="proto"
+            d={protoTrail.d}
+            pathLength="100"
+            stroke="url(#lap-trail-proto)"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-dasharray="100"
+            stroke-dashoffset="0"
+          />
+          <circle cx="0" cy="-82" r="4.8" fill="var(--ink-2)" />
+        </g>
+
+        <!-- Ring 1: OmniBuf (Outer, Fastest) -->
+        <g data-lap-runner="omni" transform="rotate(295)">
+          <path
+            data-lap-trail="omni"
+            d={omniTrail.d}
+            pathLength="100"
+            stroke="url(#lap-trail-omni)"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-dasharray="100"
+            stroke-dashoffset="0"
+          />
+          <circle cx="0" cy="-112" r="6" fill="var(--accent-bar)" />
+          <circle cx="0" cy="-112" r="2.2" fill="var(--ground)" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Right-Hand Runtime Stepper + Live Lap Readout -->
+  <div class="w-full sm:flex-1 min-w-0 font-mono">
+    <!-- Runtime Label + Previous / Next Chevrons -->
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-strong)]">
+      <div data-lap-swap class="min-w-0 lap-swap">
+        <div
+          data-lap-runtime-name
+          class="text-sm font-bold text-[var(--ink)] truncate leading-tight"
+        >
+          {initialEntry.label}
+        </div>
+        <div data-lap-runtime-meta class="text-[11px] text-[var(--ink-3)] tabular-nums mt-0.5">
+          #1/{totalInitial} &middot; {initialBench.label}
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          data-lap-prev
+          aria-label="Previous runtime"
+          class="os-btn w-7 h-7 inline-flex items-center justify-center"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            class="block"
+          >
+            <path
+              d="M10 3.5L5.5 8L10 12.5"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-lap-next
+          aria-label="Next runtime"
+          class="os-btn w-7 h-7 inline-flex items-center justify-center"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            class="block"
+          >
+            <path
+              d="M6 3.5L10.5 8L6 12.5"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Lap Counters -->
+    <div class="divide-y divide-[var(--hairline)]">
+      <!-- OmniBuf -->
+      <div class="py-3">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="inline-flex items-center gap-2 font-bold text-accent">
+            <span
+              class="w-2 h-2 rounded-full bg-[var(--accent-bar)] inline-block"
+              aria-hidden="true"
+            />
+            OmniBuf
+          </span>
+          <span
+            data-lap-omni-lat
+            data-lap-swap
+            class="text-[11px] text-[var(--ink-3)] tabular-nums lap-swap"
+          >
+            {initialEntry.omniText}
+          </span>
+        </div>
+        <div class="mt-1 pl-4 flex items-baseline gap-2.5 tabular-nums">
+          <span data-lap-count="omni" class="text-2xl font-bold text-[var(--ink)] leading-none">
+            36
+          </span>
+          <span data-lap-unit="omni" class="text-xs text-[var(--ink-3)]">
+            laps
+          </span>
+        </div>
+      </div>
+
+      <!-- Protobuf -->
+      <div data-lap-row="proto" class="py-3 lap-fade">
+        <div class="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--ink-2)] inline-block" aria-hidden="true" />
+          Protobuf
+        </div>
+        <div class="mt-1 pl-4 flex items-baseline justify-between gap-2.5 tabular-nums">
+          <span
+            data-lap-count="proto"
+            class="text-xl font-semibold text-[var(--ink-2)] leading-none"
+          >
+            6
+          </span>
+          <span
+            data-lap-ratio="proto"
+            data-lap-swap
+            class="text-xs font-semibold text-[var(--ink-2)] text-right lap-swap"
+          >
+            {initialEntry.proto ? `${formatRatio(initialEntry.proto)} slower` : ''}
+          </span>
+        </div>
+      </div>
+
+      <!-- JSON -->
+      <div data-lap-row="json" class="py-3 lap-fade">
+        <div class="flex items-center gap-2 text-xs font-semibold text-[var(--ink-2)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--ink-3)] inline-block" aria-hidden="true" />
+          JSON
+        </div>
+        <div class="mt-1 pl-4 flex items-baseline justify-between gap-2.5 tabular-nums">
+          <span
+            data-lap-count="json"
+            class="text-xl font-semibold text-[var(--ink-3)] leading-none"
+          >
+            1
+          </span>
+          <span
+            data-lap-ratio="json"
+            data-lap-swap
+            class="text-xs font-semibold text-[var(--ink-2)] text-right lap-swap"
+          >
+            {initialEntry.json ? `${formatRatio(initialEntry.json)} slower` : ''}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lap-gate {
+    transition: stroke 120ms ease;
+  }
+
+  .lap-gate[data-flash='true'] {
+    stroke: var(--accent-bar);
+  }
+
+  .lap-fade {
+    transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .lap-fade[data-absent='true'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes lapSwapIn {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .lap-swap[data-swapping='true'] {
+    animation: lapSwapIn 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lap-fade,
+    .lap-gate {
+      transition: none;
+    }
+
+    .lap-swap[data-swapping='true'] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lap-track]').forEach((root) => {
+    const raw = root.getAttribute('data-payload');
+    if (!raw) return;
+
+    interface RankedEntry {
+      key: string;
+      label: string;
+      omniText: string;
+      omniVal: number;
+      proto: number | null;
+      json: number | null;
+    }
+    interface Payload {
+      byBench: Record<string, { label: string; entries: RankedEntry[] }>;
+    }
+
+    const { byBench } = JSON.parse(raw) as Payload;
+
+    const omniRunner = root.querySelector<SVGGElement>('[data-lap-runner="omni"]');
+    const protoRunner = root.querySelector<SVGGElement>('[data-lap-runner="proto"]');
+    const jsonRunner = root.querySelector<SVGGElement>('[data-lap-runner="json"]');
+    const omniTrailEl = root.querySelector<SVGPathElement>('[data-lap-trail="omni"]');
+    const protoTrailEl = root.querySelector<SVGPathElement>('[data-lap-trail="proto"]');
+    const jsonTrailEl = root.querySelector<SVGPathElement>('[data-lap-trail="json"]');
+    const protoRing = root.querySelector<SVGCircleElement>('[data-lap-ring="proto"]');
+    const jsonRing = root.querySelector<SVGCircleElement>('[data-lap-ring="json"]');
+    const protoRow = root.querySelector<HTMLElement>('[data-lap-row="proto"]');
+    const jsonRow = root.querySelector<HTMLElement>('[data-lap-row="json"]');
+    const gate = root.querySelector<SVGLineElement>('[data-lap-gate]');
+
+    const swapEls = Array.from(root.querySelectorAll<HTMLElement>('[data-lap-swap]'));
+    const runtimeNameEl = root.querySelector<HTMLElement>('[data-lap-runtime-name]');
+    const runtimeMetaEl = root.querySelector<HTMLElement>('[data-lap-runtime-meta]');
+    const omniLatEl = root.querySelector<HTMLElement>('[data-lap-omni-lat]');
+    const omniCountEl = root.querySelector<HTMLElement>('[data-lap-count="omni"]');
+    const omniUnitEl = root.querySelector<HTMLElement>('[data-lap-unit="omni"]');
+    const protoCountEl = root.querySelector<HTMLElement>('[data-lap-count="proto"]');
+    const jsonCountEl = root.querySelector<HTMLElement>('[data-lap-count="json"]');
+    const protoRatioEl = root.querySelector<HTMLElement>('[data-lap-ratio="proto"]');
+    const jsonRatioEl = root.querySelector<HTMLElement>('[data-lap-ratio="json"]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-lap-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-lap-next]');
+
+    if (!omniRunner || !protoRunner || !jsonRunner) return;
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const OMNI_DEG_PER_SEC = 288;
+    const LAPS_PER_RUNTIME = 10;
+    const FLYBACK_MS = 320;
+    const RAMP_MS = 260;
+    const OMNI_TRAIL_SPAN = 105;
+    const PROTO_TRAIL_SPAN = 34;
+    const JSON_TRAIL_SPAN = 18;
+
+    let currentBench = 'decode';
+    let currentIdx = 0;
+    let protoRatio: number | null = null;
+    let jsonRatio: number | null = null;
+    let omniDeg = 0;
+    let visOmni = 0;
+    let visProto = 0;
+    let visJson = 0;
+    let trailFillOmni = 0;
+    let trailFillProto = 0;
+    let trailFillJson = 0;
+    let lastTime = 0;
+    let lastOmniLap = 0;
+    let rafId: number | null = null;
+    let inView = true;
+    let flashTimeout: number | undefined;
+
+    // Chronograph flyback transition state when switching runtimes
+    let resetting = false;
+    let resetElapsed = 0;
+    let resetFromOmni = 0;
+    let resetFromProto = 0;
+    let resetFromJson = 0;
+    let resetFromTrailOmni = 0;
+    let resetFromTrailProto = 0;
+    let resetFromTrailJson = 0;
+    let resetTargetOmni = 0;
+    let resetTargetProto = 0;
+    let resetTargetJson = 0;
+    let raceElapsed = 0;
+
+    function fmtRatio(r: number): string {
+      return r >= 10 ? `${Math.round(r)}x` : `${r.toFixed(1)}x`;
+    }
+
+    function easeOutCubic(t: number): number {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function flybackTarget(angle: number): number {
+      const norm = ((angle % 360) + 360) % 360;
+      return norm > 190 ? 360 : 0;
+    }
+
+    function triggerSwapFade() {
+      if (reducedMotion) return;
+      swapEls.forEach((el) => {
+        el.removeAttribute('data-swapping');
+        void el.offsetWidth;
+        el.setAttribute('data-swapping', 'true');
+      });
+    }
+
+    function flashGate() {
+      if (!gate) return;
+      gate.setAttribute('data-flash', 'true');
+      window.clearTimeout(flashTimeout);
+      flashTimeout = window.setTimeout(() => {
+        gate.removeAttribute('data-flash');
+      }, 140);
+    }
+
+    function setTrailFill(el: SVGPathElement | null, ratio: number) {
+      if (!el) return;
+      const clamped = Math.max(0, Math.min(1, ratio));
+      if (clamped <= 0.005) {
+        el.style.opacity = '0';
+        el.setAttribute('stroke-dashoffset', '100');
+      } else {
+        el.style.opacity = '1';
+        el.setAttribute('stroke-dashoffset', (100 * (1 - clamped)).toFixed(2));
+      }
+    }
+
+    function applyTrails(oFill: number, pFill: number, jFill: number) {
+      trailFillOmni = Math.max(0, Math.min(1, oFill));
+      trailFillProto = Math.max(0, Math.min(1, pFill));
+      trailFillJson = Math.max(0, Math.min(1, jFill));
+      setTrailFill(omniTrailEl, trailFillOmni);
+      setTrailFill(protoTrailEl, trailFillProto);
+      setTrailFill(jsonTrailEl, trailFillJson);
+    }
+
+    function applyAngles(o: number, p: number, j: number) {
+      visOmni = ((o % 360) + 360) % 360;
+      visProto = ((p % 360) + 360) % 360;
+      visJson = ((j % 360) + 360) % 360;
+      omniRunner!.setAttribute('transform', `rotate(${visOmni.toFixed(2)})`);
+      protoRunner!.setAttribute('transform', `rotate(${visProto.toFixed(2)})`);
+      jsonRunner!.setAttribute('transform', `rotate(${visJson.toFixed(2)})`);
+    }
+
+    function updateCounters() {
+      const omniLaps = Math.floor(omniDeg / 360);
+      const protoLaps = protoRatio ? Math.floor(omniDeg / protoRatio / 360) : 0;
+      const jsonLaps = jsonRatio ? Math.floor(omniDeg / jsonRatio / 360) : 0;
+
+      if (omniLaps !== lastOmniLap) {
+        lastOmniLap = omniLaps;
+        flashGate();
+      }
+
+      if (omniCountEl) omniCountEl.textContent = String(omniLaps);
+      if (omniUnitEl) omniUnitEl.textContent = omniLaps === 1 ? 'lap' : 'laps';
+      if (protoCountEl) protoCountEl.textContent = String(protoLaps);
+      if (jsonCountEl) jsonCountEl.textContent = String(jsonLaps);
+    }
+
+    function renderActive(animate = false) {
+      const benchGroup = byBench[currentBench] ?? byBench.decode;
+      const list = benchGroup.entries;
+      if (list.length === 0) return;
+      currentIdx = ((currentIdx % list.length) + list.length) % list.length;
+      const entry = list[currentIdx];
+
+      protoRatio = entry.proto;
+      jsonRatio = entry.json;
+
+      if (runtimeNameEl) runtimeNameEl.textContent = entry.label;
+      if (runtimeMetaEl) {
+        runtimeMetaEl.textContent = `#${currentIdx + 1}/${list.length} · ${benchGroup.label}`;
+      }
+      if (omniLatEl) omniLatEl.textContent = entry.omniText;
+
+      const hasProto = protoRatio !== null;
+      protoRunner!.setAttribute('data-absent', hasProto ? 'false' : 'true');
+      protoRing?.setAttribute('data-absent', hasProto ? 'false' : 'true');
+      protoRow?.setAttribute('data-absent', hasProto ? 'false' : 'true');
+      protoRow?.setAttribute('aria-hidden', hasProto ? 'false' : 'true');
+      if (protoRatioEl && hasProto) {
+        protoRatioEl.textContent =
+          protoRatio! > 1.04
+            ? `${fmtRatio(protoRatio!)} slower`
+            : protoRatio! < 0.96
+              ? `${fmtRatio(1 / protoRatio!)} faster`
+              : 'even';
+      }
+
+      const hasJson = jsonRatio !== null;
+      jsonRunner!.setAttribute('data-absent', hasJson ? 'false' : 'true');
+      jsonRing?.setAttribute('data-absent', hasJson ? 'false' : 'true');
+      jsonRow?.setAttribute('data-absent', hasJson ? 'false' : 'true');
+      jsonRow?.setAttribute('aria-hidden', hasJson ? 'false' : 'true');
+      if (jsonRatioEl && hasJson) {
+        jsonRatioEl.textContent = `${fmtRatio(jsonRatio!)} slower`;
+      }
+
+      if (reducedMotion) {
+        const refLaps = Math.max(1, Math.round(Math.max(protoRatio ?? 1, jsonRatio ?? 1)));
+        if (omniCountEl) omniCountEl.textContent = String(refLaps);
+        if (omniUnitEl) omniUnitEl.textContent = refLaps === 1 ? 'lap' : 'laps';
+        if (protoCountEl && protoRatio) {
+          protoCountEl.textContent = String(Math.max(1, Math.round(refLaps / protoRatio)));
+        }
+        if (jsonCountEl && jsonRatio) {
+          jsonCountEl.textContent = String(Math.max(1, Math.round(refLaps / jsonRatio)));
+        }
+        return;
+      }
+
+      omniDeg = 0;
+      lastOmniLap = 0;
+      raceElapsed = 0;
+      updateCounters();
+
+      if (animate) {
+        triggerSwapFade();
+        resetting = true;
+        resetElapsed = 0;
+        resetFromOmni = visOmni;
+        resetFromProto = visProto;
+        resetFromJson = visJson;
+        resetFromTrailOmni = trailFillOmni;
+        resetFromTrailProto = trailFillProto;
+        resetFromTrailJson = trailFillJson;
+        resetTargetOmni = flybackTarget(visOmni);
+        resetTargetProto = flybackTarget(visProto);
+        resetTargetJson = flybackTarget(visJson);
+      } else {
+        resetting = false;
+        applyAngles(0, 0, 0);
+        applyTrails(0, 0, 0);
+      }
+    }
+
+    function tick(now: number) {
+      if (!inView || document.hidden) {
+        rafId = null;
+        lastTime = 0;
+        return;
+      }
+
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
+      lastTime = now;
+
+      if (resetting) {
+        resetElapsed += dt * 1000;
+        const u = Math.min(1, resetElapsed / FLYBACK_MS);
+        const e = easeOutCubic(u);
+        const o = resetFromOmni + (resetTargetOmni - resetFromOmni) * e;
+        const p = resetFromProto + (resetTargetProto - resetFromProto) * e;
+        const j = resetFromJson + (resetTargetJson - resetFromJson) * e;
+        applyAngles(o, p, j);
+        applyTrails(
+          resetFromTrailOmni * (1 - e),
+          resetFromTrailProto * (1 - e),
+          resetFromTrailJson * (1 - e),
+        );
+        if (u >= 1) {
+          resetting = false;
+          raceElapsed = 0;
+          applyAngles(0, 0, 0);
+          applyTrails(0, 0, 0);
+        }
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      raceElapsed += dt * 1000;
+      const ramp = raceElapsed < RAMP_MS ? 0.25 + 0.75 * easeOutCubic(raceElapsed / RAMP_MS) : 1;
+      omniDeg += OMNI_DEG_PER_SEC * ramp * dt;
+
+      if (omniDeg >= 360 * LAPS_PER_RUNTIME) {
+        currentIdx += 1;
+        renderActive(true);
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      const protoDeg = protoRatio ? omniDeg / protoRatio : 0;
+      const jsonDeg = jsonRatio ? omniDeg / jsonRatio : 0;
+
+      applyAngles(omniDeg, protoDeg, jsonDeg);
+      applyTrails(
+        omniDeg / OMNI_TRAIL_SPAN,
+        protoDeg / PROTO_TRAIL_SPAN,
+        jsonDeg / JSON_TRAIL_SPAN,
+      );
+
+      updateCounters();
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (reducedMotion || rafId !== null || document.hidden || !inView) return;
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      currentIdx -= 1;
+      renderActive(true);
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      currentIdx += 1;
+      renderActive(true);
+    });
+
+    function syncFromState(
+      detail?: { view?: string; bench?: string; lang?: string },
+      animate = true,
+    ) {
+      if (!detail) return;
+      if (detail.bench && byBench[detail.bench] && detail.view !== 'language') {
+        if (currentBench !== detail.bench) {
+          currentBench = detail.bench;
+          currentIdx = 0;
+          renderActive(animate);
+        }
+      } else if (detail.view === 'language' && detail.lang) {
+        const list = (byBench[currentBench] ?? byBench.decode).entries;
+        const found = list.findIndex((e) => e.key === detail.lang);
+        if (found !== -1 && found !== currentIdx) {
+          currentIdx = found;
+          renderActive(animate);
+        }
+      }
+    }
+
+    window.addEventListener('omnibuf:bench-state', (e: Event) => {
+      syncFromState(
+        (e as CustomEvent<{ view?: string; bench?: string; lang?: string }>).detail,
+        true,
+      );
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((e) => e.isIntersecting);
+          if (inView) start();
+        },
+        { threshold: 0.1 },
+      );
+      io.observe(root);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && inView) start();
+    });
+
+    const initialState = (
+      window as unknown as {
+        __omnibufBenchState?: { view?: string; bench?: string; lang?: string };
+      }
+    ).__omnibufBenchState;
+
+    renderActive(false);
+    if (initialState) {
+      syncFromState(initialState, false);
+    }
+    start();
+  });
+</script>

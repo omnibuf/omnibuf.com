@@ -1,5 +1,6 @@
 ---
 import BenchmarkDiagram, { type BenchmarkDiagramKind } from '../components/BenchmarkDiagram.astro';
+import BenchmarkLapTrack from '../components/BenchmarkLapTrack.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
 import Navbar from '../components/Navbar.astro';
@@ -277,28 +278,30 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
   <Navbar currentPage="benchmarks" />
 
   <main id="main-content">
-    <!-- Page Header -->
-    <section class="pt-10 sm:pt-14 pb-6 sm:pb-8 px-4 sm:px-6 max-w-6xl mx-auto">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="max-w-3xl space-y-2.5">
+    <!-- Page Header + Concentric Lap Track -->
+    <section class="pt-10 sm:pt-14 pb-8 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="grid lg:grid-cols-[minmax(0,1fr)_480px] xl:grid-cols-[minmax(0,1fr)_520px] gap-8 lg:gap-12 items-center">
+        <div class="space-y-4 min-w-0">
           <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
             Runtime <span class="text-accent">benchmarks</span>
           </h1>
-          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[54ch]">
             These benchmarks put OmniBuf to the test against equivalent Protobuf, JSON, and other
             serializers. This should make it clear that OmniBuf is{' '}
             <em class="italic text-[var(--ink)] font-medium">unreasonably fast</em> across all
             runtimes.
           </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1">
+            <a href="#wire-size" class="btn-secondary px-3.5 py-2">
+              Wire Size &darr;
+            </a>
+            <a href="#methodology" class="btn-secondary px-3.5 py-2">
+              Methodology &darr;
+            </a>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2 text-sm">
-          <a href="#wire-size" class="btn-secondary px-3.5 py-2">
-            Wire Size &darr;
-          </a>
-          <a href="#methodology" class="btn-secondary px-3.5 py-2">
-            Methodology &darr;
-          </a>
-        </div>
+
+        <BenchmarkLapTrack />
       </div>
     </section>
 
@@ -522,7 +525,6 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
                       <span class="font-mono text-xs font-semibold text-ink/55 tabular-nums w-6 shrink-0">
                         #{row.rank}
                       </span>
-                      <LanguageIcon lang={row.key} class="w-6 h-6 shrink-0" />
                       <span class="text-sm font-semibold text-ink group-hover:text-accent transition-colors truncate">
                         {row.label}
                       </span>
@@ -1051,6 +1053,12 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
       }
     }
 
+    function emitBenchState() {
+      const detail = { view: activeView, bench: activeBench, lang: activeLang };
+      window.__omnibufBenchState = detail;
+      window.dispatchEvent(new CustomEvent('omnibuf:bench-state', { detail }));
+    }
+
     function applyView(view, updateUrl = true, push = false) {
       activeView = view === 'language' ? 'language' : 'compare';
       viewTabs.forEach((tab) => {
@@ -1073,6 +1081,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         languageSubtabs.classList.toggle('flex', activeView === 'language');
       }
       if (updateUrl) syncUrl(push);
+      emitBenchState();
     }
 
     function applyBench(slug, updateUrl = true) {
@@ -1086,6 +1095,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         panel.classList.toggle('hidden', panel.getAttribute('data-bench-panel') !== activeBench);
       });
       if (updateUrl) syncUrl(false);
+      emitBenchState();
     }
 
     function applyLang(lang, updateUrl = true, push = false) {
@@ -1099,6 +1109,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         panel.classList.toggle('hidden', panel.getAttribute('data-lang-panel') !== activeLang);
       });
       if (updateUrl) syncUrl(push);
+      emitBenchState();
     }
 
     function wireArrowNav(tabs, onSelect) {
