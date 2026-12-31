@@ -289,7 +289,7 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
   <span class="text-[var(--ink-2)]">uint32</span> id   = <span class="text-accent">1</span>;
   <span class="text-[var(--ink-2)]">string</span> city = <span class="text-accent">2</span>;
 &#125;
-<span class="text-[var(--ink-3)] italic">// buf generate &rarr; generates codecs for all 20 runtimes</span></code></pre>
+Node &#123; id: <span class="text-accent">1</span>, city: <span class="text-[var(--code-str)]">"FRA"</span> &#125; <span class="text-[var(--ink-3)] italic">// buf generate &rarr; all 20 runtimes</span></code></pre>
 
       <div class="mt-4 text-sm text-[var(--ink-3)]">
         identical wire output (7 B):{' '}
@@ -314,7 +314,7 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
     const n = (s: string) => `<span class="text-accent">${s}</span>`;
 
     const snippets: Record<string, string> = {
-      proto: `${k('message')} Node {\n  ${k('uint32')} id   = ${n('1')};\n  ${k('string')} city = ${n('2')};\n}\n${c('// buf generate &rarr; generates codecs for all 20 runtimes')}`,
+      proto: `${k('message')} Node {\n  ${k('uint32')} id   = ${n('1')};\n  ${k('string')} city = ${n('2')};\n}\nNode { id: ${n('1')}, city: ${str('"FRA"')} } ${c('// buf generate &rarr; all 20 runtimes')}`,
       go: `${k('type')} Node ${k('struct')} {\n    ID   ${k('uint32')} ${str('`omnibuf:"1"`')}\n    City ${k('string')} ${str('`omnibuf:"2"`')}\n}\npkt, _ := omnibuf.Marshal(&amp;Node{ID: ${n('1')}, City: ${str('"FRA"')}})`,
       ts: `${k('const')} Node = defineMessage({\n  id:   { fieldNum: ${n('1')}, type: ${str("'uint32'")} },\n  city: { fieldNum: ${n('2')}, type: ${str("'string'")} },\n});\n${k('const')} pkt = Node.encode({ id: ${n('1')}, city: ${str("'FRA'")} });`,
       rust: `${c('#[derive(OmniBuf)]')}\n${k('struct')} Node {\n    ${c('#[omnibuf(1)]')} id: ${k('u32')},\n    ${c('#[omnibuf(2)]')} city: String,\n}\n${k('let')} pkt = omnibuf::to_vec(&amp;Node { id: ${n('1')}, city: ${str('"FRA"')}.into() });`,
