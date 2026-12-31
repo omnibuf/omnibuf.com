@@ -111,14 +111,17 @@ const lines: FieldLine[] = [
           <h2 class="text-base font-medium text-[var(--ink)]">no schema needed</h2>
           <div class="grid">
             <p class="col-start-1 row-start-1 text-base text-[var(--ink-2)] leading-[1.7]">
-              Even <code>protoscope</code> guesses at half the fields in a Protobuf message, because
-              strings, bytes, arrays, and sub-messages share one wire type.
+              Even <code>protoscope</code> has to guess on a Protobuf packet. A varint{' '}
+              <code>3</code> could be <code>+3</code> or <code>-2</code>, a 4-byte word could be a
+              float or an integer, and strings, bytes, arrays, and sub-messages all share one wire
+              type.
             </p>
             <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]" aria-hidden="true">
               <span class="font-medium">
-                Without the <code>.proto</code> file, those bytes are basically unreadable.
+                Without the <code>.proto</code> file, you can silently read the wrong numbers.
               </span>{' '}
-              Good luck guessing whether a payload is text, raw bytes, or a nested message.
+              Good luck guessing whether <code>3</code> means <code>+3</code> or <code>-2</code>, or
+              whether a blob is text, raw bytes, or a nested message.
             </p>
           </div>
           <p class="text-base text-[var(--ink-2)] leading-[1.7]">
@@ -259,14 +262,17 @@ const lines: FieldLine[] = [
             <h2 class="text-base font-medium text-[var(--ink)]">no schema needed</h2>
             <div class="grid">
               <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]">
-                Even <code>protoscope</code> guesses at half the fields in a Protobuf message,
-                because strings, bytes, arrays, and sub-messages share one wire type.
+                Even <code>protoscope</code> has to guess on a Protobuf packet. A varint{' '}
+                <code>3</code> could be <code>+3</code> or <code>-2</code>, a 4-byte word could be a
+                float or an integer, and strings, bytes, arrays, and sub-messages all share one wire
+                type.
               </p>
               <p class="col-start-1 row-start-1 text-base text-[var(--ink-2)] leading-[1.7]">
                 <span class="text-accent font-medium">
-                  Without the <code>.proto</code> file, those bytes are basically unreadable.
+                  Without the <code>.proto</code> file, you can silently read the wrong numbers.
                 </span>{' '}
-                Good luck guessing whether a payload is text, raw bytes, or a nested message.
+                Good luck guessing whether <code>3</code> means <code>+3</code> or <code>-2</code>,
+                or whether a blob is text, raw bytes, or a nested message.
               </p>
             </div>
             <p class="text-base text-[var(--ink-2)] leading-[1.7]">
