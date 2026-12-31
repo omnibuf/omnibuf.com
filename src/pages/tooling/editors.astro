@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
+import PageCrosslinks from '../../components/PageCrosslinks.astro';
 import Footer from '../../components/Footer.astro';
 
 const vscodeInstallSnippet = `code --install-extension omnibuf.omnibuf-vscode`;
@@ -245,6 +246,33 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
         </figure>
       </div>
     </section>
+
+    <PageCrosslinks
+      narrow
+      links={[
+        {
+          href: '/tooling/cli',
+          label: 'omnibuf cli',
+          description: 'Install the CLI binary used by both editor extensions.',
+          accent: true,
+        },
+        {
+          href: '/tooling/devtools',
+          label: 'browser devtools',
+          description: 'Inspect live browser OmniBuf requests next to the Network tab.',
+        },
+        {
+          href: '/tooling/traffic',
+          label: 'traffic inspection',
+          description: 'Dissect TCP, HTTP/2, and gRPC packets in Wireshark and mitmproxy.',
+        },
+        {
+          href: '/languages',
+          label: 'all 20 runtimes',
+          description: 'Generate codecs and write .obuf payloads from your runtime.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

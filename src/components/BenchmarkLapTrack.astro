@@ -543,10 +543,10 @@ const lapPayload = { byBench };
     if (!omniRunner || !protoRunner || !jsonRunner) return;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const OMNI_DEG_PER_SEC = 288;
+    const OMNI_DEG_PER_SEC = 432;
     const LAPS_PER_RUNTIME = 10;
-    const FLYBACK_MS = 320;
-    const RAMP_MS = 260;
+    const FLYBACK_MS = 260;
+    const RAMP_MS = 200;
     const OMNI_TRAIL_SPAN = 105;
     const PROTO_TRAIL_SPAN = 34;
     const JSON_TRAIL_SPAN = 18;
@@ -610,7 +610,7 @@ const lapPayload = { byBench };
       window.clearTimeout(flashTimeout);
       flashTimeout = window.setTimeout(() => {
         gate.removeAttribute('data-flash');
-      }, 140);
+      }, 110);
     }
 
     function setTrailFill(el: SVGPathElement | null, ratio: number) {

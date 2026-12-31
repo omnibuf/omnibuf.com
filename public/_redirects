@@ -2,8 +2,6 @@
 /cli/ /tooling/cli 301
 /spec /spec/v1 301
 /spec/ /spec/v1 301
-/compare /how-it-works 301
-/compare/ /how-it-works 301
 /tools /tooling 301
 /tools/ /tooling 301
 /SKILL.md /skills/omnibuf/SKILL.md 301
@@ -38,7 +36,7 @@
 /spec) /spec/v1 301
 /spec/v1). /spec/v1 301
 /spec/v1) /spec/v1 301
-/compare). /how-it-works 301
-/compare) /how-it-works 301
+/compare). /compare 301
+/compare) /compare 301
 /tooling). /tooling 301
 /tooling) /tooling 301

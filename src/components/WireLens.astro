@@ -111,18 +111,18 @@ const lines: FieldLine[] = [
           <h2 class="text-base font-medium text-[var(--ink)]">no schema needed</h2>
           <div class="grid">
             <p class="col-start-1 row-start-1 text-base text-[var(--ink-2)] leading-[1.7]">
-              even <code>protoscope</code> guesses at half the fields in a protobuf message, because
+              Even <code>protoscope</code> guesses at half the fields in a Protobuf message, because
               strings, bytes, arrays, and sub-messages share one wire type.
             </p>
             <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]" aria-hidden="true">
               <span class="font-medium">
-                without the <code>.proto</code> file, those bytes are basically unreadable.
+                Without the <code>.proto</code> file, those bytes are basically unreadable.
               </span>{' '}
-              good luck guessing whether a payload is text, raw bytes, or a nested message.
+              Good luck guessing whether a payload is text, raw bytes, or a nested message.
             </p>
           </div>
           <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-            omnibuf tags every field with a 4-bit type (16 wire types total). inspect raw{' '}
+            OmniBuf tags every field with a 4-bit type (16 wire types total). Inspect raw{' '}
             <code>.obuf</code> payloads straight to typed JSON, or enable Field #0 to embed field
             names once at the top of the packet.
           </p>
@@ -232,6 +232,22 @@ const lines: FieldLine[] = [
               </div>
             </div>
           </div>
+
+          <!-- Bare CLI Proof Line (directly under packets, selectable, pauses lens on hover) -->
+          <div
+            data-lens-interactive
+            class="relative z-20 cursor-auto select-text mt-5 pt-3.5 border-t border-[var(--hairline)] text-sm leading-[1.65] overflow-x-auto"
+          >
+            <div data-cli-field0>
+              <div class="text-accent font-medium">$ omnibuf -c packet-field0.obuf</div>
+              <pre class="text-[var(--ink-2)] mt-0.5 overflow-x-auto"><code>&#123;<span class="text-[var(--ink)]">"active"</span>: <span class="text-[var(--code-str)]">true</span>, <span class="text-[var(--ink)]">"delta"</span>: <span class="text-[var(--code-str)]">-2</span>, <span class="text-[var(--ink)]">"city"</span>: <span class="text-[var(--code-str)]">"FRA"</span>, <span class="text-[var(--ink)]">"peers"</span>: <span class="text-[var(--code-str)]">[10, 20]</span>&#125;</code></pre>
+            </div>
+
+            <div data-cli-compact class="hidden">
+              <div class="text-accent font-medium">$ omnibuf -c packet.obuf</div>
+              <pre class="text-[var(--ink-2)] mt-0.5 overflow-x-auto"><code>&#123;<span class="text-[var(--ink)]">"field_1"</span>: <span class="text-[var(--code-str)]">true</span>, <span class="text-[var(--ink)]">"field_2"</span>: <span class="text-[var(--code-str)]">-2</span>, <span class="text-[var(--ink)]">"field_3"</span>: <span class="text-[var(--code-str)]">"FRA"</span>, <span class="text-[var(--ink)]">"field_4"</span>: <span class="text-[var(--code-str)]">[10, 20]</span>&#125;</code></pre>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -242,18 +258,18 @@ const lines: FieldLine[] = [
             <h2 class="text-base font-medium text-[var(--ink)]">no schema needed</h2>
             <div class="grid">
               <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]">
-                even <code>protoscope</code> guesses at half the fields in a protobuf message,
+                Even <code>protoscope</code> guesses at half the fields in a Protobuf message,
                 because strings, bytes, arrays, and sub-messages share one wire type.
               </p>
               <p class="col-start-1 row-start-1 text-base text-[var(--ink-2)] leading-[1.7]">
                 <span class="text-accent font-medium">
-                  without the <code>.proto</code> file, those bytes are basically unreadable.
+                  Without the <code>.proto</code> file, those bytes are basically unreadable.
                 </span>{' '}
-                good luck guessing whether a payload is text, raw bytes, or a nested message.
+                Good luck guessing whether a payload is text, raw bytes, or a nested message.
               </p>
             </div>
             <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-              omnibuf tags every field with a 4-bit type (16 wire types total). inspect raw{' '}
+              OmniBuf tags every field with a 4-bit type (16 wire types total). Inspect raw{' '}
               <code>.obuf</code> payloads straight to typed JSON, or enable Field #0 to embed field
               names once at the top of the packet.
             </p>
@@ -342,6 +358,18 @@ const lines: FieldLine[] = [
                 </div>
               </div>
             </div>
+
+            <div class="invisible mt-5 pt-3.5 border-t border-transparent text-sm leading-[1.65] overflow-hidden">
+              <div data-cli-field0>
+                <div>$ omnibuf -c packet-field0.obuf</div>
+                <pre class="mt-0.5"><code>&#123;"active": true, "delta": -2, "city": "FRA", "peers": [10, 20]&#125;</code></pre>
+              </div>
+
+              <div data-cli-compact class="hidden">
+                <div>$ omnibuf -c packet.obuf</div>
+                <pre class="mt-0.5"><code>&#123;"field_1": true, "field_2": -2, "field_3": "FRA", "field_4": [10, 20]&#125;</code></pre>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -351,22 +379,6 @@ const lines: FieldLine[] = [
     <div data-lens-ring class="wl-ring" aria-hidden="true">
       <div class="wl-glare"></div>
       <div class="wl-handle"></div>
-    </div>
-  </div>
-
-  <!-- Bare CLI Proof Line (selectable, outside lens clip) -->
-  <div class="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-0 lg:gap-14 mt-5">
-    <div class="hidden lg:block" aria-hidden="true"></div>
-    <div class="min-w-0 pt-3.5 border-t border-[var(--hairline)] text-sm leading-[1.65] overflow-x-auto">
-      <div data-cli-field0>
-        <div class="text-accent font-medium">$ omnibuf -c packet-field0.obuf</div>
-        <pre class="text-[var(--ink-2)] mt-0.5 overflow-x-auto"><code>&#123;<span class="text-[var(--ink)]">"active"</span>: <span class="text-[var(--code-str)]">true</span>, <span class="text-[var(--ink)]">"delta"</span>: <span class="text-[var(--code-str)]">-2</span>, <span class="text-[var(--ink)]">"city"</span>: <span class="text-[var(--code-str)]">"FRA"</span>, <span class="text-[var(--ink)]">"peers"</span>: <span class="text-[var(--code-str)]">[10, 20]</span>&#125;</code></pre>
-      </div>
-
-      <div data-cli-compact class="hidden">
-        <div class="text-accent font-medium">$ omnibuf -c packet.obuf</div>
-        <pre class="text-[var(--ink-2)] mt-0.5 overflow-x-auto"><code>&#123;<span class="text-[var(--ink)]">"field_1"</span>: <span class="text-[var(--code-str)]">true</span>, <span class="text-[var(--ink)]">"field_2"</span>: <span class="text-[var(--code-str)]">-2</span>, <span class="text-[var(--ink)]">"field_3"</span>: <span class="text-[var(--code-str)]">"FRA"</span>, <span class="text-[var(--ink)]">"field_4"</span>: <span class="text-[var(--code-str)]">[10, 20]</span>&#125;</code></pre>
-      </div>
     </div>
   </div>
 </article>
@@ -382,8 +394,8 @@ const lines: FieldLine[] = [
     const obOffEls = Array.from(root.querySelectorAll<HTMLElement>('[data-ob-off]'));
     const field0Views = Array.from(root.querySelectorAll<HTMLElement>('[data-view-field0]'));
     const compactViews = Array.from(root.querySelectorAll<HTMLElement>('[data-view-compact]'));
-    const cliField0 = root.querySelector<HTMLElement>('[data-cli-field0]');
-    const cliCompact = root.querySelector<HTMLElement>('[data-cli-compact]');
+    const cliField0Els = Array.from(root.querySelectorAll<HTMLElement>('[data-cli-field0]'));
+    const cliCompactEls = Array.from(root.querySelectorAll<HTMLElement>('[data-cli-compact]'));
     const omniFileEl = root.querySelector<HTMLElement>('[data-omni-file]');
     const omniStatusEl = root.querySelector<HTMLElement>('[data-omni-status]');
 
@@ -405,8 +417,8 @@ const lines: FieldLine[] = [
         el.classList.toggle('hidden', withField0);
         el.classList.toggle('grid', !withField0);
       });
-      if (cliField0) cliField0.classList.toggle('hidden', !withField0);
-      if (cliCompact) cliCompact.classList.toggle('hidden', withField0);
+      cliField0Els.forEach((el) => el.classList.toggle('hidden', !withField0));
+      cliCompactEls.forEach((el) => el.classList.toggle('hidden', withField0));
       f0BytesEls.forEach((el) => {
         el.textContent = withField0 ? '50 B' : '15 B';
       });

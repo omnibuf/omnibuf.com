@@ -37,7 +37,13 @@ const docsNavItems = [
     href: '/how-it-works',
     key: 'how-it-works' as PageKey,
     label: 'how it works',
-    desc: 'Wire types, Prefix-Varints, and format comparisons',
+    desc: 'Wire types, Prefix-Varints, framing, and Field #0',
+  },
+  {
+    href: '/compare',
+    key: 'compare' as PageKey,
+    label: 'compare',
+    desc: 'OmniBuf vs Protobuf, FlatBuffers, Cap’n Proto, and JSON',
   },
   {
     href: specNavPage.href,
@@ -432,6 +438,9 @@ const isHome = currentPage === 'home';
       <a href="/how-it-works" class="doc-link">
         how it works
       </a>
+      <a href="/compare" class="doc-link">
+        compare
+      </a>
       <a href="/benchmarks" class="doc-link">
         benchmarks
       </a>
@@ -525,16 +534,16 @@ const isHome = currentPage === 'home';
       <div class="grid sm:grid-cols-3 gap-2">
         <a
           id="search-opt-0"
-          href="/how-it-works#wire-types"
+          href="/compare"
           role="option"
           aria-selected="true"
           data-search-item
           data-active="true"
           class="block p-2.5 border border-[var(--hairline)] hover:border-[var(--accent)] transition"
         >
-          <div class="text-xs text-[var(--ink-3)]">how it works</div>
+          <div class="text-xs text-[var(--ink-3)]">compare</div>
           <div class="text-sm font-medium text-[var(--ink)] mt-0.5">
-            16 wire types &amp; compare
+            protobuf, flatbuffers &amp; json
           </div>
         </a>
         <a

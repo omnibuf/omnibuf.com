@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
+import PageCrosslinks from '../../components/PageCrosslinks.astro';
 import Footer from '../../components/Footer.astro';
 
 const cliInstallOptions = [
@@ -406,6 +407,33 @@ omnibuf decode --schema descriptors.pb --type demo.v1.PeerUpdate packet.obuf`;
         </div>
       </div>
     </section>
+
+    <PageCrosslinks
+      narrow
+      links={[
+        {
+          href: '/tooling/editors',
+          label: 'editor plugins',
+          description: 'Open and edit .obuf files as JSON + hex in VS Code and Neovim.',
+          accent: true,
+        },
+        {
+          href: '/tooling/devtools',
+          label: 'browser devtools',
+          description: 'Inspect Connect and gRPC-Web OmniBuf traffic in Chrome and Firefox.',
+        },
+        {
+          href: '/tooling/traffic',
+          label: 'traffic inspection',
+          description: 'Decode live wire captures with Wireshark, tshark, and mitmproxy.',
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Full wire type table and Field #0 SchemaMeta rules.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

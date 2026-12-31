@@ -1,21 +1,165 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Comparisons from '../components/Comparisons.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import Footer from '../components/Footer.astro';
+import {
+  benchmarkCategories,
+  formatProfiles,
+  languageBenchmarkList,
+  opponentKeys,
+  type BenchmarkRow,
+} from '../data/benchmarks';
+
+function findPrimaryProtobuf(rows: BenchmarkRow[]): BenchmarkRow | undefined {
+  const candidates = rows.filter(
+    (r) =>
+      !r.highlight &&
+      /protobuf|prost|buffa|libprotobuf|upb|swiftprotobuf|package:protobuf|elixir-protobuf|nanopb/i.test(
+        r.name,
+      ) &&
+      !/pure php|vtprotobuf safe/i.test(r.name),
+  );
+  return (
+    candidates.find((r) =>
+      /^(Protobuf$|protobufjs$|buffa \(Protobuf\)|google\.protobuf \(upb\)|Protobuf \(libprotobuf\)|Protobuf \(protobuf-java\)|Google\.Protobuf$|SwiftProtobuf$|package:protobuf$|google\/protobuf \(C ext\)|google-protobuf \(C ext\)|elixir-protobuf$|nanopb|Protobuf \((zig-protobuf|pkg\/proto|protobuf-c|godobuf|protoc-gen-luau)\)$)/i.test(
+        r.name,
+      ),
+    ) ?? candidates[0]
+  );
+}
+
+const pbDecodeRatios: number[] = [];
+const jsonDecodeRatios: number[] = [];
+for (const suite of languageBenchmarkList) {
+  const cat = suite.categories.find((c) => c.title === 'Full Message Decode Speed');
+  if (!cat) continue;
+  const omni = cat.rows.find((r) => r.baseline) ?? cat.rows.find((r) => r.highlight) ?? cat.rows[0];
+  if (!omni || omni.val <= 0) continue;
+  const pb = findPrimaryProtobuf(cat.rows);
+  const js = cat.rows.find(
+    (r) => !r.highlight && /json|jason/i.test(r.name) && !/json\/v2/i.test(r.name),
+  );
+  if (pb) pbDecodeRatios.push(pb.val / omni.val);
+  if (js) jsonDecodeRatios.push(js.val / omni.val);
+}
+pbDecodeRatios.sort((a, b) => a - b);
+jsonDecodeRatios.sort((a, b) => a - b);
+
+const medianPbSpeedup = Math.round(pbDecodeRatios[Math.floor(pbDecodeRatios.length / 2)] ?? 4);
+const maxJsonSpeedup = Math.round(jsonDecodeRatios[jsonDecodeRatios.length - 1] ?? 36);
+
+const packetSizeCat = benchmarkCategories.find((cat) => cat.unit === 'B');
+const omniBytes =
+  packetSizeCat?.rows.find((r) => r.baseline)?.val ??
+  packetSizeCat?.rows.find((r) => r.highlight)?.val ??
+  365;
+const pbBytes = packetSizeCat?.rows.find((r) => r.name === 'Protobuf')?.val ?? 341;
+const fbBytes = packetSizeCat?.rows.find((r) => r.name === 'FlatBuffers')?.val ?? 600;
+const jsonBytes = packetSizeCat?.rows.find((r) => r.name === 'JSON')?.val ?? 803;
+const smallerVsJsonPct = Math.round(((jsonBytes - omniBytes) / jsonBytes) * 100);
+const smallerVsFbPct = Math.round(((fbBytes - omniBytes) / fbBytes) * 100);
+const deltaVsPbPct = Math.round(((omniBytes - pbBytes) / pbBytes) * 100);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="robots" content="noindex, follow" />
-    <title>Redirecting to /how-it-works</title>
-    <link rel="canonical" href="https://omnibuf.com/how-it-works" />
-    <meta http-equiv="refresh" content="0;url=/how-it-works#comparisons" />
-    <script is:inline>
-      window.location.replace('/how-it-works' + (window.location.hash || '#comparisons'));
-    </script>
-  </head>
-  <body>
-    <p>
-      Redirecting to <a href="/how-it-works#comparisons">/how-it-works#comparisons</a>...
-    </p>
-  </body>
-</html>
+<Layout
+  title="Compare OmniBuf vs Protobuf, FlatBuffers & JSON"
+  description="Compare OmniBuf against Protobuf, FlatBuffers, Cap'n Proto, Avro, Parquet, MessagePack, and JSON on wire size, speed, and schema-less decoding."
+>
+  <Navbar currentPage="compare" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-6 sm:pt-14 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="max-w-3xl space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[var(--ink)]">
+          how omnibuf <span class="text-accent">compares to other formats</span>
+        </h1>
+        <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+          Most binary formats force a choice between raw speed, small packets, and readable wire
+          bytes. OmniBuf delivers all three across all {languageBenchmarkList.length} runtimes.
+        </p>
+      </div>
+
+      <!-- At-a-Glance Impact Strip -->
+      <div class="mt-7 grid md:grid-cols-3 border-y border-[var(--hairline)] divide-y md:divide-y-0 md:divide-x divide-[var(--hairline)]">
+        <div class="py-5 md:pr-7 space-y-1.5">
+          <div class="text-xs font-mono text-[var(--ink-3)]">speed</div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-accent">
+            Fast
+          </div>
+          <p class="text-sm text-[var(--ink-2)] leading-relaxed">
+            {medianPbSpeedup}x faster median decode than Protobuf across all{' '}
+            {languageBenchmarkList.length} runtimes (up to {maxJsonSpeedup}x faster than JSON).
+          </p>
+        </div>
+
+        <div class="py-5 md:px-7 space-y-1.5">
+          <div class="text-xs font-mono text-[var(--ink-3)]">wire size</div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-[var(--ink)]">
+            Small
+          </div>
+          <p class="text-sm text-[var(--ink-2)] leading-relaxed">
+            {smallerVsJsonPct}% smaller than JSON and {smallerVsFbPct}% smaller than FlatBuffers,
+            within {deltaVsPbPct}% of Protobuf.
+          </p>
+        </div>
+
+        <div class="py-5 md:pl-7 space-y-1.5">
+          <div class="text-xs font-mono text-[var(--ink-3)]">format</div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-acid">
+            Binary
+          </div>
+          <p class="text-sm text-[var(--ink-2)] leading-relaxed">
+            Unlike other binary formats, OmniBuf values (and optionally the keys) are readable with
+            no external schema.
+          </p>
+        </div>
+      </div>
+
+      <nav aria-label="Format comparisons" class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+        {opponentKeys.map((oppKey) => {
+          const opp = formatProfiles[oppKey];
+          return (
+            <a href={`#compare-${oppKey}`} class="doc-link">
+              {opp.name.toLowerCase()}
+            </a>
+          );
+        })}
+      </nav>
+    </section>
+
+    <Comparisons />
+
+    <PageCrosslinks
+      links={[
+        {
+          href: '/benchmarks',
+          label: 'runtime benchmarks',
+          description: 'Interactive charts and methodology across all 20 runtimes.',
+          accent: true,
+        },
+        {
+          href: '/how-it-works',
+          label: 'how it works',
+          description: 'Prefix-Varints, 4-bit wire types, optimistic framing, and Field #0.',
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Normative byte layout, validation rules, and Editions support.',
+        },
+        {
+          href: '/tooling/cli',
+          label: 'cli inspection',
+          description: 'Decode raw .obuf files to JSON and query fields with jq.',
+        },
+      ]}
+    />
+
+    <LanguageStrip currentPage="compare" />
+  </main>
+
+  <Footer />
+</Layout>

@@ -16,6 +16,12 @@ interface Props {
 }
 
 const { currentPage = 'home', id, narrow = false } = Astro.props;
+const currentRuntime = languages.find((l) => l.key === currentPage);
+const isRuntimePage = Boolean(currentRuntime);
+const benchHref =
+  currentRuntime && currentRuntime.key !== 'go'
+    ? `/benchmarks?lang=${currentRuntime.key}`
+    : '/benchmarks';
 ---
 
 <section
@@ -33,9 +39,30 @@ const { currentPage = 'home', id, narrow = false } = Astro.props;
         against the shared cross-language conformance suite.
       </p>
       <div class="pt-1 flex flex-wrap gap-x-5 gap-y-2 text-base">
-        <a href="/languages" class="doc-link-accent">
-          language matrix &rarr;
-        </a>
+        {isRuntimePage && currentRuntime ? (
+          <a href={benchHref} class="doc-link-accent">
+            {currentRuntime.shortLabel.toLowerCase()} benchmarks &rarr;
+          </a>
+        ) : (
+          <a href="/languages" class="doc-link-accent">
+            language matrix &rarr;
+          </a>
+        )}
+        {isRuntimePage && (
+          <a href="/languages" class="doc-link">
+            all {languages.length} runtimes
+          </a>
+        )}
+        {currentPage !== 'how-it-works' && (
+          <a href="/how-it-works" class="doc-link">
+            how it works
+          </a>
+        )}
+        {currentPage !== 'compare' && (
+          <a href="/compare" class="doc-link">
+            compare
+          </a>
+        )}
         {currentPage !== 'spec' && (
           <a href="/spec/v1" class="doc-link">
             spec/v1

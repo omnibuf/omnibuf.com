@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
 import Motivation from '../components/Motivation.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
 import LanguageStrip from '../components/LanguageStrip.astro';
 import Footer from '../components/Footer.astro';
 ---
@@ -13,6 +14,32 @@ import Footer from '../components/Footer.astro';
     <Hero />
     <Motivation />
     <LanguageStrip id="status" currentPage="home" />
+    <PageCrosslinks
+      heading="dig deeper"
+      links={[
+        {
+          href: '/how-it-works',
+          label: 'how it works',
+          description: 'Packet anatomy, 16 wire types, optimistic framing, and Field #0.',
+          accent: true,
+        },
+        {
+          href: '/compare',
+          label: 'compare formats',
+          description: 'OmniBuf vs Protobuf, FlatBuffers, Cap’n Proto, Avro, and JSON.',
+        },
+        {
+          href: '/benchmarks',
+          label: 'runtime benchmarks',
+          description: 'Interactive encode, decode, partial-read, and splice charts.',
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Frozen byte-level spec, validation rules, and Protobuf Editions.',
+        },
+      ]}
+    />
   </main>
   <Footer />
 </Layout>

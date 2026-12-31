@@ -1,0 +1,62 @@
+---
+export interface CrosslinkItem {
+  href: string;
+  label: string;
+  description: string;
+  accent?: boolean;
+}
+
+interface Props {
+  heading?: string;
+  links: CrosslinkItem[];
+  narrow?: boolean;
+  embedded?: boolean;
+}
+
+const { heading = 'continue reading', links, narrow = false, embedded = false } = Astro.props;
+const gridCols = narrow ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4';
+---
+
+<section
+  aria-label={heading}
+  class:list={[
+    'no-print',
+    embedded
+      ? 'pt-10 pb-2'
+      : narrow
+        ? 'max-w-4xl mx-auto px-4 sm:px-6 pb-14 sm:pb-16'
+        : 'max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-16',
+  ]}
+>
+  <div class="pt-8 border-t border-[var(--hairline)] space-y-5">
+    <div class="text-xs font-mono text-[var(--ink-3)]">{heading}</div>
+    <div class:list={['grid gap-x-8 gap-y-5', gridCols]}>
+      {links.map((item) => (
+        <a
+          href={item.href}
+          class="group block space-y-1.5 min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+        >
+          <div class="text-sm font-medium text-[var(--ink)] flex items-baseline gap-1.5">
+            <span
+              class:list={[
+                'underline underline-offset-4 transition-colors',
+                item.accent
+                  ? 'text-accent decoration-[var(--accent)]'
+                  : 'decoration-[var(--link-underline)] group-hover:text-accent group-hover:decoration-[var(--accent)]',
+              ]}
+            >
+              {item.label}
+            </span>
+            <span
+              class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors"
+              aria-hidden="true"
+            >
+              &rarr;
+            </span>
+          </div>
+          <p class="text-xs text-[var(--ink-3)] leading-relaxed">{item.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

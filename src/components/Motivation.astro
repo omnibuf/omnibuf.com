@@ -1,46 +1,29 @@
 ---
+import BenchmarkLapTrack from './BenchmarkLapTrack.astro';
+import PrefixVarintDemo from './PrefixVarintDemo.astro';
 import WireLens from './WireLens.astro';
 import { languageBenchmarkList } from '../data/benchmarks';
-
-const featuredKeys = ['go', 'rs', 'es', 'cpp', 'zig', 'blood', 'py'] as const;
-
-const featuredSuites = featuredKeys
-  .map((key) => languageBenchmarkList.find((s) => s.key === key))
-  .filter((s): s is NonNullable<typeof s> => Boolean(s))
-  .map((suite) => ({
-    key: suite.key,
-    shortLabel: suite.shortLabel,
-    href: suite.href,
-    decode: suite.butterflyDecodeRows.slice(0, 5).map((r) => ({
-      name: r.name,
-      val: r.val,
-      omni: Boolean(r.baseline || r.highlight),
-    })),
-    encode: suite.butterflyEncodeRows.slice(0, 5).map((r) => ({
-      name: r.name,
-      val: r.val,
-      omni: Boolean(r.baseline || r.highlight),
-    })),
-  }));
-
-const initialSuite = featuredSuites[0];
-const initialMax = Math.max(...initialSuite.decode.map((r) => r.val), 1);
-const initialOmni = (initialSuite.decode.find((r) => r.omni) ?? initialSuite.decode[0]).val;
-const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
 ---
 
 <section id="motivation" class="max-w-6xl mx-auto px-4 sm:px-6">
-  <!-- 1. REALLY FAST (CLEAN HORIZONTAL BENCHMARK BARS) -->
+  <!-- 1. NO SCHEMA NEEDED (OPTICAL MAGNIFYING GLASS) -->
+  <WireLens />
+
+  <!-- 2. REALLY FAST (CONCENTRIC LAP TRACK) -->
   <article
     id="faster-encoding"
-    class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
-    data-home-bench
-    data-suites={JSON.stringify(featuredSuites)}
+    class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-7 lg:gap-12 items-start"
   >
     <div class="space-y-3.5 min-w-0">
       <h2 class="text-base font-medium text-[var(--ink)]">really fast</h2>
       <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-        single-pass encoding and varints built for real CPUs, not byte-by-byte continuation loops.
+        Single-pass encoding and prefix-varints built for real CPUs, not byte-by-byte continuation
+        loops.
+      </p>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+        Put head-to-head against equivalent Protobuf, JSON, and native serializers, OmniBuf is{' '}
+        <em class="italic text-[var(--ink)] font-medium">unreasonably fast</em> across all{' '}
+        {languageBenchmarkList.length} runtimes.
       </p>
       <div class="pt-1 text-base">
         <a href="/benchmarks" class="doc-link-accent">
@@ -50,316 +33,30 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
     </div>
 
     <div id="speed" class="min-w-0 scroll-mt-12">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5 mb-6">
-        <div class="flex flex-wrap gap-x-5 gap-y-2" role="tablist" aria-label="Runtime">
-          {featuredSuites.map((suite, idx) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={idx === 0 ? 'true' : 'false'}
-              data-home-bench-tab={suite.key}
-              class="ob-tab"
-            >
-              {suite.shortLabel.toLowerCase()}
-            </button>
-          ))}
-        </div>
-        <div class="flex gap-x-5" role="tablist" aria-label="Operation">
-          <button
-            type="button"
-            role="tab"
-            aria-selected="true"
-            data-home-bench-op="decode"
-            class="ob-tab"
-          >
-            decode
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected="false"
-            data-home-bench-op="encode"
-            class="ob-tab"
-          >
-            encode
-          </button>
-        </div>
-      </div>
-
-      <div data-home-bench-list class="space-y-3.5 text-[14.5px] leading-snug">
-        {initialSuite.decode.map((row) => {
-          const pct = Math.max(4, (row.val / initialMax) * 100).toFixed(1);
-          const ratio = row.omni ? '1.0x' : `${(row.val / initialOmni).toFixed(1)}x`;
-          return (
-            <div class="grid grid-cols-[minmax(140px,48%)_minmax(0,1fr)_58px] sm:grid-cols-[290px_minmax(0,1fr)_68px] gap-x-4 items-center">
-              <span
-                class:list={[row.omni ? 'text-[var(--ink)] font-medium' : 'text-[var(--ink-2)]']}
-              >
-                {row.name}
-              </span>
-              <span class="relative h-2.5 flex items-center">
-                <span
-                  class:list={[
-                    'block min-w-[4px] transition-[width] duration-300',
-                    row.omni ? 'h-2 bg-[var(--accent-bar)]' : 'h-1.5 bg-[var(--bar-dim)]',
-                  ]}
-                  style={`width: ${pct}%;${row.omni ? ' filter: url(#ob-stamp);' : ''}`}
-                />
-              </span>
-              <span
-                class:list={[
-                  'text-right tabular-nums',
-                  row.omni ? 'text-accent font-semibold' : 'text-[var(--ink-3)]',
-                ]}
-              >
-                {ratio}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm text-[var(--ink-3)]">
-        <span data-home-bench-note>
-          shorter bar is faster &middot; {(initialWorst.val / initialOmni).toFixed(1)}x faster than{' '}
-          {initialWorst.name}
-        </span>
-        <a data-home-bench-link href={initialSuite.href} class="doc-link-accent">
-          see full {initialSuite.shortLabel.toLowerCase()} benchmarks &rarr;
-        </a>
-      </div>
+      <BenchmarkLapTrack />
     </div>
   </article>
-
-  <!-- 2. NO SCHEMA NEEDED (OPTICAL MAGNIFYING GLASS) -->
-  <WireLens />
 
   <!-- 3. PREFIX-VARINTS (BINARY & HEX COMPARISON) -->
   <article
     id="prefix-varints"
     class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
-    data-pv-widget
   >
     <div class="space-y-3.5 min-w-0">
       <h2 class="text-base font-medium text-[var(--ink)]">prefix-varints</h2>
       <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-        byte 0 encodes the total width up front, so the CPU loads the whole integer in one read.
-        Protobuf LEB128 checks a continuation bit on every byte, one at a time.
+        Variable-length integers keep small numbers small. Protobuf flags every byte to say whether
+        another byte follows, forcing decoders to step through one byte at a time.
+      </p>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7]">
+        OmniBuf puts the total length in the first byte, so the CPU reads the whole number at once.
       </p>
       <p class="text-base text-[var(--ink-3)] leading-[1.7]">
-        drag the slider or pick a value to compare the bytes.
+        Drag the slider, type any number, or click a preset.
       </p>
     </div>
 
-    <div class="min-w-0">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-3">
-        <span class="text-base">
-          value ={' '}
-          <mark class="ob-stamp tabular-nums" data-pv-val>
-            5,000,013
-          </mark>
-        </span>
-        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-[var(--ink-3)]">
-          <button
-            type="button"
-            class="doc-link text-[var(--ink-2)] cursor-pointer"
-            data-pv="42"
-            data-pos="82"
-          >
-            42
-          </button>
-          <button
-            type="button"
-            class="doc-link text-[var(--ink-2)] cursor-pointer"
-            data-pv="300"
-            data-pos="256"
-          >
-            300
-          </button>
-          <button
-            type="button"
-            class="doc-link text-[var(--ink-2)] cursor-pointer"
-            data-pv="16384"
-            data-pos="500"
-          >
-            16,384
-          </button>
-          <button
-            type="button"
-            class="doc-link text-accent cursor-pointer"
-            data-pv="5000013"
-            data-pos="534"
-          >
-            5M
-          </button>
-          <button
-            type="button"
-            class="doc-link text-[var(--ink-2)] cursor-pointer"
-            data-pv="536870912"
-            data-pos="790"
-          >
-            536M
-          </button>
-        </div>
-      </div>
-
-      <div class="mt-1 mb-7">
-        <div class="relative h-[30px] flex items-center">
-          <div class="absolute inset-x-0 h-[6px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-[3px] overflow-hidden pointer-events-none">
-            <div data-pv-fill class="h-full bg-[var(--accent-bar)]" style="width: 53.4%"></div>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="1000"
-            value="534"
-            data-pv-slider
-            aria-label="Adjust integer value"
-            class="obvious-slider"
-          />
-        </div>
-      </div>
-
-      <div class="space-y-6">
-        <!-- OmniBuf Prefix-Varint Track -->
-        <div>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5">
-            <span class="text-sm font-medium text-[var(--ink)]">omnibuf</span>
-            <span data-pv-omni-meta class="text-xs text-accent tabular-nums">
-              4 bytes &middot; 1 read
-            </span>
-          </div>
-          <div class="overflow-x-auto pb-1">
-            <div data-pv-omni class="inline-block tabular-nums">
-              <div class="flex items-end">
-                <div class="inline-block">
-                  <div
-                    class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]"
-                    aria-hidden="true"
-                  ></div>
-                  <div class="flex gap-[14px]">
-                    <div class="w-[68px] shrink-0">
-                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">6c</div>
-                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
-                        01101<span class="text-accent font-semibold">100</span>
-                      </div>
-                    </div>
-                    <div class="w-[68px] shrink-0">
-                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">5a</div>
-                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">01011010</div>
-                    </div>
-                    <div class="w-[68px] shrink-0">
-                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">62</div>
-                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">01100010</div>
-                    </div>
-                    <div class="w-[68px] shrink-0">
-                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">02</div>
-                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">00000010</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Protobuf LEB128 Track -->
-        <div>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5">
-            <span class="text-sm font-medium text-[var(--ink-2)]">protobuf (leb128)</span>
-            <span data-pv-leb-meta class="text-xs text-[var(--ink-3)] tabular-nums">
-              4 bytes &middot; 4 reads
-            </span>
-          </div>
-          <div class="overflow-x-auto pb-1">
-            <div data-pv-leb class="inline-flex items-start tabular-nums">
-              <div class="w-[68px] shrink-0">
-                <div
-                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
-                  aria-hidden="true"
-                ></div>
-                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">cd</div>
-                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
-                  <span class="text-accent font-semibold">1</span>1001101
-                </div>
-              </div>
-              <div
-                class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]"
-                aria-hidden="true"
-              >
-                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                  <path
-                    d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
-                    stroke="var(--ink-3)"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>
-                </svg>
-              </div>
-              <div class="w-[68px] shrink-0">
-                <div
-                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
-                  aria-hidden="true"
-                ></div>
-                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">96</div>
-                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
-                  <span class="text-accent font-semibold">1</span>0010110
-                </div>
-              </div>
-              <div
-                class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]"
-                aria-hidden="true"
-              >
-                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                  <path
-                    d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
-                    stroke="var(--ink-3)"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>
-                </svg>
-              </div>
-              <div class="w-[68px] shrink-0">
-                <div
-                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
-                  aria-hidden="true"
-                ></div>
-                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">b1</div>
-                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
-                  <span class="text-accent font-semibold">1</span>0110001
-                </div>
-              </div>
-              <div
-                class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]"
-                aria-hidden="true"
-              >
-                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                  <path
-                    d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
-                    stroke="var(--ink-3)"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>
-                </svg>
-              </div>
-              <div class="w-[68px] shrink-0">
-                <div
-                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
-                  aria-hidden="true"
-                ></div>
-                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">02</div>
-                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
-                  <span class="text-accent font-semibold">0</span>0000010
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <PrefixVarintDemo />
   </article>
 
   <!-- 4. SPLICE IN PLACE -->
@@ -370,11 +67,11 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
     <div class="space-y-3.5 min-w-0">
       <h2 class="text-base font-medium text-[var(--ink)]">splice in place</h2>
       <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-        containers declare their byte length up front. jump straight to one field or patch raw wire
+        Containers declare their byte length up front. Jump straight to one field or patch raw wire
         bytes without decoding the rest.
       </p>
       <p class="text-base text-[var(--ink-3)] leading-[1.7]">
-        unknown fields from newer writers pass through untouched.
+        Unknown fields from newer writers pass through untouched.
       </p>
     </div>
 
@@ -531,7 +228,7 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
     <div class="space-y-3.5 min-w-0">
       <h2 class="text-base font-medium text-[var(--ink)]">proto or structs</h2>
       <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-        bring your <code>.proto</code> files with{' '}
+        Bring your <code>.proto</code> files with{' '}
         <a href="https://grpc.io/" target="_blank" rel="noopener noreferrer" class="doc-link">
           gRPC
         </a>{' '}
@@ -547,7 +244,7 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
         , or annotate native types directly.
       </p>
       <p class="text-base text-[var(--ink-3)] leading-[1.7]">
-        every target emits the exact same wire bytes.
+        Every target emits the exact same wire bytes.
       </p>
     </div>
 
@@ -605,227 +302,7 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
 </section>
 
 <script>
-  // 1. Horizontal Benchmark Bars
-  document.querySelectorAll<HTMLElement>('[data-home-bench]').forEach((root) => {
-    const raw = root.getAttribute('data-suites');
-    if (!raw) return;
-    interface Row {
-      name: string;
-      val: number;
-      omni: boolean;
-    }
-    interface Suite {
-      key: string;
-      shortLabel: string;
-      href: string;
-      decode: Row[];
-      encode: Row[];
-    }
-    const suites = JSON.parse(raw) as Suite[];
-    const listEl = root.querySelector<HTMLElement>('[data-home-bench-list]');
-    const noteEl = root.querySelector<HTMLElement>('[data-home-bench-note]');
-    const linkEl = root.querySelector<HTMLAnchorElement>('[data-home-bench-link]');
-    const langTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-home-bench-tab]'));
-    const opTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-home-bench-op]'));
-
-    let curLang = suites[0]?.key ?? 'go';
-    let curOp: 'decode' | 'encode' = 'decode';
-
-    function render() {
-      const suite = suites.find((s) => s.key === curLang) ?? suites[0];
-      if (!suite || !listEl) return;
-      const rows = suite[curOp];
-      const maxVal = Math.max(...rows.map((r) => r.val), 1);
-      const omniVal = (rows.find((r) => r.omni) ?? rows[0]).val;
-
-      listEl.innerHTML = rows
-        .map((row) => {
-          const pct = Math.max(4, (row.val / maxVal) * 100).toFixed(1);
-          const ratio = row.omni ? '1.0x' : `${(row.val / omniVal).toFixed(1)}x`;
-          return `
-            <div class="grid grid-cols-[minmax(140px,48%)_minmax(0,1fr)_58px] sm:grid-cols-[290px_minmax(0,1fr)_68px] gap-x-4 items-center">
-              <span class="${row.omni ? 'text-[var(--ink)] font-medium' : 'text-[var(--ink-2)]'}">${row.name}</span>
-              <span class="relative h-2.5 flex items-center">
-                <span class="block min-w-[4px] transition-[width] duration-300 ${row.omni ? 'h-2 bg-[var(--accent-bar)]' : 'h-1.5 bg-[var(--bar-dim)]'}" style="width:${pct}%;${row.omni ? 'filter:url(#ob-stamp);' : ''}"></span>
-              </span>
-              <span class="text-right tabular-nums ${row.omni ? 'text-accent font-semibold' : 'text-[var(--ink-3)]'}">${ratio}</span>
-            </div>
-          `;
-        })
-        .join('');
-
-      const worst = rows[rows.length - 1];
-      if (noteEl && worst) {
-        noteEl.textContent = `shorter bar is faster · ${(worst.val / omniVal).toFixed(1)}x faster than ${worst.name}`;
-      }
-      if (linkEl) {
-        linkEl.href = suite.href;
-        linkEl.innerHTML = `see full ${suite.shortLabel.toLowerCase()} benchmarks &rarr;`;
-      }
-    }
-
-    langTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        curLang = tab.getAttribute('data-home-bench-tab') || curLang;
-        langTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-        render();
-      });
-    });
-
-    opTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const op = tab.getAttribute('data-home-bench-op');
-        curOp = op === 'encode' ? 'encode' : 'decode';
-        opTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-        render();
-      });
-    });
-  });
-
-  // 2. Prefix-Varint Comparison
-  document.querySelectorAll<HTMLElement>('[data-pv-widget]').forEach((root) => {
-    const slider = root.querySelector<HTMLInputElement>('[data-pv-slider]');
-    const fill = root.querySelector<HTMLElement>('[data-pv-fill]');
-    const valEl = root.querySelector<HTMLElement>('[data-pv-val]');
-    const omniEl = root.querySelector<HTMLElement>('[data-pv-omni]');
-    const omniMetaEl = root.querySelector<HTMLElement>('[data-pv-omni-meta]');
-    const lebEl = root.querySelector<HTMLElement>('[data-pv-leb]');
-    const lebMetaEl = root.querySelector<HTMLElement>('[data-pv-leb-meta]');
-    const presets = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pv]'));
-
-    if (!slider || !fill || !valEl || !omniEl || !omniMetaEl || !lebEl || !lebMetaEl) return;
-
-    const stepArrowSvg =
-      '<div class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]" aria-hidden="true">' +
-      '<svg width="10" height="8" viewBox="0 0 10 8" fill="none">' +
-      '<path d="M1 4H8.5M6 1.5L8.5 4L6 6.5" stroke="var(--ink-3)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>' +
-      '</svg></div>';
-
-    function encodePV(n: number): number[] {
-      const v = BigInt(n);
-      if (v <= 127n) return [Number((v << 1n) | 1n)];
-      if (v <= 16383n) {
-        const u = (v << 2n) | 2n;
-        return [Number(u & 0xffn), Number((u >> 8n) & 0xffn)];
-      }
-      if (v <= 536870911n) {
-        const u = (v << 3n) | 4n;
-        return [0, 8, 16, 24].map((s) => Number((u >> BigInt(s)) & 0xffn));
-      }
-      const out = [0x00];
-      for (let i = 0; i < 8; i++) out.push(Number((v >> BigInt(i * 8)) & 0xffn));
-      return out;
-    }
-
-    function encodeLeb(n: number): number[] {
-      let v = BigInt(n);
-      const out: number[] = [];
-      do {
-        let b = Number(v & 0x7fn);
-        v >>= 7n;
-        if (v > 0n) b |= 0x80;
-        out.push(b);
-      } while (v > 0n);
-      return out;
-    }
-
-    function sliderToVal(pos: number): number {
-      if (pos <= 250) return Math.round((pos / 250) * 127);
-      if (pos <= 500) return Math.round(128 + ((pos - 250) / 250) * (16383 - 128));
-      if (pos <= 780)
-        return Math.round(16384 + Math.pow((pos - 500) / 280, 2.2) * (536870911 - 16384));
-      return Math.round(536870912 + ((pos - 780) / 220) * 500000000);
-    }
-
-    function formatOmniBin(b: number, idx: number, total: number): string {
-      const bits = b.toString(2).padStart(8, '0');
-      if (idx !== 0) return bits;
-      if (total === 9) return `<span class="text-accent font-semibold">${bits}</span>`;
-      const prefixLen = total === 1 ? 1 : total === 2 ? 2 : 3;
-      const split = 8 - prefixLen;
-      return `${bits.slice(0, split)}<span class="text-accent font-semibold">${bits.slice(split)}</span>`;
-    }
-
-    function renderOmniByte(b: number, idx: number, total: number): string {
-      return (
-        '<div class="w-[68px] shrink-0">' +
-        `<div class="text-[15px] font-medium leading-tight text-[var(--ink)]">${b.toString(16).padStart(2, '0')}</div>` +
-        `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">${formatOmniBin(b, idx, total)}</div>` +
-        '</div>'
-      );
-    }
-
-    function renderPV(val: number, pos: number) {
-      valEl!.textContent = val.toLocaleString('en-US');
-      slider!.value = String(pos);
-      fill!.style.width = `${(pos / 10).toFixed(1)}%`;
-
-      presets.forEach((btn) => {
-        const isCurrent = Number(btn.getAttribute('data-pv')) === val;
-        btn.classList.toggle('text-accent', isCurrent);
-        btn.classList.toggle('text-[var(--ink-2)]', !isCurrent);
-      });
-
-      const bytes = encodePV(val);
-      const leb = encodeLeb(val);
-
-      if (bytes.length === 9) {
-        const markerHtml =
-          '<div class="w-[68px] shrink-0">' +
-          '<div class="text-[10px] leading-none text-accent mb-2">marker</div>' +
-          `<div class="text-[15px] font-medium leading-tight text-[var(--ink)]">${bytes[0].toString(16).padStart(2, '0')}</div>` +
-          `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">${formatOmniBin(bytes[0], 0, 9)}</div>` +
-          '</div>';
-        const payloadHtml = bytes
-          .slice(1)
-          .map((b, i) => renderOmniByte(b, i + 1, 9))
-          .join('');
-        omniEl!.innerHTML =
-          '<div class="flex items-end gap-[14px]">' +
-          markerHtml +
-          '<div class="inline-block">' +
-          '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]" aria-hidden="true"></div>' +
-          `<div class="flex gap-[14px]">${payloadHtml}</div>` +
-          '</div></div>';
-        omniMetaEl!.textContent = '9 bytes · 1 read';
-      } else {
-        const bytesHtml = bytes.map((b, i) => renderOmniByte(b, i, bytes.length)).join('');
-        omniEl!.innerHTML =
-          '<div class="flex items-end"><div class="inline-block">' +
-          '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]" aria-hidden="true"></div>' +
-          `<div class="flex gap-[14px]">${bytesHtml}</div>` +
-          '</div></div>';
-        omniMetaEl!.textContent = `${bytes.length} ${bytes.length === 1 ? 'byte' : 'bytes'} · 1 read`;
-      }
-
-      lebEl!.innerHTML = leb
-        .map((b, i) => {
-          const bits = b.toString(2).padStart(8, '0');
-          const cell =
-            '<div class="w-[68px] shrink-0">' +
-            '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]" aria-hidden="true"></div>' +
-            `<div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">${b.toString(16).padStart(2, '0')}</div>` +
-            `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]"><span class="text-accent font-semibold">${bits[0]}</span>${bits.slice(1)}</div>` +
-            '</div>';
-          return i < leb.length - 1 ? cell + stepArrowSvg : cell;
-        })
-        .join('');
-      lebMetaEl!.textContent = `${leb.length} ${leb.length === 1 ? 'byte' : 'bytes'} · ${leb.length} ${leb.length === 1 ? 'read' : 'reads'}`;
-    }
-
-    slider.addEventListener('input', () => {
-      const pos = Number(slider.value);
-      renderPV(sliderToVal(pos), pos);
-    });
-
-    presets.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        renderPV(Number(btn.getAttribute('data-pv')), Number(btn.getAttribute('data-pos')));
-      });
-    });
-  });
-
-  // 3. Proto or Structs 10-Language Switcher
+  // Proto or Structs 10-Language Switcher
   document.querySelectorAll<HTMLElement>('[data-src-switcher]').forEach((root) => {
     const codeEl = root.querySelector<HTMLElement>('[data-src-code]');
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-src-tab]'));

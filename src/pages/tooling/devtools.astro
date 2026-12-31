@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
+import PageCrosslinks from '../../components/PageCrosslinks.astro';
 import Footer from '../../components/Footer.astro';
 ---
 
@@ -186,6 +187,33 @@ import Footer from '../../components/Footer.astro';
         </p>
       </div>
     </section>
+
+    <PageCrosslinks
+      narrow
+      links={[
+        {
+          href: '/tooling/traffic',
+          label: 'traffic inspection',
+          description: 'Inspect backend HTTP/2, gRPC, and TCP traffic in Wireshark and mitmproxy.',
+          accent: true,
+        },
+        {
+          href: '/tooling/cli',
+          label: 'omnibuf cli',
+          description: 'Decode saved .obuf dumps and run jq queries from the terminal.',
+        },
+        {
+          href: '/tooling/editors',
+          label: 'editor plugins',
+          description: 'Edit binary .obuf fixtures directly inside VS Code and Neovim.',
+        },
+        {
+          href: '/es',
+          label: 'typescript / js',
+          description: 'Use @omnibuf/core and @omnibuf/web in browsers and Node.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

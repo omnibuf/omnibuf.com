@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
 import Footer from '../components/Footer.astro';
 import ToolingIcon from '../components/ToolingIcon.astro';
 ---
@@ -17,8 +18,8 @@ import ToolingIcon from '../components/ToolingIcon.astro';
         inspection &amp; <span class="text-accent">tooling</span>
       </h1>
       <p class="text-base text-[var(--ink-2)] leading-[1.7] max-w-[64ch]">
-        half the reason teams stick with JSON is being able to read a payload when something breaks
-        in production. these tools give you that back for <code>.obuf</code> files and live traffic.
+        Half the reason teams stick with JSON is being able to read a payload when something breaks
+        in production. These tools give you that back for <code>.obuf</code> files and live traffic.
       </p>
     </section>
 
@@ -40,7 +41,7 @@ import ToolingIcon from '../components/ToolingIcon.astro';
           </div>
         </div>
         <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
-          dump raw <code>.obuf</code> files to JSON with no schema, run built-in jq filters, or pipe
+          Dump raw <code>.obuf</code> files to JSON with no schema, run built-in jq filters, or pipe
           JSON back to wire bytes.
         </p>
         <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
@@ -65,8 +66,8 @@ import ToolingIcon from '../components/ToolingIcon.astro';
           </div>
         </div>
         <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
-          open <code>.obuf</code> files right in VS Code, Neovim, or Vim as JSON with a split hex
-          view. save writes back atomically.
+          Open <code>.obuf</code> files right in VS Code, Neovim, or Vim as JSON with a split hex
+          view. Save writes back atomically.
         </p>
         <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
           &rarr;
@@ -90,7 +91,7 @@ import ToolingIcon from '../components/ToolingIcon.astro';
           </div>
         </div>
         <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
-          a panel next to Network in Chrome, Chromium, and Firefox. inspects unary, Connect, and
+          A panel next to Network in Chrome, Chromium, and Firefox. Inspects unary, Connect, and
           gRPC-Web OmniBuf traffic with no proxy setup.
         </p>
         <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
@@ -124,23 +125,34 @@ import ToolingIcon from '../components/ToolingIcon.astro';
       </a>
     </section>
 
-    <section class="py-10 border-t border-[var(--hairline)] no-print flex flex-wrap items-baseline justify-between gap-4 text-[14px]">
-      <span class="text-[var(--ink-3)]">libraries &amp; specification</span>
-      <div class="flex flex-wrap gap-x-6 gap-y-2">
-        <a href="/go" class="doc-link">
-          go &rarr;
-        </a>
-        <a href="/es" class="doc-link">
-          typescript &rarr;
-        </a>
-        <a href="/how-it-works" class="doc-link">
-          how it works &rarr;
-        </a>
-        <a href="/spec/v1" class="doc-link-accent">
-          wire spec v1 &rarr;
-        </a>
-      </div>
-    </section>
+    <PageCrosslinks
+      narrow
+      embedded
+      heading="libraries & specification"
+      links={[
+        {
+          href: '/how-it-works',
+          label: 'how it works',
+          description: 'Why raw .obuf packets decode cleanly with no schema file.',
+          accent: true,
+        },
+        {
+          href: '/compare',
+          label: 'compare formats',
+          description: 'Inspectability and wire size vs Protobuf, FlatBuffers, and JSON.',
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Explicit 4-bit wire types and Field #0 SchemaMeta rules.',
+        },
+        {
+          href: '/languages',
+          label: 'all 20 runtimes',
+          description: 'Add OmniBuf to Go, TypeScript, Rust, Python, C++, and game engines.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

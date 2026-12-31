@@ -1,0 +1,446 @@
+---
+---
+
+<div class="min-w-0" data-pv-widget>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-3">
+    <span class="text-base">
+      value ={' '}
+      <mark class="ob-stamp tabular-nums">
+        <input
+          type="text"
+          inputmode="numeric"
+          value="5,000,013"
+          data-pv-val
+          aria-label="Unsigned 64-bit integer value"
+          class="bg-transparent text-inherit font-bold outline-none p-0 m-0 tabular-nums cursor-text focus-visible:underline"
+          style="width: 9ch"
+        />
+      </mark>
+    </span>
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-[var(--ink-3)]">
+      <button
+        type="button"
+        class="doc-link text-[var(--ink-2)] cursor-pointer"
+        data-pv="42"
+        data-pos="66"
+      >
+        42
+      </button>
+      <button
+        type="button"
+        class="doc-link text-[var(--ink-2)] cursor-pointer"
+        data-pv="300"
+        data-pos="235"
+      >
+        300
+      </button>
+      <button
+        type="button"
+        class="doc-link text-[var(--ink-2)] cursor-pointer"
+        data-pv="16384"
+        data-pos="401"
+      >
+        16,384
+      </button>
+      <button
+        type="button"
+        class="doc-link text-accent cursor-pointer"
+        data-pv="5000013"
+        data-pos="532"
+      >
+        5M
+      </button>
+      <button
+        type="button"
+        class="doc-link text-[var(--ink-2)] cursor-pointer"
+        data-pv="536870912"
+        data-pos="641"
+      >
+        536M
+      </button>
+      <button
+        type="button"
+        class="doc-link text-[var(--ink-2)] cursor-pointer"
+        data-pv="18446744073709551615"
+        data-pos="1000"
+      >
+        2<sup>64</sup>-1
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-1 mb-7">
+    <div class="relative h-[30px] flex items-center">
+      <div class="absolute inset-x-0 h-[6px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-[3px] overflow-hidden pointer-events-none">
+        <div data-pv-fill class="h-full bg-[var(--accent-bar)]" style="width: 53.2%"></div>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="1000"
+        value="532"
+        data-pv-slider
+        aria-label="Adjust integer value"
+        class="obvious-slider"
+      />
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <!-- OmniBuf Prefix-Varint Track -->
+    <div>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5">
+        <span class="text-sm font-medium text-[var(--ink)]">omnibuf</span>
+        <span data-pv-omni-meta class="text-xs text-accent tabular-nums">
+          4 bytes &middot; 1 read
+        </span>
+      </div>
+      <div class="overflow-x-auto pb-1">
+        <div data-pv-omni class="inline-block tabular-nums">
+          <div class="flex items-end">
+            <div class="inline-block">
+              <div
+                class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]"
+                aria-hidden="true"
+              ></div>
+              <div class="flex gap-[12px]">
+                <div class="w-[64px] shrink-0">
+                  <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">6c</div>
+                  <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+                    01101<span class="text-accent font-semibold">100</span>
+                  </div>
+                </div>
+                <div class="w-[64px] shrink-0">
+                  <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">5a</div>
+                  <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">01011010</div>
+                </div>
+                <div class="w-[64px] shrink-0">
+                  <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">62</div>
+                  <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">01100010</div>
+                </div>
+                <div class="w-[64px] shrink-0">
+                  <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">02</div>
+                  <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">00000010</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Protobuf LEB128 Track -->
+    <div>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5">
+        <span class="text-sm font-medium text-[var(--ink-2)]">protobuf (leb128)</span>
+        <span data-pv-leb-meta class="text-xs text-[var(--ink-3)] tabular-nums">
+          4 bytes &middot; 4 reads
+        </span>
+      </div>
+      <div class="overflow-x-auto pb-1">
+        <div data-pv-leb class="inline-flex items-start tabular-nums">
+          <div class="w-[64px] shrink-0">
+            <div
+              class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+              aria-hidden="true"
+            ></div>
+            <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">cd</div>
+            <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+              <span class="text-accent font-semibold">1</span>1001101
+            </div>
+          </div>
+          <div
+            class="w-[12px] shrink-0 flex items-center justify-center pt-[1px]"
+            aria-hidden="true"
+          >
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path
+                d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
+                stroke="var(--ink-3)"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </div>
+          <div class="w-[64px] shrink-0">
+            <div
+              class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+              aria-hidden="true"
+            ></div>
+            <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">96</div>
+            <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+              <span class="text-accent font-semibold">1</span>0010110
+            </div>
+          </div>
+          <div
+            class="w-[12px] shrink-0 flex items-center justify-center pt-[1px]"
+            aria-hidden="true"
+          >
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path
+                d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
+                stroke="var(--ink-3)"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </div>
+          <div class="w-[64px] shrink-0">
+            <div
+              class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+              aria-hidden="true"
+            ></div>
+            <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">b1</div>
+            <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+              <span class="text-accent font-semibold">1</span>0110001
+            </div>
+          </div>
+          <div
+            class="w-[12px] shrink-0 flex items-center justify-center pt-[1px]"
+            aria-hidden="true"
+          >
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path
+                d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
+                stroke="var(--ink-3)"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </div>
+          <div class="w-[64px] shrink-0">
+            <div
+              class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+              aria-hidden="true"
+            ></div>
+            <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">02</div>
+            <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+              <span class="text-accent font-semibold">0</span>0000010
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pv-widget]').forEach((root) => {
+    if (root.dataset.pvInit === 'true') return;
+    root.dataset.pvInit = 'true';
+
+    const slider = root.querySelector<HTMLInputElement>('[data-pv-slider]');
+    const fill = root.querySelector<HTMLElement>('[data-pv-fill]');
+    const valInput = root.querySelector<HTMLInputElement>('[data-pv-val]');
+    const omniEl = root.querySelector<HTMLElement>('[data-pv-omni]');
+    const omniMetaEl = root.querySelector<HTMLElement>('[data-pv-omni-meta]');
+    const lebEl = root.querySelector<HTMLElement>('[data-pv-leb]');
+    const lebMetaEl = root.querySelector<HTMLElement>('[data-pv-leb-meta]');
+    const presets = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pv]'));
+
+    if (!slider || !fill || !valInput || !omniEl || !omniMetaEl || !lebEl || !lebMetaEl) return;
+
+    const MAX_U64 = (1n << 64n) - 1n;
+
+    const stepArrowSvg =
+      '<div class="w-[12px] shrink-0 flex items-center justify-center pt-[1px]" aria-hidden="true">' +
+      '<svg width="10" height="8" viewBox="0 0 10 8" fill="none">' +
+      '<path d="M1 4H8.5M6 1.5L8.5 4L6 6.5" stroke="var(--ink-3)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>' +
+      '</svg></div>';
+
+    function encodePV(v: bigint): number[] {
+      if (v <= 127n) return [Number((v << 1n) | 1n)];
+      if (v <= 16383n) {
+        const u = (v << 2n) | 2n;
+        return [Number(u & 0xffn), Number((u >> 8n) & 0xffn)];
+      }
+      if (v <= 536870911n) {
+        const u = (v << 3n) | 4n;
+        return [0, 8, 16, 24].map((s) => Number((u >> BigInt(s)) & 0xffn));
+      }
+      const out = [0x00];
+      for (let i = 0; i < 8; i++) out.push(Number((v >> BigInt(i * 8)) & 0xffn));
+      return out;
+    }
+
+    function encodeLeb(n: bigint): number[] {
+      let v = n;
+      const out: number[] = [];
+      do {
+        let b = Number(v & 0x7fn);
+        v >>= 7n;
+        if (v > 0n) b |= 0x80;
+        out.push(b);
+      } while (v > 0n);
+      return out;
+    }
+
+    function pow2BigInt(exp: number, minVal: bigint, maxVal: bigint): bigint {
+      const whole = Math.floor(exp);
+      const frac = exp - whole;
+      const mantissa = BigInt(Math.round(Math.pow(2, frac) * 1024));
+      const v = (mantissa << BigInt(whole)) >> 10n;
+      if (v < minVal) return minVal;
+      if (v > maxVal) return maxVal;
+      return v;
+    }
+
+    function sliderToVal(pos: number): bigint {
+      if (pos <= 200) return BigInt(Math.round((pos / 200) * 127));
+      if (pos <= 400) {
+        if (pos === 400) return 16383n;
+        return pow2BigInt(7 + ((pos - 200) / 200) * 7, 128n, 16383n);
+      }
+      if (pos <= 640) {
+        if (pos === 401) return 16384n;
+        if (pos === 640) return 536870911n;
+        return pow2BigInt(14 + ((pos - 400) / 240) * 15, 16384n, 536870911n);
+      }
+      if (pos === 641) return 536870912n;
+      if (pos >= 1000) return MAX_U64;
+      return pow2BigInt(29 + ((pos - 640) / 360) * 35, 536870912n, MAX_U64);
+    }
+
+    function log2BigInt(v: bigint): number {
+      const bitLen = v.toString(2).length;
+      if (bitLen <= 52) return Math.log2(Number(v));
+      const shift = bitLen - 52;
+      return shift + Math.log2(Number(v >> BigInt(shift)));
+    }
+
+    function valToSlider(v: bigint): number {
+      if (v <= 0n) return 0;
+      if (v <= 127n) return Math.round((Number(v) / 127) * 200);
+      if (v <= 16383n) return Math.round(200 + ((Math.log2(Number(v)) - 7) / 7) * 200);
+      if (v <= 536870911n) return Math.round(400 + ((Math.log2(Number(v)) - 14) / 15) * 240);
+      if (v >= MAX_U64) return 1000;
+      return Math.min(1000, Math.max(641, Math.round(640 + ((log2BigInt(v) - 29) / 35) * 360)));
+    }
+
+    let currentVal = 5000013n;
+
+    function formatOmniBin(b: number, idx: number, total: number): string {
+      const bits = b.toString(2).padStart(8, '0');
+      if (idx !== 0) return bits;
+      if (total === 9) return `<span class="text-accent font-semibold">${bits}</span>`;
+      const prefixLen = total === 1 ? 1 : total === 2 ? 2 : 3;
+      const split = 8 - prefixLen;
+      return `${bits.slice(0, split)}<span class="text-accent font-semibold">${bits.slice(split)}</span>`;
+    }
+
+    function renderOmniByte(b: number, idx: number, total: number): string {
+      return (
+        '<div class="w-[64px] shrink-0">' +
+        `<div class="text-[15px] font-medium leading-tight text-[var(--ink)]">${b.toString(16).padStart(2, '0')}</div>` +
+        `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">${formatOmniBin(b, idx, total)}</div>` +
+        '</div>'
+      );
+    }
+
+    function syncInputText(val: bigint) {
+      const formatted = val.toLocaleString('en-US');
+      valInput!.value = formatted;
+      valInput!.style.width = `${Math.max(1, formatted.length)}ch`;
+    }
+
+    function renderPV(val: bigint, pos: number, syncInput = true) {
+      currentVal = val;
+      if (syncInput) syncInputText(val);
+      slider!.value = String(pos);
+      fill!.style.width = `${(pos / 10).toFixed(1)}%`;
+
+      presets.forEach((btn) => {
+        const rawPreset = btn.getAttribute('data-pv');
+        const isCurrent = rawPreset !== null && BigInt(rawPreset) === val;
+        btn.classList.toggle('text-accent', isCurrent);
+        btn.classList.toggle('text-[var(--ink-2)]', !isCurrent);
+      });
+
+      const bytes = encodePV(val);
+      const leb = encodeLeb(val);
+
+      if (bytes.length === 9) {
+        const markerHtml =
+          '<div class="w-[64px] shrink-0">' +
+          '<div class="text-[10px] leading-none text-accent mb-2">marker</div>' +
+          `<div class="text-[15px] font-medium leading-tight text-[var(--ink)]">${bytes[0].toString(16).padStart(2, '0')}</div>` +
+          `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">${formatOmniBin(bytes[0], 0, 9)}</div>` +
+          '</div>';
+        const payloadHtml = bytes
+          .slice(1)
+          .map((b, i) => renderOmniByte(b, i + 1, 9))
+          .join('');
+        omniEl!.innerHTML =
+          '<div class="flex items-end gap-[12px]">' +
+          markerHtml +
+          '<div class="inline-block">' +
+          '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]" aria-hidden="true"></div>' +
+          `<div class="flex gap-[12px]">${payloadHtml}</div>` +
+          '</div></div>';
+        omniMetaEl!.textContent = '9 bytes · 1 read';
+      } else {
+        const bytesHtml = bytes.map((b, i) => renderOmniByte(b, i, bytes.length)).join('');
+        omniEl!.innerHTML =
+          '<div class="flex items-end"><div class="inline-block">' +
+          '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]" aria-hidden="true"></div>' +
+          `<div class="flex gap-[12px]">${bytesHtml}</div>` +
+          '</div></div>';
+        omniMetaEl!.textContent = `${bytes.length} ${bytes.length === 1 ? 'byte' : 'bytes'} · 1 read`;
+      }
+
+      lebEl!.innerHTML = leb
+        .map((b, i) => {
+          const bits = b.toString(2).padStart(8, '0');
+          const cell =
+            '<div class="w-[64px] shrink-0">' +
+            '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]" aria-hidden="true"></div>' +
+            `<div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">${b.toString(16).padStart(2, '0')}</div>` +
+            `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]"><span class="text-accent font-semibold">${bits[0]}</span>${bits.slice(1)}</div>` +
+            '</div>';
+          return i < leb.length - 1 ? cell + stepArrowSvg : cell;
+        })
+        .join('');
+      lebMetaEl!.textContent = `${leb.length} ${leb.length === 1 ? 'byte' : 'bytes'} · ${leb.length} ${leb.length === 1 ? 'read' : 'reads'}`;
+    }
+
+    slider.addEventListener('input', () => {
+      const pos = Number(slider.value);
+      renderPV(sliderToVal(pos), pos);
+    });
+
+    valInput.addEventListener('input', () => {
+      valInput.style.width = `${Math.max(1, valInput.value.length)}ch`;
+      const digits = valInput.value.replace(/[,\s_]/g, '');
+      if (digits === '') {
+        renderPV(0n, 0, false);
+        return;
+      }
+      if (!/^\d+$/.test(digits)) return;
+      let parsed = BigInt(digits);
+      if (parsed > MAX_U64) parsed = MAX_U64;
+      renderPV(parsed, valToSlider(parsed), false);
+    });
+
+    valInput.addEventListener('blur', () => {
+      syncInputText(currentVal);
+    });
+
+    valInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        syncInputText(currentVal);
+        valInput.blur();
+      }
+    });
+
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rawPreset = btn.getAttribute('data-pv');
+        if (!rawPreset) return;
+        renderPV(BigInt(rawPreset), Number(btn.getAttribute('data-pos')));
+      });
+    });
+  });
+</script>

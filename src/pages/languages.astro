@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
 import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languages';
@@ -18,11 +19,11 @@ import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languag
         languages &amp; <span class="text-accent">game engines</span>
       </h1>
       <p class="text-base text-[var(--ink-2)] leading-[1.7] max-w-[64ch]">
-        all {languages.length} runtimes implement the same{' '}
+        All {languages.length} runtimes implement the same{' '}
         <a href="/spec/v1" class="doc-link">
           v1 wire format
         </a>{' '}
-        and run against the shared <code>conformance-runner</code> suite. encode a packet in Go,
+        and run against the shared <code>conformance-runner</code> suite. Encode a packet in Go,
         Rust, or Unity and any other runtime decodes it the exact same way.
       </p>
     </section>
@@ -33,7 +34,7 @@ import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languag
           languages ({languageRuntimes.length})
         </h2>
         <p class="text-sm text-[var(--ink-3)] leading-[1.68]">
-          first-party codecs, native struct annotations, and <code>buf</code> code generation.
+          First-party codecs, native struct annotations, and <code>buf</code> code generation.
         </p>
       </div>
 
@@ -70,7 +71,7 @@ import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languag
           game engines ({gameEngineRuntimes.length})
         </h2>
         <p class="text-sm text-[var(--ink-3)] leading-[1.68]">
-          zero-alloc gameplay networking, save-file inspection, and native engine bindings.
+          Zero-alloc gameplay networking, save-file inspection, and native engine bindings.
         </p>
       </div>
 
@@ -100,6 +101,33 @@ import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languag
         ))}
       </div>
     </section>
+
+    <PageCrosslinks
+      embedded
+      links={[
+        {
+          href: '/benchmarks',
+          label: 'runtime benchmarks',
+          description: 'Compare encode, decode, and wire-splicing speeds across all 20 runtimes.',
+          accent: true,
+        },
+        {
+          href: '/compare',
+          label: 'compare formats',
+          description: 'OmniBuf vs Protobuf, FlatBuffers, Cap’n Proto, Avro, and JSON.',
+        },
+        {
+          href: '/how-it-works',
+          label: 'how it works',
+          description: 'Packet anatomy, 4-bit wire types, Prefix-Varints, and Field #0.',
+        },
+        {
+          href: '/tooling',
+          label: 'inspection & tooling',
+          description: 'CLI, VS Code, Neovim, browser DevTools, Wireshark, and mitmproxy.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

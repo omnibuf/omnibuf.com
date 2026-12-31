@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
+import PageCrosslinks from '../../components/PageCrosslinks.astro';
 import Footer from '../../components/Footer.astro';
 
 const tryIn30SecondsSnippet = `curl -fsSLO https://omnibuf.com/sample.pcapng
@@ -383,6 +384,33 @@ const wiresharkInstallOptions = [
         </figure>
       </div>
     </section>
+
+    <PageCrosslinks
+      narrow
+      links={[
+        {
+          href: '/tooling/devtools',
+          label: 'browser devtools',
+          description: 'Inspect browser OmniBuf requests with no proxy or TLS cert setup.',
+          accent: true,
+        },
+        {
+          href: '/tooling/cli',
+          label: 'omnibuf cli',
+          description: 'Decode raw .obuf files and pipe JSON straight back to wire bytes.',
+        },
+        {
+          href: '/tooling/editors',
+          label: 'editor plugins',
+          description: 'Inspect and edit .obuf files in VS Code, Neovim, and Vim.',
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Normative wire framing, tags, wire types, and Field #0.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

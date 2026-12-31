@@ -4,6 +4,7 @@ import BenchmarkLapTrack from '../components/BenchmarkLapTrack.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
 import Navbar from '../components/Navbar.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
 import { benchmarkCategories, languageBenchmarkList, type BenchmarkRow } from '../data/benchmarks';
 import { languages, type LanguageKey } from '../data/languages';
 import Layout from '../layouts/Layout.astro';
@@ -997,6 +998,32 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
         </div>
       </div>
     </section>
+
+    <PageCrosslinks
+      links={[
+        {
+          href: '/compare',
+          label: 'compare formats',
+          description: 'Feature and size tradeoffs against Protobuf, FlatBuffers, and JSON.',
+          accent: true,
+        },
+        {
+          href: '/how-it-works',
+          label: 'how it works',
+          description: 'Why Prefix-Varints and optimistic size framing run so fast.',
+        },
+        {
+          href: '/languages',
+          label: 'all 20 runtimes',
+          description: 'Install guides, buf plugins, and APIs for every language and engine.',
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Byte-level encoding rules and cross-language conformance.',
+        },
+      ]}
+    />
   </main>
 
   <Footer />

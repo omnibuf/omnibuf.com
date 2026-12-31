@@ -30,6 +30,9 @@ function getBreadcrumbTrail(page: PageKey): Crumb[] {
   if (page === 'how-it-works') {
     return [home, { name: 'How It Works', href: '/how-it-works' }];
   }
+  if (page === 'compare') {
+    return [home, { name: 'Compare', href: '/compare' }];
+  }
   if (page === benchmarksNavPage.key) {
     return [home, { name: benchmarksNavPage.label, href: benchmarksNavPage.href }];
   }

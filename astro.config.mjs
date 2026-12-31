@@ -232,12 +232,7 @@ function checkInternalLinksAndAnchors() {
                   entry.isFile() &&
                   entry.name.endsWith('.astro') &&
                   entry.name !== '404.astro' &&
-                  !(
-                    prefix === '' &&
-                    (entry.name === 'cli.astro' ||
-                      entry.name === 'spec.astro' ||
-                      entry.name === 'compare.astro')
-                  )
+                  !(prefix === '' && (entry.name === 'cli.astro' || entry.name === 'spec.astro'))
                 ) {
                   if (entry.name === 'index.astro') {
                     routes.push(prefix || '/');
@@ -340,7 +335,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname.replace(/\.html$/, '').replace(/\/+$/, '');
-        return pathname !== '/cli' && pathname !== '/spec' && pathname !== '/compare';
+        return pathname !== '/cli' && pathname !== '/spec';
       },
       serialize: (item) => ({
         ...item,

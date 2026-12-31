@@ -3,10 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import Capabilities from '../components/Capabilities.astro';
-import Comparisons from '../components/Comparisons.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
 import LanguageStrip from '../components/LanguageStrip.astro';
 import Footer from '../components/Footer.astro';
-import { formatProfiles, opponentKeys } from '../data/benchmarks';
 
 interface WireTypeRow {
   ids: string;
@@ -18,52 +17,55 @@ interface WireTypeRow {
 const wireTypeRows: WireTypeRow[] = [
   {
     ids: '0, 1',
-    title: 'Dynamic Ints',
+    title: 'Varints',
     protoTypes: 'uint32, uint64, int32, int64, sint32, sint64, enum',
-    onTheWire: '[Value: Prefix-Varint] (0 = unsigned, 1 = ZigZag)',
+    onTheWire: 'A 1-, 2-, 4-, or 9-byte variable-length integer.',
   },
   {
     ids: '2, 3',
     title: 'Booleans',
     protoTypes: 'bool',
-    onTheWire: '0 bytes (2 = false, 3 = true in tag)',
+    onTheWire: 'True or false is encoded directly in the tag with no extra bytes.',
   },
   {
     ids: '4..9',
     title: 'Fixed Numbers',
     protoTypes: 'fixed32/64, sfixed32/64, float, double',
-    onTheWire: '4B or 8B little-endian (uint, sint, IEEE-754)',
+    onTheWire: 'Four or eight raw little-endian bytes.',
   },
   {
     ids: '10..12',
     title: 'Length-Prefixed',
     protoTypes: 'string, bytes, message',
-    onTheWire: '[ByteLen][UTF-8 | Bytes | SubMsg]',
+    onTheWire: 'A byte length followed by UTF-8 text, raw bytes, or nested fields.',
   },
   {
     ids: '13',
     title: 'Arrays',
     protoTypes: 'repeated T',
-    onTheWire: '[ByteLen][ElemType: 1B][Count][Elem_0..N]',
+    onTheWire:
+      'A header declaring the element type, item count, and byte length, followed by packed elements.',
   },
   {
     ids: '14',
     title: 'Maps',
     protoTypes: 'map<K, V>',
-    onTheWire: '[ByteLen][KeyType: 1B][ValType: 1B][Count][K_0, V_0..]',
+    onTheWire:
+      'A header declaring the key and value types, entry count, and byte length, followed by key/value pairs.',
   },
   {
     ids: '15',
     title: 'Extended',
-    protoTypes: 'extensions',
-    onTheWire: '[ByteLen][ExtType: 1B][Payload]',
+    protoTypes: 'future types',
+    onTheWire:
+      'A length-prefixed slot reserved for future wire types so older readers can skip them safely.',
   },
 ];
 ---
 
 <Layout
-  title="How OmniBuf Works & Format Comparisons | OmniBuf"
-  description="How OmniBuf works on the wire (Prefix-Varints, 4-bit wire types, Field #0) and how it compares to Protobuf, FlatBuffers, Cap'n Proto, and JSON."
+  title="How OmniBuf Works: Wire Format & Prefix-Varints"
+  description="How OmniBuf works on the wire: 4-bit wire types, Prefix-Varints, optimistic size framing, Field #0 naming metadata, and zero-decode field lookup."
 >
   <Navbar currentPage="how-it-works" />
 
@@ -74,8 +76,8 @@ const wireTypeRows: WireTypeRow[] = [
         how omnibuf <span class="text-accent">works on the wire</span>
       </h1>
       <p class="mt-4 max-w-[65ch] text-base text-[var(--ink-2)] leading-[1.7]">
-        an omnibuf message is a flat stream of <code>[Tag][Value]</code> fields, straight on the
-        wire. no magic header, no footer, no offset table out front.
+        An OmniBuf message is a flat stream of <code>[Tag][Value]</code> fields, straight on the
+        wire. No magic header, no footer, no offset table out front.
       </p>
 
       <nav aria-label="Page sections" class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
@@ -85,7 +87,7 @@ const wireTypeRows: WireTypeRow[] = [
         <a href="#wire-types" class="doc-link">
           16 wire types
         </a>
-        <a href="#comparisons" class="doc-link-accent">
+        <a href="/compare" class="doc-link-accent">
           format comparisons &rarr;
         </a>
         <a href="/spec/v1" class="doc-link text-[var(--ink-2)]">
@@ -102,8 +104,8 @@ const wireTypeRows: WireTypeRow[] = [
             anatomy of a packet
           </h2>
           <p class="text-[15px] text-[var(--ink-2)] leading-[1.7]">
-            fields sit back-to-back as <code>[Tag][Value]</code> pairs. an empty message is 0 bytes,
-            and concatenating two buffers merges them just like Protobuf. every tag is a
+            Fields sit back-to-back as <code>[Tag][Value]</code> pairs. An empty message is 0 bytes,
+            and concatenating two buffers merges them just like Protobuf. Every tag is a
             Prefix-Varint packing the field number in the upper bits and a{' '}
             <strong>4-bit wire type (0..15)</strong> at the bottom:
           </p>
@@ -118,10 +120,10 @@ const wireTypeRows: WireTypeRow[] = [
             </div>
           </div>
           <p class="text-[15px] text-[var(--ink-2)] leading-[1.7]">
-            those bottom 4 bits tell a reader both what the value is and how many bytes to read.
-            booleans need 0 payload bytes because <code>2</code> is false and <code>3</code> is
-            true. scalars use either a 1/2/4/9-byte Prefix-Varint or a fixed 4- or 8-byte word.
-            everything variable-length (strings, bytes, sub-messages, arrays, and maps) leads with a{' '}
+            Those bottom 4 bits tell a reader both what the value is and how many bytes to read.
+            Booleans need 0 payload bytes because <code>2</code> is false and <code>3</code> is
+            true. Scalars use either a 1/2/4/9-byte Prefix-Varint or a fixed 4- or 8-byte word.
+            Everything variable-length (strings, bytes, sub-messages, arrays, and maps) leads with a{' '}
             <code>ByteLen</code> Prefix-Varint.
           </p>
         </div>
@@ -257,35 +259,32 @@ const wireTypeRows: WireTypeRow[] = [
     <HowItWorks />
     <Capabilities />
 
-    <!-- Combined Format Comparisons Section -->
-    <section class="pt-12 pb-4 px-4 sm:px-6 max-w-6xl mx-auto border-t border-[var(--hairline)]">
-      <div class="max-w-3xl space-y-3">
-        <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--ink)]">
-          how omnibuf <span class="text-accent">compares to other formats</span>
-        </h2>
-        <p class="text-[15px] text-[var(--ink-2)] leading-[1.7]">
-          every format here makes a real tradeoff. wire size stays identical across all 20 runtimes,
-          while encode and decode speed depend on the language. full charts and methodology live on{' '}
-          <a href="/benchmarks" class="doc-link">
-            benchmarks
-          </a>
-          .
-        </p>
-      </div>
+    <PageCrosslinks
+      links={[
+        {
+          href: '/compare',
+          label: 'compare formats',
+          description: 'Tradeoffs against Protobuf, FlatBuffers, Cap’n Proto, Avro, and JSON.',
+          accent: true,
+        },
+        {
+          href: '/spec/v1',
+          label: 'wire specification v1',
+          description: 'Exact bit layouts, container headers, Field #0, and rejection rules.',
+        },
+        {
+          href: '/benchmarks',
+          label: 'runtime benchmarks',
+          description: 'Measured encode, decode, partial-read, and wire-splicing speeds.',
+        },
+        {
+          href: '/tooling/cli',
+          label: 'cli inspection',
+          description: 'Decode raw .obuf packets to JSON with no schema file.',
+        },
+      ]}
+    />
 
-      <nav aria-label="Format comparisons" class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
-        {opponentKeys.map((oppKey) => {
-          const opp = formatProfiles[oppKey];
-          return (
-            <a href={`#compare-${oppKey}`} class="doc-link">
-              {opp.name.toLowerCase()}
-            </a>
-          );
-        })}
-      </nav>
-    </section>
-
-    <Comparisons />
     <LanguageStrip currentPage="how-it-works" />
   </main>
 
