@@ -219,6 +219,10 @@ mark.ob-stamp::before {
   filter: url(#ob-stamp);
 }
 
+mark.ob-stamp-acid::before {
+  background: var(--code-str);
+}
+
 @layer components {
   /* Open ink-sheet containers (dissolve heavy rounded SaaS boxes across subpages) */
   .os-window,

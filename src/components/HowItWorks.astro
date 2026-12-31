@@ -126,7 +126,7 @@ const nodeSchemaCode = `message Node {
     >
       <div class="lg:col-span-6 space-y-3 min-w-0">
         <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
-          Encode in one pass with 2-byte length slots
+          Optimistic size framing
         </h3>
         <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch]">
           Protobuf requires canonical minimal varints: lengths under 128 have to use 1 byte, and
