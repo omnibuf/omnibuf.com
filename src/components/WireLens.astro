@@ -146,7 +146,8 @@ const lines: FieldLine[] = [
               <span class="text-accent" aria-hidden="true">
                 &#9656;
               </span>{' '}
-              move cursor over both packets to inspect
+              <span class="wl-hint-hover">move cursor over both packets to inspect</span>
+              <span class="wl-hint-touch">tap either packet to inspect</span>
             </span>
 
             <label class="f0-toggle relative z-20" data-lens-interactive>
@@ -281,7 +282,9 @@ const lines: FieldLine[] = [
           <div class="min-w-0">
             <div class="invisible flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-5 text-sm">
               <span>
-                <span aria-hidden="true">&#9656;</span> move cursor over both packets to inspect
+                <span aria-hidden="true">&#9656;</span>{' '}
+                <span class="wl-hint-hover">move cursor over both packets to inspect</span>
+                <span class="wl-hint-touch">tap either packet to inspect</span>
               </span>
               <span class="f0-toggle">
                 <span class="f0-switch"></span>
@@ -477,6 +480,7 @@ const lines: FieldLine[] = [
     }
 
     function updateFromPointer(e: PointerEvent) {
+      if (e.pointerType === 'touch') return;
       if (isOverInteractive(e.target)) {
         stage!.classList.remove('wl-active');
         stage!.classList.add('wl-paused');
@@ -489,12 +493,34 @@ const lines: FieldLine[] = [
       applyPx(e.clientX - sRect.left, e.clientY - sRect.top, e.clientX, e.clientY);
     }
 
+    // On touch devices, never block native vertical scroll; move lens smoothly only on clean taps
+    let touchTap: { id: number; x: number; y: number } | null = null;
+
     stage.addEventListener('pointerenter', updateFromPointer);
     stage.addEventListener('pointermove', updateFromPointer);
     stage.addEventListener('pointerdown', (e) => {
-      if (!isOverInteractive(e.target)) updateFromPointer(e);
+      if (isOverInteractive(e.target)) return;
+      if (e.pointerType === 'touch') {
+        touchTap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        return;
+      }
+      updateFromPointer(e);
     });
-    stage.addEventListener('pointerleave', () => {
+    stage.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'touch' || !touchTap || touchTap.id !== e.pointerId) return;
+      const moved = Math.hypot(e.clientX - touchTap.x, e.clientY - touchTap.y);
+      touchTap = null;
+      if (moved >= 10 || isOverInteractive(e.target)) return;
+      hasUserMoved = true;
+      stage.classList.remove('wl-active', 'wl-paused');
+      const sRect = stage.getBoundingClientRect();
+      applyPx(e.clientX - sRect.left, e.clientY - sRect.top, e.clientX, e.clientY);
+    });
+    stage.addEventListener('pointercancel', () => {
+      touchTap = null;
+    });
+    stage.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
       stage.classList.remove('wl-active', 'wl-paused');
     });
 

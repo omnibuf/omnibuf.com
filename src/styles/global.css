@@ -1384,13 +1384,31 @@ a[data-spec-h3][data-active='true'] {
   --ly: 58%;
   position: relative;
   user-select: none;
-  cursor: none;
-  touch-action: none;
   background: var(--ground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wl-stage {
+    cursor: none;
+  }
 }
 
 .wl-stage.wl-paused {
   cursor: auto;
+}
+
+.wl-hint-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .wl-hint-hover {
+    display: none;
+  }
+
+  .wl-hint-touch {
+    display: inline;
+  }
 }
 
 @media (max-width: 639px) {
