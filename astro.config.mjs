@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import sitemap from '@astrojs/sitemap';
@@ -166,6 +166,31 @@ function checkInternalLinksAndAnchors() {
       'astro:server:setup': ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
           const url = req.url?.split('?')[0];
+          if (url === '/SKILL.md' || url === '/skill.md') {
+            res.statusCode = 301;
+            res.setHeader('Location', '/skills/omnibuf/SKILL.md');
+            res.end();
+            return;
+          }
+          if (url?.startsWith('/skills/')) {
+            const skillsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'skills');
+            const relSkillPath = url.slice('/skills/'.length);
+            const candidatePath = path.resolve(skillsRoot, relSkillPath);
+            if (candidatePath.startsWith(skillsRoot + path.sep)) {
+              try {
+                const info = await stat(candidatePath);
+                if (info.isFile()) {
+                  const body = await readFile(candidatePath, 'utf8');
+                  res.statusCode = 200;
+                  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+                  res.end(body);
+                  return;
+                }
+              } catch {
+                // Fall through to Astro 404
+              }
+            }
+          }
           if (url === '/search-index.json') {
             try {
               const addr = server.httpServer?.address();
@@ -241,6 +266,10 @@ function checkInternalLinksAndAnchors() {
       },
       'astro:build:done': async ({ dir, logger }) => {
         const distDir = fileURLToPath(dir);
+        const skillsSrcDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skills');
+        const skillsDestDir = path.join(distDir, 'skills');
+        await cp(skillsSrcDir, skillsDestDir, { recursive: true });
+        logger.info('Copied skills/ into dist/skills/.');
 
         async function collectHtmlFiles(currentDir) {
           const entries = await readdir(currentDir, { withFileTypes: true });

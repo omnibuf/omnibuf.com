@@ -6,6 +6,8 @@
 /compare/ /how-it-works 301
 /tools /tooling 301
 /tools/ /tooling 301
+/SKILL.md /skills/omnibuf/SKILL.md 301
+/skill.md /skills/omnibuf/SKILL.md 301
 
 # Redirect naive Markdown link-scraper paths that capture trailing ")." or ")"
 /go). /go 301

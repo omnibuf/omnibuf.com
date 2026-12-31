@@ -620,3 +620,60 @@ test('multi-option install sections split each option into its own copyable bloc
     }
   }
 });
+
+test('llms.txt and published Agent Skill files exist, stay in sync, and have valid links', () => {
+  const llmsPath = resolve(rootDir, 'dist/llms.txt');
+  assert.equal(existsSync(llmsPath), true, 'dist/llms.txt must exist after build');
+  const llmsTxt = readFileSync(llmsPath, 'utf8');
+  assert.match(llmsTxt, /^# OmniBuf\n/);
+  assert.match(llmsTxt, /https:\/\/omnibuf\.com\/skills\/omnibuf\/SKILL\.md/);
+  assert.match(llmsTxt, /https:\/\/omnibuf\.com\/skills\/omnibuf\/references\/wire-v1\.md/);
+  assert.match(llmsTxt, /https:\/\/omnibuf\.com\/skills\/omnibuf\/references\/runtimes\.md/);
+  assert.doesNotMatch(llmsTxt, /—|&mdash;/);
+  assert.doesNotMatch(llmsTxt, /paying for|paying the price|pay the cost/i);
+
+  // Every same-origin URL in llms.txt must resolve to a real HTML page or static asset in dist/
+  const sameOriginUrls = [...llmsTxt.matchAll(/https:\/\/omnibuf\.com([^\s)]*)/g)].map((m) => m[1]);
+  assert.ok(
+    sameOriginUrls.length >= 30,
+    'llms.txt should link to core docs, skill, tooling, and all 20 runtimes',
+  );
+  for (const pathname of sameOriginUrls) {
+    const clean = pathname || '/';
+    const candidates =
+      clean === '/'
+        ? [resolve(rootDir, 'dist/index.html')]
+        : [
+            resolve(rootDir, 'dist', clean.slice(1)),
+            resolve(rootDir, 'dist', `${clean.slice(1)}.html`),
+          ];
+    assert.ok(
+      candidates.some((p) => existsSync(p)),
+      `llms.txt target "https://omnibuf.com${clean}" must exist in dist/`,
+    );
+  }
+
+  const skillRelFiles = [
+    'skills/omnibuf/SKILL.md',
+    'skills/omnibuf/references/wire-v1.md',
+    'skills/omnibuf/references/runtimes.md',
+  ];
+  for (const rel of skillRelFiles) {
+    const srcContent = readRepoFile(rel);
+    const distPath = resolve(rootDir, 'dist', rel);
+    assert.equal(existsSync(distPath), true, `dist/${rel} must be published during build`);
+    const distContent = readFileSync(distPath, 'utf8');
+    assert.equal(distContent, srcContent, `dist/${rel} must match canonical ${rel}`);
+    assert.doesNotMatch(srcContent, /—|&mdash;/, `${rel} must not contain em-dashes`);
+    assert.doesNotMatch(
+      srcContent,
+      /paying for|paying the price|pay the cost/i,
+      `${rel} must not contain banned copy phrases`,
+    );
+  }
+
+  const skillMd = readRepoFile('skills/omnibuf/SKILL.md');
+  assert.match(skillMd, /^---\nname: omnibuf\ndescription:/);
+  assert.match(skillMd, /\[references\/wire-v1\.md\]\(references\/wire-v1\.md\)/);
+  assert.match(skillMd, /\[references\/runtimes\.md\]\(references\/runtimes\.md\)/);
+});
