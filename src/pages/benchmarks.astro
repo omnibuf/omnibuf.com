@@ -105,28 +105,28 @@ const crossLangDefs: CrossLangBenchDef[] = [
     shortLabel: 'Full Decode',
     title: 'Full Message Decode Speed',
     summary:
-      'Decodes PeerUpdate and reads all 11 fields into a checksum. Forces lazy decoders to unpack every field just like eager struct decoders.',
+      'Decodes a full message and touches every field so lazy decoders do the same work as eager struct decoders.',
   },
   {
     slug: 'encode',
     shortLabel: 'Full Encode',
     title: 'Full Message Encode Speed',
     summary:
-      'Serializes the 11-field PeerUpdate struct into wire bytes. Tests single-pass 2-byte length slots and Prefix-Varint writes against two-pass size walks and JSON.',
+      'Serializes a full message into wire bytes. Tests single-pass 2-byte length slots and Prefix-Varint writes against two-pass size walks and JSON.',
   },
   {
     slug: 'nested-read',
     shortLabel: 'Nested Read',
     title: 'Read a Single Nested Field',
     summary:
-      'Extracts location.city straight from raw wire bytes. Length-prefixed containers let OmniBuf jump past earlier fields and skip a full packet decode.',
+      'Extracts a single nested field without parsing the entire message. Length-prefixed containers let OmniBuf jump past earlier fields directly to the target.',
   },
   {
     slug: 'splice',
     shortLabel: 'Field Splice',
     title: 'Selective Single-Field Mutation',
     summary:
-      'Checks location.city, bumps the 64-bit sequence counter, and emits updated bytes. Tests Opaque in-place field splicing against a full decode and re-encode cycle.',
+      'Reads one nested field, bumps a 64-bit counter, and emits updated bytes. Tests Opaque in-place field splicing against a full decode and re-encode cycle.',
   },
   {
     slug: 'large-embed',
@@ -140,7 +140,7 @@ const crossLangDefs: CrossLangBenchDef[] = [
     shortLabel: 'Growth',
     title: 'Embedded Message Growth',
     summary:
-      'Grows a nested sub-message past 16 KiB ahead of 32 trailing neighbors. Verifies linear O(N) re-framing as container lengths cross from 2 bytes to 4 bytes.',
+      'Grows a nested sub-message past 16 KiB ahead of trailing repeated fields. Verifies linear O(N) re-framing as container lengths cross from 2 bytes to 4 bytes.',
   },
 ];
 
@@ -233,7 +233,7 @@ const methodologyBenchmarks = [
     title: 'Full Message Decode Speed',
     slug: 'decode',
     description:
-      'Decodes PeerUpdate into a reused struct and reads all 11 fields into a checksum the compiler cannot optimize away. That forces lazy decoders (like FlatBuffers or C upb) to unpack every field just like eager structs, isolating Prefix-Varint loads and packed arrays against LEB128 byte loops and JSON parsers.',
+      'Decodes the message into a reused struct and reads every field so the compiler cannot optimize the work away. That forces lazy decoders (like FlatBuffers or C upb) to unpack every field just like eager structs, isolating Prefix-Varint loads and packed arrays against LEB128 byte loops and JSON parsers.',
   },
   {
     title: 'Full Message Encode Speed',
@@ -285,9 +285,10 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             Runtime <span class="text-accent">benchmarks</span>
           </h1>
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
-            All {languageBenchmarkList.length} runtimes run the same 11-field{' '}
-            <code>PeerUpdate</code> suite on an Apple M1 Pro against Protobuf, JSON, and native
-            serializers. Pick a workload to compare across languages, or drill into one ecosystem.
+            These benchmarks put OmniBuf to the test against equivalent Protobuf, JSON, and other
+            serializers. This should make it clear that OmniBuf is{' '}
+            <em class="italic text-[var(--ink)] font-medium">unreasonably fast</em> across all
+            runtimes.
           </p>
         </div>
         <div class="flex flex-wrap gap-2 text-sm">
@@ -305,12 +306,12 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
     <section
       id="results"
       data-benchmark-explorer
-      class="scroll-mt-14 pb-12 sm:pb-16 px-4 sm:px-6 max-w-6xl mx-auto"
+      class="scroll-mt-4 pb-12 sm:pb-16 px-4 sm:px-6 max-w-6xl mx-auto"
     >
       <!-- Open Sticky Explorer Controls (sticks until after #results) -->
       <div
         data-explorer-bar
-        class="md:sticky md:top-14 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-0 mb-8 bg-[var(--bg-paper)]"
+        class="md:sticky md:top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2.5 pb-0 mb-8 bg-[var(--bg-paper)]"
       >
         <div class="border-b border-ink/15 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <!-- Mode Switcher -->
@@ -961,8 +962,8 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             <p class="md:col-span-9 text-sm sm:text-base text-ink/85 leading-relaxed max-w-[58ch]">
               Lazy formats like FlatBuffers or C <code>upb</code> only unpack a field when your code
               touches it, which makes naive decode benchmarks look artificially fast. Every
-              full-decode test here reads all 11 fields and folds them into a checksum the compiler
-              can&apos;t optimize out. Lazy and eager decoders do the exact same work.
+              full-decode test here reads every field into a live sink value so the compiler
+              can&apos;t optimize it away. Lazy and eager decoders do the exact same work.
             </p>
           </div>
           <div class="py-4 grid md:grid-cols-12 gap-2 md:gap-8 items-baseline">

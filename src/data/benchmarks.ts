@@ -1767,7 +1767,7 @@ export const bloodBenchmarkCategories: BenchmarkCategory[] = [
     unit: 'ns',
     maxVal: 1500,
     methodology:
-      'Decodes raw wire bytes into a Blood PeerUpdate struct and accumulates every field into a live checksum across OmniBuf, pkg/proto, and std.json.',
+      'Decodes raw wire bytes into a Blood PeerUpdate struct and reads every field across OmniBuf, pkg/proto, and std.json.',
     rows: [
       {
         name: 'OmniBuf (Blood)',
