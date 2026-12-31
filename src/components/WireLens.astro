@@ -111,17 +111,14 @@ const lines: FieldLine[] = [
           <h2 class="text-base font-medium text-[var(--ink)]">no schema needed</h2>
           <div class="grid">
             <p class="col-start-1 row-start-1 text-base text-[var(--ink-2)] leading-[1.7]">
-              Even <code>protoscope</code> has to guess on a Protobuf packet. A varint{' '}
-              <code>3</code> could be <code>+3</code> or <code>-2</code>, a 4-byte word could be a
-              float or an integer, and strings, bytes, arrays, and sub-messages all share one wire
-              type.
+              In Protobuf, <code>3</code> could be <code>+3</code> or <code>-2</code>, and strings,
+              bytes, arrays, and messages share one wire type.
             </p>
             <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]" aria-hidden="true">
               <span class="font-medium">
-                Without the <code>.proto</code> file, you can silently read the wrong numbers.
+                Without the <code>.proto</code> file, you&apos;re guessing.
               </span>{' '}
-              Good luck guessing whether <code>3</code> means <code>+3</code> or <code>-2</code>, or
-              whether a blob is text, raw bytes, or a nested message.
+              Numbers can silently decode into the wrong value.
             </p>
           </div>
           <p class="text-base text-[var(--ink-2)] leading-[1.7]">
@@ -262,17 +259,14 @@ const lines: FieldLine[] = [
             <h2 class="text-base font-medium text-[var(--ink)]">no schema needed</h2>
             <div class="grid">
               <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]">
-                Even <code>protoscope</code> has to guess on a Protobuf packet. A varint{' '}
-                <code>3</code> could be <code>+3</code> or <code>-2</code>, a 4-byte word could be a
-                float or an integer, and strings, bytes, arrays, and sub-messages all share one wire
-                type.
+                In Protobuf, <code>3</code> could be <code>+3</code> or <code>-2</code>, and
+                strings, bytes, arrays, and messages share one wire type.
               </p>
               <p class="col-start-1 row-start-1 text-base text-[var(--ink-2)] leading-[1.7]">
                 <span class="text-accent font-medium">
-                  Without the <code>.proto</code> file, you can silently read the wrong numbers.
+                  Without the <code>.proto</code> file, you&apos;re guessing.
                 </span>{' '}
-                Good luck guessing whether <code>3</code> means <code>+3</code> or <code>-2</code>,
-                or whether a blob is text, raw bytes, or a nested message.
+                Numbers can silently decode into the wrong value.
               </p>
             </div>
             <p class="text-base text-[var(--ink-2)] leading-[1.7]">
