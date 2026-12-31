@@ -134,7 +134,7 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
   <!-- 2. NO SCHEMA NEEDED (OPTICAL MAGNIFYING GLASS) -->
   <WireLens />
 
-  <!-- 3. PREFIX-VARINTS (ADJUSTABLE SCRUBBER) -->
+  <!-- 3. PREFIX-VARINTS (BINARY & HEX COMPARISON) -->
   <article
     id="prefix-varints"
     class="scroll-mt-12 pb-16 sm:pb-28 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
@@ -143,24 +143,23 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
     <div class="space-y-3.5 min-w-0">
       <h2 class="text-base font-medium text-[var(--ink)]">prefix-varints</h2>
       <p class="text-base text-[var(--ink-2)] leading-[1.7]">
-        the first byte reveals the exact byte width up front so CPUs decode integers in one
-        instruction instead of looping byte by byte.
+        byte 0 encodes the total width up front, so the CPU loads the whole integer in one read.
+        Protobuf LEB128 checks a continuation bit on every byte, one at a time.
       </p>
       <p class="text-base text-[var(--ink-3)] leading-[1.7]">
-        drag the slider across byte-width boundaries to compare against LEB128.
+        drag the slider or pick a value to compare the bytes.
       </p>
     </div>
 
     <div class="min-w-0">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-3">
         <span class="text-base">
           value ={' '}
-          <mark class="ob-stamp" data-pv-val>
-            300
+          <mark class="ob-stamp tabular-nums" data-pv-val>
+            5,000,013
           </mark>
         </span>
         <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-[var(--ink-3)]">
-          <span>jump:</span>
           <button
             type="button"
             class="doc-link text-[var(--ink-2)] cursor-pointer"
@@ -181,9 +180,17 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
             type="button"
             class="doc-link text-[var(--ink-2)] cursor-pointer"
             data-pv="16384"
-            data-pos="505"
+            data-pos="500"
           >
             16,384
+          </button>
+          <button
+            type="button"
+            class="doc-link text-accent cursor-pointer"
+            data-pv="5000013"
+            data-pos="534"
+          >
+            5M
           </button>
           <button
             type="button"
@@ -196,65 +203,161 @@ const initialWorst = initialSuite.decode[initialSuite.decode.length - 1];
         </div>
       </div>
 
-      <div class="mt-2 mb-7">
-        <div class="relative h-[34px] flex items-center">
+      <div class="mt-1 mb-7">
+        <div class="relative h-[30px] flex items-center">
           <div class="absolute inset-x-0 h-[6px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-[3px] overflow-hidden pointer-events-none">
-            <div data-pv-fill class="h-full bg-[var(--accent-bar)]" style="width: 25.6%"></div>
+            <div data-pv-fill class="h-full bg-[var(--accent-bar)]" style="width: 53.4%"></div>
           </div>
           <input
             type="range"
             min="0"
             max="1000"
-            value="256"
+            value="534"
             data-pv-slider
             aria-label="Adjust integer value"
             class="obvious-slider"
           />
         </div>
-        <div
-          data-pv-ticks
-          class="grid grid-cols-[25%_25%_28%_22%] text-[13px] text-[var(--ink-3)] mt-1 select-none"
-        >
-          <span data-tier="1" class="border-l border-[var(--border-strong)] pl-1.5">
-            1B (&le;127)
-          </span>
-          <span
-            data-tier="2"
-            class="border-l border-[var(--accent)] pl-1.5 text-accent font-medium"
-          >
-            2B (&le;16k)
-          </span>
-          <span data-tier="4" class="border-l border-[var(--border-strong)] pl-1.5">
-            4B (&le;536M)
-          </span>
-          <span data-tier="9" class="border-l border-[var(--border-strong)] pl-1.5">
-            9B (&gt;536M)
-          </span>
-        </div>
       </div>
 
-      <div class="grid grid-cols-[100px_minmax(0,1fr)] gap-x-5 gap-y-2.5 items-baseline">
-        <span class="text-sm text-[var(--ink-3)]">omnibuf</span>
-        <div data-pv-bytes class="flex flex-wrap gap-x-3.5 gap-y-1 tabular-nums">
-          <span class="inline-flex flex-col">
-            <span class="text-accent font-medium">b2</span>
-            <span class="text-[13px] text-[var(--ink-3)]">10110010</span>
-          </span>
-          <span class="inline-flex flex-col">
-            <span class="text-[var(--ink)] font-medium">04</span>
-            <span class="text-[13px] text-[var(--ink-3)]">00000100</span>
-          </span>
+      <div class="space-y-6">
+        <!-- OmniBuf Prefix-Varint Track -->
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5">
+            <span class="text-sm font-medium text-[var(--ink)]">omnibuf</span>
+            <span data-pv-omni-meta class="text-xs text-accent tabular-nums">
+              4 bytes &middot; 1 read
+            </span>
+          </div>
+          <div class="overflow-x-auto pb-1">
+            <div data-pv-omni class="inline-block tabular-nums">
+              <div class="flex items-end">
+                <div class="inline-block">
+                  <div
+                    class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex gap-[14px]">
+                    <div class="w-[68px] shrink-0">
+                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">6c</div>
+                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+                        01101<span class="text-accent font-semibold">100</span>
+                      </div>
+                    </div>
+                    <div class="w-[68px] shrink-0">
+                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">5a</div>
+                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">01011010</div>
+                    </div>
+                    <div class="w-[68px] shrink-0">
+                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">62</div>
+                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">01100010</div>
+                    </div>
+                    <div class="w-[68px] shrink-0">
+                      <div class="text-[15px] font-medium leading-tight text-[var(--ink)]">02</div>
+                      <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">00000010</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <span class="text-sm text-[var(--ink-3)]">decode</span>
-        <span data-pv-width class="text-[var(--ink)]">
-          2 bytes &middot; single load (1 trailing zero)
-        </span>
-
-        <span class="text-sm text-[var(--ink-3)]">leb128</span>
-        <span data-pv-leb class="text-[var(--ink-2)]">
-          ac 02 (2 loop steps)
-        </span>
+        <!-- Protobuf LEB128 Track -->
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5">
+            <span class="text-sm font-medium text-[var(--ink-2)]">protobuf (leb128)</span>
+            <span data-pv-leb-meta class="text-xs text-[var(--ink-3)] tabular-nums">
+              4 bytes &middot; 4 reads
+            </span>
+          </div>
+          <div class="overflow-x-auto pb-1">
+            <div data-pv-leb class="inline-flex items-start tabular-nums">
+              <div class="w-[68px] shrink-0">
+                <div
+                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+                  aria-hidden="true"
+                ></div>
+                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">cd</div>
+                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+                  <span class="text-accent font-semibold">1</span>1001101
+                </div>
+              </div>
+              <div
+                class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]"
+                aria-hidden="true"
+              >
+                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                  <path
+                    d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
+                    stroke="var(--ink-3)"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+              </div>
+              <div class="w-[68px] shrink-0">
+                <div
+                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+                  aria-hidden="true"
+                ></div>
+                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">96</div>
+                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+                  <span class="text-accent font-semibold">1</span>0010110
+                </div>
+              </div>
+              <div
+                class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]"
+                aria-hidden="true"
+              >
+                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                  <path
+                    d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
+                    stroke="var(--ink-3)"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+              </div>
+              <div class="w-[68px] shrink-0">
+                <div
+                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+                  aria-hidden="true"
+                ></div>
+                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">b1</div>
+                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+                  <span class="text-accent font-semibold">1</span>0110001
+                </div>
+              </div>
+              <div
+                class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]"
+                aria-hidden="true"
+              >
+                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                  <path
+                    d="M1 4H8.5M6 1.5L8.5 4L6 6.5"
+                    stroke="var(--ink-3)"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+              </div>
+              <div class="w-[68px] shrink-0">
+                <div
+                  class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]"
+                  aria-hidden="true"
+                ></div>
+                <div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">02</div>
+                <div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">
+                  <span class="text-accent font-semibold">0</span>0000010
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </article>
@@ -579,18 +682,24 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
     });
   });
 
-  // 2. Prefix-Varint Scrubber
+  // 2. Prefix-Varint Comparison
   document.querySelectorAll<HTMLElement>('[data-pv-widget]').forEach((root) => {
     const slider = root.querySelector<HTMLInputElement>('[data-pv-slider]');
     const fill = root.querySelector<HTMLElement>('[data-pv-fill]');
     const valEl = root.querySelector<HTMLElement>('[data-pv-val]');
-    const bytesEl = root.querySelector<HTMLElement>('[data-pv-bytes]');
-    const widthEl = root.querySelector<HTMLElement>('[data-pv-width]');
+    const omniEl = root.querySelector<HTMLElement>('[data-pv-omni]');
+    const omniMetaEl = root.querySelector<HTMLElement>('[data-pv-omni-meta]');
     const lebEl = root.querySelector<HTMLElement>('[data-pv-leb]');
-    const ticks = Array.from(root.querySelectorAll<HTMLElement>('[data-pv-ticks] [data-tier]'));
+    const lebMetaEl = root.querySelector<HTMLElement>('[data-pv-leb-meta]');
     const presets = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pv]'));
 
-    if (!slider || !fill || !valEl || !bytesEl || !widthEl || !lebEl) return;
+    if (!slider || !fill || !valEl || !omniEl || !omniMetaEl || !lebEl || !lebMetaEl) return;
+
+    const stepArrowSvg =
+      '<div class="w-[14px] shrink-0 flex items-center justify-center pt-[1px]" aria-hidden="true">' +
+      '<svg width="10" height="8" viewBox="0 0 10 8" fill="none">' +
+      '<path d="M1 4H8.5M6 1.5L8.5 4L6 6.5" stroke="var(--ink-3)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>' +
+      '</svg></div>';
 
     function encodePV(n: number): number[] {
       const v = BigInt(n);
@@ -628,37 +737,80 @@ pkt = view.MarshalAppend(<span class="text-[var(--ink-2)]">nil</span>)</code></p
       return Math.round(536870912 + ((pos - 780) / 220) * 500000000);
     }
 
+    function formatOmniBin(b: number, idx: number, total: number): string {
+      const bits = b.toString(2).padStart(8, '0');
+      if (idx !== 0) return bits;
+      if (total === 9) return `<span class="text-accent font-semibold">${bits}</span>`;
+      const prefixLen = total === 1 ? 1 : total === 2 ? 2 : 3;
+      const split = 8 - prefixLen;
+      return `${bits.slice(0, split)}<span class="text-accent font-semibold">${bits.slice(split)}</span>`;
+    }
+
+    function renderOmniByte(b: number, idx: number, total: number): string {
+      return (
+        '<div class="w-[68px] shrink-0">' +
+        `<div class="text-[15px] font-medium leading-tight text-[var(--ink)]">${b.toString(16).padStart(2, '0')}</div>` +
+        `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">${formatOmniBin(b, idx, total)}</div>` +
+        '</div>'
+      );
+    }
+
     function renderPV(val: number, pos: number) {
       valEl!.textContent = val.toLocaleString('en-US');
       slider!.value = String(pos);
       fill!.style.width = `${(pos / 10).toFixed(1)}%`;
+
+      presets.forEach((btn) => {
+        const isCurrent = Number(btn.getAttribute('data-pv')) === val;
+        btn.classList.toggle('text-accent', isCurrent);
+        btn.classList.toggle('text-[var(--ink-2)]', !isCurrent);
+      });
+
       const bytes = encodePV(val);
       const leb = encodeLeb(val);
-      ticks.forEach((t) => {
-        const active = Number(t.getAttribute('data-tier')) === bytes.length;
-        t.classList.toggle('text-accent', active);
-        t.classList.toggle('font-medium', active);
-        t.classList.toggle('border-[var(--accent)]', active);
-        t.classList.toggle('border-[var(--border-strong)]', !active);
-      });
-      bytesEl!.innerHTML = bytes
-        .map(
-          (b, i) => `
-          <span class="inline-flex flex-col">
-            <span class="${i === 0 ? 'text-accent' : 'text-[var(--ink)]'} font-medium">${b.toString(16).padStart(2, '0')}</span>
-            <span class="text-[13px] text-[var(--ink-3)]">${b.toString(2).padStart(8, '0')}</span>
-          </span>`,
-        )
+
+      if (bytes.length === 9) {
+        const markerHtml =
+          '<div class="w-[68px] shrink-0">' +
+          '<div class="text-[10px] leading-none text-accent mb-2">marker</div>' +
+          `<div class="text-[15px] font-medium leading-tight text-[var(--ink)]">${bytes[0].toString(16).padStart(2, '0')}</div>` +
+          `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]">${formatOmniBin(bytes[0], 0, 9)}</div>` +
+          '</div>';
+        const payloadHtml = bytes
+          .slice(1)
+          .map((b, i) => renderOmniByte(b, i + 1, 9))
+          .join('');
+        omniEl!.innerHTML =
+          '<div class="flex items-end gap-[14px]">' +
+          markerHtml +
+          '<div class="inline-block">' +
+          '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]" aria-hidden="true"></div>' +
+          `<div class="flex gap-[14px]">${payloadHtml}</div>` +
+          '</div></div>';
+        omniMetaEl!.textContent = '9 bytes · 1 read';
+      } else {
+        const bytesHtml = bytes.map((b, i) => renderOmniByte(b, i, bytes.length)).join('');
+        omniEl!.innerHTML =
+          '<div class="flex items-end"><div class="inline-block">' +
+          '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--accent)] rounded-t-[1px]" aria-hidden="true"></div>' +
+          `<div class="flex gap-[14px]">${bytesHtml}</div>` +
+          '</div></div>';
+        omniMetaEl!.textContent = `${bytes.length} ${bytes.length === 1 ? 'byte' : 'bytes'} · 1 read`;
+      }
+
+      lebEl!.innerHTML = leb
+        .map((b, i) => {
+          const bits = b.toString(2).padStart(8, '0');
+          const cell =
+            '<div class="w-[68px] shrink-0">' +
+            '<div class="h-[7px] mb-2 border-t-[1.5px] border-x-[1.5px] border-[var(--border-strong)] rounded-t-[1px]" aria-hidden="true"></div>' +
+            `<div class="text-[15px] font-medium leading-tight text-[var(--ink-2)]">${b.toString(16).padStart(2, '0')}</div>` +
+            `<div class="text-[12px] leading-tight mt-1 text-[var(--ink-3)]"><span class="text-accent font-semibold">${bits[0]}</span>${bits.slice(1)}</div>` +
+            '</div>';
+          return i < leb.length - 1 ? cell + stepArrowSvg : cell;
+        })
         .join('');
-      widthEl!.textContent =
-        bytes.length === 1
-          ? '1 byte · single load (0 trailing zeros)'
-          : bytes.length === 2
-            ? '2 bytes · single load (1 trailing zero)'
-            : bytes.length === 4
-              ? '4 bytes · single load (2 trailing zeros)'
-              : '9 bytes · single 64-bit load (0x00 marker)';
-      lebEl!.textContent = `${leb.map((b) => b.toString(16).padStart(2, '0')).join(' ')} (${leb.length} loop step${leb.length === 1 ? '' : 's'})`;
+      lebMetaEl!.textContent = `${leb.length} ${leb.length === 1 ? 'byte' : 'bytes'} · ${leb.length} ${leb.length === 1 ? 'read' : 'reads'}`;
     }
 
     slider.addEventListener('input', () => {
