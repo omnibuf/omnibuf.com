@@ -8,7 +8,7 @@
   --color-paper: #f7f5ef;
   --color-cream: #efece4;
   --color-ink: #141311;
-  --color-acid: #d9c7a3;
+  --color-acid: #d4ff33;
   --color-orange: #ff4f18;
   --color-cobalt: #1e40af;
   --color-mint: #10b981;
@@ -37,13 +37,19 @@
     --accent-ink: #ffffff;
     --accent-soft: rgba(194, 48, 0, 0.09);
     --accent-border: rgba(194, 48, 0, 0.38);
+    --acid: #3f6b00;
+    --acid-bar: #5b8f00;
+    --acid-fill: #d4ff33;
+    --acid-ink: #11100e;
+    --acid-soft: rgba(91, 143, 0, 0.11);
+    --acid-border: rgba(91, 143, 0, 0.42);
     --bench-track: #e6e1d6;
     --bench-track-elevated: #dad4c7;
     --bar-dim: #9e988b;
     --code-bg: #efece4;
     --code-panel-bg: #151412;
     --code-surface: #e7e3da;
-    --code-str: #166534;
+    --code-str: #3f6b00;
     --radar-grid: #cfc9bc;
     --radar-axis: #bab4a6;
     --radar-opp: #0369a1;
@@ -82,13 +88,19 @@
     --accent-ink: #0a0a0a;
     --accent-soft: rgba(255, 79, 24, 0.12);
     --accent-border: rgba(255, 79, 24, 0.42);
+    --acid: #d4ff33;
+    --acid-bar: #d4ff33;
+    --acid-fill: #d4ff33;
+    --acid-ink: #0a0a0a;
+    --acid-soft: rgba(212, 255, 51, 0.12);
+    --acid-border: rgba(212, 255, 51, 0.42);
     --bench-track: #1b1a18;
     --bench-track-elevated: #272522;
     --bar-dim: #5c5850;
     --code-bg: #0e0d0c;
     --code-panel-bg: #0e0d0c;
     --code-surface: #151412;
-    --code-str: #d9c7a3;
+    --code-str: #d4ff33;
     --radar-grid: #2c2925;
     --radar-axis: #383530;
     --radar-opp: #38bdf8;
@@ -179,8 +191,12 @@
 
 .ob-mark-square {
   display: inline-block;
-  background: var(--accent-bar);
+  background: var(--acid-bar);
   filter: url(#ob-stamp);
+}
+
+.text-acid {
+  color: var(--acid);
 }
 
 mark.ob-stamp {
@@ -491,6 +507,9 @@ mark.ob-stamp::before {
   .spec-prose .spec-anchor[data-copied='true'] {
     font-size: 0.72rem;
     padding: 0.15rem 0.45rem;
+    color: var(--acid);
+    background-color: var(--acid-soft);
+    border-color: var(--acid-border);
   }
 
   .spec-prose p {
@@ -740,11 +759,11 @@ html.dark pre.astro-code span[style*='#e1e4e8'],
 }
 
 .bg-ink .text-acid {
-  color: #d9c7a3;
+  color: #d4ff33;
 }
 
 .bg-ink .text-acid\/85 {
-  color: rgba(217, 199, 163, 0.85);
+  color: rgba(212, 255, 51, 0.85);
 }
 
 .bg-ink .text-paper {
@@ -844,7 +863,7 @@ html.dark .bg-acid\/15,
 html.dark .bg-acid\/25,
 html.dark .bg-acid\/30,
 html.dark .bg-acid\/45 {
-  background-color: rgba(255, 79, 24, 0.12) !important;
+  background-color: rgba(212, 255, 51, 0.14) !important;
 }
 
 /* Text Ink Ladder */

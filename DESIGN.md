@@ -9,7 +9,7 @@ colors:
   muted-ink: '#949087'
   dim-ink: '#635F58'
   signal-orange: '#FF4F18'
-  warm-sand: '#D9C7A3'
+  acid-green: '#D4FF33'
 typography:
   wordmark:
     fontFamily: 'Anton, Impact, Arial Narrow Bold, sans-serif'
@@ -40,7 +40,7 @@ OmniBuf's visual identity puts everything onto one dark matte carbon sheet (`#0A
 
 - Single matte carbon ground (`#0A0A0A`), subtle `#11100F` lift only for dropdowns/dialogs/active lens reveals, and `#23211E` hairlines.
 - Condensed `Anton` poster wordmark (`OMNIBUF`) paired with `IBM Plex Mono` (`15px`) across headings, prose, navigation, tables, and code.
-- Hierarchy driven by ink luminance (`#F2EFE9`, `#949087`, `#635F58`), whitespace, and Signal Orange (`#FF4F18`) highlights.
+- Hierarchy driven by ink luminance (`#F2EFE9`, `#949087`, `#635F58`), whitespace, Signal Orange (`#FF4F18`) for interactive controls, links, wire metadata, and OmniBuf benchmark bars, and Acid Green (`#D4FF33` on dark / `#3F6B00` on light) strictly for the favicon/wordmark square, decoded values and code strings, and patched/copied confirmation states.
 - Quiet un-sticky single-row top navigation with icon-backed dropdowns for `20 runtimes` and `tooling`, plus a one-line colophon footer.
 - All links clearly underlined (`#4D4942` -> `#FF4F18` on hover), with no inline `<code>` pill boxes.
 
