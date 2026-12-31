@@ -115,8 +115,10 @@ const lines: FieldLine[] = [
               strings, bytes, arrays, and sub-messages share one wire type.
             </p>
             <p class="col-start-1 row-start-1 invisible text-base leading-[1.7]" aria-hidden="true">
-              without the .proto file, those bytes are basically unreadable. good luck guessing
-              whether a payload is text, raw bytes, or a nested message.
+              <span class="font-medium">
+                without the <code>.proto</code> file, those bytes are basically unreadable.
+              </span>{' '}
+              good luck guessing whether a payload is text, raw bytes, or a nested message.
             </p>
           </div>
           <p class="text-base text-[var(--ink-2)] leading-[1.7]">
@@ -171,43 +173,49 @@ const lines: FieldLine[] = [
             aria-label="Side-by-side raw wire inspector: Protobuf on the left remains ambiguous without a .proto schema while OmniBuf on the right decodes directly into typed fields under the magnifying glass."
           >
             <!-- Left Base: Protobuf Raw Hex -->
-            <div data-proto-box class="px-1.5 pb-2">
-              <div class="flex items-baseline justify-between pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
-                <span class="text-[var(--ink-2)]">protobuf</span>
-                <span class="text-sm text-[var(--ink-3)]">packet.pb &middot; 13 B</span>
+            <div data-proto-box class="px-1.5 pb-2 min-w-0">
+              <div class="flex items-baseline justify-between gap-2 pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
+                <span class="text-[var(--ink-2)] whitespace-nowrap shrink-0">protobuf</span>
+                <span class="text-sm text-[var(--ink-3)] whitespace-nowrap truncate">
+                  packet.pb &middot; 13 B
+                </span>
               </div>
-              <div class="space-y-2.5 text-[14px] leading-[1.55]">
+              <div class="space-y-2.5 text-[14px] leading-[22px]">
                 {lines.map((line) => (
-                  <div class="grid grid-cols-[2.2ch_minmax(0,1fr)] gap-x-3">
+                  <div class="grid grid-cols-[2.2ch_minmax(0,1fr)] gap-x-3 h-[22px] items-center">
                     <span class="text-[var(--ink-3)] tabular-nums">{line.pbOff}</span>
-                    <span class="tracking-[0.06em] text-[var(--ink-2)]">{line.hexProto}</span>
+                    <span class="tracking-[0.06em] text-[var(--ink-2)] whitespace-nowrap truncate">
+                      {line.hexProto}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
             <!-- Right Base: OmniBuf Raw Hex -->
-            <div data-omni-box class="px-1.5 pb-2">
-              <div class="flex items-baseline justify-between pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
-                <span class="text-accent">omnibuf</span>
-                <span data-omni-file class="text-sm text-[var(--ink-3)]">
+            <div data-omni-box class="px-1.5 pb-2 min-w-0">
+              <div class="flex items-baseline justify-between gap-2 pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
+                <span class="text-accent whitespace-nowrap shrink-0">omnibuf</span>
+                <span data-omni-file class="text-sm text-[var(--ink-3)] whitespace-nowrap truncate">
                   packet-field0.obuf &middot; 50 B
                 </span>
               </div>
               <div
                 data-f0-row
-                class="space-y-2 text-[14px] leading-[1.55] pb-3 mb-3 border-b border-dashed border-[var(--hairline)]"
+                class="space-y-2 text-[14px] leading-[22px] pb-3 mb-3 border-b border-dashed border-[var(--hairline)]"
               >
                 {field0Lines.map((row) => (
-                  <div class="grid grid-cols-[2.2ch_minmax(0,1fr)] gap-x-3">
+                  <div class="grid grid-cols-[2.2ch_minmax(0,1fr)] gap-x-3 h-[22px] items-center">
                     <span class="text-[var(--ink-3)] tabular-nums">{row.off}</span>
-                    <span class="tracking-[0.04em] text-accent whitespace-nowrap">{row.hex}</span>
+                    <span class="tracking-[0.04em] text-accent whitespace-nowrap truncate">
+                      {row.hex}
+                    </span>
                   </div>
                 ))}
               </div>
-              <div class="space-y-2.5 text-[14px] leading-[1.55]">
+              <div class="space-y-2.5 text-[14px] leading-[22px]">
                 {lines.map((line) => (
-                  <div class="grid grid-cols-[2.2ch_minmax(0,1fr)] gap-x-3">
+                  <div class="grid grid-cols-[2.2ch_minmax(0,1fr)] gap-x-3 h-[22px] items-center">
                     <span
                       class="text-[var(--ink-3)] tabular-nums"
                       data-ob-off
@@ -216,7 +224,9 @@ const lines: FieldLine[] = [
                     >
                       {line.obOffF0}
                     </span>
-                    <span class="tracking-[0.06em] text-[var(--ink-2)]">{line.hexOmni}</span>
+                    <span class="tracking-[0.06em] text-[var(--ink-2)] whitespace-nowrap truncate">
+                      {line.hexOmni}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -254,23 +264,29 @@ const lines: FieldLine[] = [
 
           <div class="min-w-0">
             <div class="invisible flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-5 text-sm">
-              <span>spacer</span>
+              <span>
+                <span aria-hidden="true">&#9656;</span> move cursor over both packets to inspect
+              </span>
               <span class="f0-toggle">
                 <span class="f0-switch"></span>
-                <span>field #0 names (50 B)</span>
+                <span>
+                  field #0 names (<span data-f0-bytes>50 B</span>)
+                </span>
               </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <!-- Left Reveal: Protobuf stays foggy / ambiguous -->
-              <div class="wl-proto-reveal px-1.5 pb-2">
-                <div class="flex items-baseline justify-between pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
-                  <span class="text-[var(--ink-2)]">protobuf</span>
-                  <span class="text-sm text-[var(--ink-3)]">opaque &middot; no .proto</span>
+              <div class="wl-proto-reveal px-1.5 pb-2 min-w-0">
+                <div class="flex items-baseline justify-between gap-2 pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
+                  <span class="text-[var(--ink-2)] whitespace-nowrap shrink-0">protobuf</span>
+                  <span class="text-sm text-[var(--ink-3)] whitespace-nowrap truncate">
+                    opaque &middot; no .proto
+                  </span>
                 </div>
-                <div class="space-y-2.5 text-[14px] leading-[1.55] text-[var(--ink-3)]">
+                <div class="space-y-2.5 text-[14px] leading-[22px] text-[var(--ink-3)]">
                   {lines.map((line) => (
-                    <div class="grid grid-cols-[2.4ch_minmax(0,1fr)_auto] gap-x-2 items-baseline">
+                    <div class="grid grid-cols-[2.4ch_minmax(0,1fr)_auto] gap-x-2 h-[22px] items-center">
                       <span>{line.protoNum}</span>
                       <span class="truncate">
                         <span class="text-[var(--ink-2)] font-medium">{line.protoRaw}</span>{' '}
@@ -283,31 +299,31 @@ const lines: FieldLine[] = [
               </div>
 
               <!-- Right Reveal: OmniBuf crystallizes into exact typed data -->
-              <div class="wl-omni-reveal px-1.5 pb-2">
-                <div class="flex items-baseline justify-between pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
-                  <span class="text-accent">omnibuf</span>
-                  <span data-omni-status class="text-sm text-acid">
+              <div class="wl-omni-reveal px-1.5 pb-2 min-w-0">
+                <div class="flex items-baseline justify-between gap-2 pb-2.5 mb-3.5 border-b border-[var(--hairline)]">
+                  <span class="text-accent whitespace-nowrap shrink-0">omnibuf</span>
+                  <span data-omni-status class="text-sm text-acid whitespace-nowrap truncate">
                     field #0 &middot; decoded
                   </span>
                 </div>
                 <div
                   data-f0-row
-                  class="space-y-2 text-[14px] leading-[1.55] pb-3 mb-3 border-b border-dashed border-[var(--hairline)]"
+                  class="space-y-2 text-[14px] leading-[22px] pb-3 mb-3 border-b border-dashed border-[var(--hairline)]"
                 >
                   {field0Lines.map((row) => (
-                    <div class="grid grid-cols-[8.5ch_minmax(0,1fr)_auto] gap-x-2 items-baseline">
+                    <div class="grid grid-cols-[8.5ch_minmax(0,1fr)_auto] gap-x-2 h-[22px] items-center">
                       <span class="text-accent font-semibold">{row.key}</span>
                       <span class="text-[var(--ink)] font-medium truncate">{row.val}</span>
                       <span class="text-[13px] text-[var(--ink-3)]">{row.meta}</span>
                     </div>
                   ))}
                 </div>
-                <div class="space-y-2.5 text-[14px] leading-[1.55]">
+                <div class="space-y-2.5 text-[14px] leading-[22px]">
                   {lines.map((line) => (
-                    <div>
+                    <div class="h-[22px]">
                       <div
                         data-view-field0
-                        class="grid grid-cols-[8.5ch_minmax(0,1fr)_auto] gap-x-2 items-baseline"
+                        class="grid grid-cols-[8.5ch_minmax(0,1fr)_auto] gap-x-2 h-[22px] items-center"
                       >
                         <span class="text-accent font-semibold truncate">{line.field0Key}:</span>
                         <span class="text-acid font-semibold truncate">{line.omniVal}</span>
@@ -315,7 +331,7 @@ const lines: FieldLine[] = [
                       </div>
                       <div
                         data-view-compact
-                        class="hidden grid-cols-[9.5ch_minmax(0,1fr)_auto] gap-x-2 items-baseline"
+                        class="hidden grid-cols-[9.5ch_minmax(0,1fr)_auto] gap-x-2 h-[22px] items-center"
                       >
                         <span class="text-[var(--ink-2)] truncate">{line.omniKey}:</span>
                         <span class="text-acid font-semibold truncate">{line.omniVal}</span>
@@ -361,7 +377,7 @@ const lines: FieldLine[] = [
     const protoBox = root.querySelector<HTMLElement>('[data-proto-box]');
     const omniBox = root.querySelector<HTMLElement>('[data-omni-box]');
     const field0Toggle = root.querySelector<HTMLInputElement>('[data-field0-toggle]');
-    const f0BytesEl = root.querySelector<HTMLElement>('[data-f0-bytes]');
+    const f0BytesEls = Array.from(root.querySelectorAll<HTMLElement>('[data-f0-bytes]'));
     const f0Rows = Array.from(root.querySelectorAll<HTMLElement>('[data-f0-row]'));
     const obOffEls = Array.from(root.querySelectorAll<HTMLElement>('[data-ob-off]'));
     const field0Views = Array.from(root.querySelectorAll<HTMLElement>('[data-view-field0]'));
@@ -391,7 +407,9 @@ const lines: FieldLine[] = [
       });
       if (cliField0) cliField0.classList.toggle('hidden', !withField0);
       if (cliCompact) cliCompact.classList.toggle('hidden', withField0);
-      if (f0BytesEl) f0BytesEl.textContent = withField0 ? '50 B' : '15 B';
+      f0BytesEls.forEach((el) => {
+        el.textContent = withField0 ? '50 B' : '15 B';
+      });
       if (omniFileEl) {
         omniFileEl.textContent = withField0 ? 'packet-field0.obuf · 50 B' : 'packet.obuf · 15 B';
       }
@@ -400,13 +418,16 @@ const lines: FieldLine[] = [
       }
     }
 
-    if (field0Toggle) {
-      field0Toggle.addEventListener('change', () => setField0(field0Toggle.checked));
-    }
-
     let hasUserMoved = false;
     let lastX = 0;
     let lastY = 0;
+
+    if (field0Toggle) {
+      field0Toggle.addEventListener('change', () => {
+        setField0(field0Toggle.checked);
+        if (!hasUserMoved) window.requestAnimationFrame(parkAtRest);
+      });
+    }
 
     function applyPx(x: number, y: number, clientX?: number, clientY?: number) {
       const sRect = stage!.getBoundingClientRect();
@@ -472,5 +493,8 @@ const lines: FieldLine[] = [
 
     setField0(true);
     window.requestAnimationFrame(parkAtRest);
+    document.fonts?.ready.then(() => {
+      if (!hasUserMoved) parkAtRest();
+    });
   });
 </script>
