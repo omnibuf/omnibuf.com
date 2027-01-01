@@ -221,10 +221,9 @@ const crossLangPanels = crossLangDefs.map((def) => {
   const barPct = (v: number) => {
     if (v <= 0) return MIN_BAR_PCT.toFixed(1);
     const norm = (Math.log10(v) - logMin) / logSpan;
-    return Math.max(
-      MIN_BAR_PCT,
-      Math.min(100, MIN_BAR_PCT + norm * (100 - MIN_BAR_PCT)),
-    ).toFixed(1);
+    return Math.max(MIN_BAR_PCT, Math.min(100, MIN_BAR_PCT + norm * (100 - MIN_BAR_PCT))).toFixed(
+      1,
+    );
   };
 
   const rows = rawEntries.map((entry, idx) => {
