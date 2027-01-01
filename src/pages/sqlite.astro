@@ -47,24 +47,29 @@ const sqliteFunctions = [
     desc: 'Checks wire framing, UTF-8 strings, nesting depth (<= 32), and Field #0. Never throws on corrupt blobs.',
   },
   {
-    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes',
+    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes(blob, path[, schema])',
     ret: 'SQL scalar',
-    desc: 'Hops past earlier length-prefixed fields to extract a nested value by dot path (9.3 or location.city) or variadic integer args.',
+    desc: 'Hops past earlier length-prefixed fields to extract a nested value by dot path (9.3 or location.city), variadic integer args, or an optional external Field #0 schema BLOB.',
   },
   {
-    fn: 'omnibuf_get_submsg(blob, path)',
+    fn: 'omnibuf_get_submsg(blob, path[, schema])',
     ret: 'BLOB',
     desc: 'Returns a nested WireSubMsg slice straight from wire bytes with zero inner decoding.',
   },
   {
-    fn: 'omnibuf_wire_type(blob, path)',
+    fn: 'omnibuf_wire_type(blob, path[, schema])',
     ret: 'TEXT',
     desc: 'Returns the canonical wire type (uint, sint, string, array, map, submsg) or NULL.',
   },
   {
-    fn: 'omnibuf_to_json(blob) / omnibuf_from_json(json[, field0])',
+    fn: 'omnibuf_to_json(blob[, schema]) / omnibuf_from_json(json[, field0])',
     ret: 'TEXT / BLOB',
-    desc: 'Converts between JSON objects and OmniBuf v1 wire blobs (Field #0 enabled by default).',
+    desc: 'Converts between JSON objects and OmniBuf v1 wire blobs, with optional external Field #0 schema support.',
+  },
+  {
+    fn: 'omnibuf_extract_schema / _strip_schema / _attach_schema',
+    ret: 'BLOB',
+    desc: 'Splits Field #0 metadata out into a separate schemas table (saving disk space) and re-attaches it when exporting standalone packets.',
   },
   {
     fn: 'omnibuf_splice_{uint,int,float,text,bytes,bool,clear}',

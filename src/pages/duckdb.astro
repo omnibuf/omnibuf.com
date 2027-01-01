@@ -41,29 +41,34 @@ const duckdbFunctions = [
     desc: 'Reads raw single-packet or 4-byte length-framed .obuf files with projection pushdown.',
   },
   {
-    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes',
+    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes(blob, path[, schema])',
     ret: 'DuckDB scalar',
-    desc: 'Vectorized zero-decode extraction across 2,048-row DataChunk batches using numeric or Field #0 paths.',
+    desc: 'Vectorized zero-decode extraction across 2,048-row DataChunk batches using field IDs, inline Field #0, or a separate schema column.',
   },
   {
-    fn: 'omnibuf_get_array_int / _array_text',
+    fn: 'omnibuf_get_array_int / _array_text(blob, path[, schema])',
     ret: 'BIGINT[] / VARCHAR[]',
     desc: 'Unpacks packed WireArray fields straight into native DuckDB LIST vectors.',
   },
   {
-    fn: 'omnibuf_get_submsg(blob, path)',
+    fn: 'omnibuf_get_submsg(blob, path[, schema])',
     ret: 'BLOB',
     desc: 'Slices out nested WireSubMsg bytes with zero inner field decoding.',
   },
   {
-    fn: 'omnibuf_valid(blob) / omnibuf_wire_type(blob, path)',
+    fn: 'omnibuf_valid(blob) / omnibuf_wire_type(blob, path[, schema])',
     ret: 'BOOLEAN / VARCHAR',
     desc: 'Validates v1 wire structure, UTF-8, and depth (<= 32), or inspects a path wire type.',
   },
   {
-    fn: 'omnibuf_to_json(blob) / omnibuf_from_json(json[, field0])',
+    fn: 'omnibuf_to_json(blob[, schema]) / omnibuf_from_json(json[, field0])',
     ret: 'VARCHAR / BLOB',
-    desc: 'Blind JSON conversion using Field #0 names when present, or field_<N> keys otherwise.',
+    desc: 'Blind JSON conversion using inline or external Field #0 names, or field_<N> keys otherwise.',
+  },
+  {
+    fn: 'omnibuf_extract_schema / _strip_schema / _attach_schema',
+    ret: 'BLOB',
+    desc: 'Splits Field #0 into its own BLOB column so DuckDB dictionary-compresses 1M identical schemas into ~0.3 MB, and re-attaches on export.',
   },
   {
     fn: 'omnibuf_splice_{uint,int,float,text,bool,clear}',
@@ -87,7 +92,7 @@ const faqItems = [
   },
   {
     id: 'duckdb-faq-protoduck',
-    question: 'Why is OmniBuf over 300x faster than protoduck on nested queries?',
+    question: 'Why is OmniBuf over 400x faster than protoduck on nested queries?',
     paragraphs: [
       'Protobuf messages need a full schema decode to reach a nested field, and <code>protoduck</code> converts rows through descriptor reflection into nested structs. OmniBuf containers carry their byte length up front, so DuckDB&apos;s vectorized callback skips each earlier field in O(1) without descending into unread containers and copies the target string straight into the output vector.',
     ],
@@ -131,7 +136,7 @@ const faqJsonLd = {
             Vectorized C++20 extension built on DuckDB&apos;s stable C Extension API (
             <code>C_STRUCT</code> v1.2.0). Scan raw or length-framed <code>.obuf</code> files with{' '}
             <code>read_omnibuf</code>, unpack packed arrays straight into native DuckDB{' '}
-            <code>LIST</code>s, and filter 1M rows in 28 ms with no schema registration.
+            <code>LIST</code>s, and filter 1M rows in 24 ms with no schema registration.
           </p>
 
           <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">

@@ -54,19 +54,24 @@ const pgFunctions = [
     desc: 'jsonb-style path operators backed by zero-decode header hopping over numeric or Field #0 paths.',
   },
   {
-    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes / _submsg',
+    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes / _submsg(payload, path[, schema])',
     ret: 'SQL scalar / omnibuf',
-    desc: 'IMMUTABLE STRICT PARALLEL SAFE extractors for expression indexes and parallel seq scans.',
+    desc: 'IMMUTABLE PARALLEL SAFE extractors supporting expression indexes, parallel scans, and optional external Field #0 schema bytea.',
   },
   {
-    fn: 'omnibuf_valid(bytea) / omnibuf_wire_type(payload, path)',
+    fn: 'omnibuf_valid(bytea) / omnibuf_wire_type(payload, path[, schema])',
     ret: 'boolean / text',
     desc: 'Checks v1 structural framing, UTF-8, and depth (<= 32), or returns a field wire type.',
   },
   {
-    fn: 'omnibuf_to_json(payload) / omnibuf_from_json(jsonb[, field0])',
+    fn: 'omnibuf_to_json(payload[, schema]) / omnibuf_from_json(jsonb[, field0])',
     ret: 'jsonb / omnibuf',
-    desc: 'Converts between jsonb and OmniBuf v1 wire bytes (Field #0 enabled by default).',
+    desc: 'Converts between jsonb and OmniBuf v1 wire bytes, with optional external Field #0 schema support.',
+  },
+  {
+    fn: 'omnibuf_extract_schema / _strip_schema / _attach_schema',
+    ret: 'bytea / omnibuf',
+    desc: 'Splits Field #0 metadata into a normalized schemas table to keep row storage compact, and re-attaches it on export.',
   },
   {
     fn: 'omnibuf_splice_{uint,int,float,text,bytes,bool,clear}',
