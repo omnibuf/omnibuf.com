@@ -257,18 +257,19 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         rows: [
           {
             name: 'OmniBuf by field ID',
-            val: 159.42,
-            display: '159.4 ms',
+            val: 151.79,
+            display: '151.8 ms',
             highlight: true,
             baseline: true,
           },
           {
             name: 'OmniBuf by field name',
-            val: 189.82,
-            display: '189.8 ms',
+            val: 195.46,
+            display: '195.5 ms',
             highlight: true,
           },
-          { name: 'PostgreSQL jsonb', val: 463.49, display: '463.5 ms' },
+          { name: 'PostgreSQL jsonb', val: 443.11, display: '443.1 ms' },
+          { name: 'pgproto (Protobuf)', val: 993.55, display: '993.6 ms' },
         ],
       },
       {
@@ -280,18 +281,19 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         rows: [
           {
             name: 'OmniBuf by field ID',
-            val: 239.2,
-            display: '239.2 ms',
+            val: 224.78,
+            display: '224.8 ms',
             highlight: true,
             baseline: true,
           },
           {
             name: 'OmniBuf by field name',
-            val: 279.9,
-            display: '279.9 ms',
+            val: 263.24,
+            display: '263.2 ms',
             highlight: true,
           },
-          { name: 'PostgreSQL jsonb', val: 646.33, display: '646.3 ms' },
+          { name: 'PostgreSQL jsonb', val: 607.57, display: '607.6 ms' },
+          { name: 'pgproto (Protobuf)', val: 1069.46, display: '1.07 s' },
         ],
       },
       {
@@ -301,6 +303,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         metricHeader: 'Relation size (shorter = smaller)',
         unitKind: 'size',
         rows: [
+          { name: 'pgproto (Protobuf)', val: 372.5, display: '372.5 MB' },
           {
             name: 'OmniBuf compact',
             val: 390.2,
@@ -325,18 +328,19 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         rows: [
           {
             name: 'OmniBuf by field ID',
-            val: 63.04,
-            display: '63.0 ms',
+            val: 58.19,
+            display: '58.2 ms',
             highlight: true,
             baseline: true,
           },
           {
             name: 'OmniBuf by field name',
-            val: 80.06,
-            display: '80.1 ms',
+            val: 74.68,
+            display: '74.7 ms',
             highlight: true,
           },
-          { name: 'PostgreSQL jsonb', val: 166.83, display: '166.8 ms' },
+          { name: 'PostgreSQL jsonb', val: 162.9, display: '162.9 ms' },
+          { name: 'pgproto (Protobuf)', val: 348.02, display: '348.0 ms' },
         ],
       },
       {
@@ -347,12 +351,13 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         rows: [
           {
             name: 'OmniBuf by field ID',
-            val: 88.98,
-            display: '89.0 ms',
+            val: 83.24,
+            display: '83.2 ms',
             highlight: true,
             baseline: true,
           },
-          { name: 'PostgreSQL jsonb', val: 645.58, display: '645.6 ms' },
+          { name: 'pgproto (Protobuf)', val: 375.5, display: '375.5 ms' },
+          { name: 'PostgreSQL jsonb', val: 610.96, display: '611.0 ms' },
         ],
       },
       {
@@ -361,14 +366,15 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         metricHeader: 'Latency (shorter = faster)',
         unitKind: 'latency',
         rows: [
+          { name: 'pgproto (Protobuf) index', val: 16.7, display: '16.7 ms' },
           {
             name: 'OmniBuf expression index',
-            val: 17.89,
-            display: '17.9 ms',
+            val: 17.36,
+            display: '17.4 ms',
             highlight: true,
             baseline: true,
           },
-          { name: 'PostgreSQL jsonb index', val: 32.2, display: '32.2 ms' },
+          { name: 'PostgreSQL jsonb index', val: 28.07, display: '28.1 ms' },
         ],
       },
     ],
@@ -378,7 +384,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       '1,000,000 PeerUpdate rows · median of 5 runs',
     ],
     environmentParagraphs: [
-      "Measured against native PostgreSQL <code>jsonb</code> on identical 11-field <code>PeerUpdate</code> payloads. Querying by field ID uses compact packets (<code>'9.3'</code>); querying by field name resolves embedded Field #0 metadata (<code>'location.city'</code>).",
+      "Measured against native PostgreSQL <code>jsonb</code> and <code>pgproto</code> (native C proto3 extension compiled with <code>-O3</code>) on identical 11-field <code>PeerUpdate</code> payloads. Querying by field ID uses compact packets (<code>'9.3'</code>); querying by field name resolves embedded Field #0 metadata (<code>'location.city'</code>).",
       'Full harness and raw output live in <code>omnibuf-postgres/testdata/benchmarks.json</code>.',
     ],
   },
