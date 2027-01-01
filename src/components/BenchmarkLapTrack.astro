@@ -67,7 +67,9 @@ interface RankedRuntimeEntry {
   omniText: string;
   omniVal: number;
   proto: number | null;
+  protoText: string | null;
   json: number | null;
+  jsonText: string | null;
 }
 
 const byBench: Record<string, { label: string; entries: RankedRuntimeEntry[] }> = {};
@@ -89,7 +91,9 @@ for (const w of workloads) {
       omniText: formatLatency(omni.val),
       omniVal: omni.val,
       proto: pb ? Number((pb.val / omni.val).toFixed(2)) : null,
+      protoText: pb ? formatLatency(pb.val) : null,
       json: js ? Number((js.val / omni.val).toFixed(2)) : null,
+      jsonText: js ? formatLatency(js.val) : null,
     });
   }
   entries.sort((a, b) => a.omniVal - b.omniVal);
@@ -404,9 +408,18 @@ const lapPayload = { byBench };
 
       <!-- Protobuf -->
       <div data-lap-row="proto" class="py-3 lap-fade">
-        <div class="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-          <span class="w-2 h-2 rounded-full bg-[var(--ink-2)] inline-block" aria-hidden="true" />
-          Protobuf
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="inline-flex items-center gap-2 font-semibold text-[var(--ink)]">
+            <span class="w-2 h-2 rounded-full bg-[var(--ink-2)] inline-block" aria-hidden="true" />
+            Protobuf
+          </span>
+          <span
+            data-lap-proto-lat
+            data-lap-swap
+            class="text-[11px] text-[var(--ink-3)] tabular-nums lap-swap"
+          >
+            {initialEntry.protoText ?? ''}
+          </span>
         </div>
         <div class="mt-1 pl-4 flex items-baseline justify-between gap-2.5 tabular-nums">
           <span
@@ -427,9 +440,18 @@ const lapPayload = { byBench };
 
       <!-- JSON -->
       <div data-lap-row="json" class="py-3 lap-fade">
-        <div class="flex items-center gap-2 text-xs font-semibold text-[var(--ink-2)]">
-          <span class="w-2 h-2 rounded-full bg-[var(--ink-3)] inline-block" aria-hidden="true" />
-          JSON
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="inline-flex items-center gap-2 font-semibold text-[var(--ink-2)]">
+            <span class="w-2 h-2 rounded-full bg-[var(--ink-3)] inline-block" aria-hidden="true" />
+            JSON
+          </span>
+          <span
+            data-lap-json-lat
+            data-lap-swap
+            class="text-[11px] text-[var(--ink-3)] tabular-nums lap-swap"
+          >
+            {initialEntry.jsonText ?? ''}
+          </span>
         </div>
         <div class="mt-1 pl-4 flex items-baseline justify-between gap-2.5 tabular-nums">
           <span
@@ -507,7 +529,9 @@ const lapPayload = { byBench };
       omniText: string;
       omniVal: number;
       proto: number | null;
+      protoText: string | null;
       json: number | null;
+      jsonText: string | null;
     }
     interface Payload {
       byBench: Record<string, { label: string; entries: RankedEntry[] }>;
@@ -531,6 +555,8 @@ const lapPayload = { byBench };
     const runtimeNameEl = root.querySelector<HTMLElement>('[data-lap-runtime-name]');
     const runtimeMetaEl = root.querySelector<HTMLElement>('[data-lap-runtime-meta]');
     const omniLatEl = root.querySelector<HTMLElement>('[data-lap-omni-lat]');
+    const protoLatEl = root.querySelector<HTMLElement>('[data-lap-proto-lat]');
+    const jsonLatEl = root.querySelector<HTMLElement>('[data-lap-json-lat]');
     const omniCountEl = root.querySelector<HTMLElement>('[data-lap-count="omni"]');
     const omniUnitEl = root.querySelector<HTMLElement>('[data-lap-unit="omni"]');
     const protoCountEl = root.querySelector<HTMLElement>('[data-lap-count="proto"]');
@@ -674,6 +700,8 @@ const lapPayload = { byBench };
         runtimeMetaEl.textContent = `#${currentIdx + 1}/${list.length} · ${benchGroup.label}`;
       }
       if (omniLatEl) omniLatEl.textContent = entry.omniText;
+      if (protoLatEl) protoLatEl.textContent = entry.protoText ?? '';
+      if (jsonLatEl) jsonLatEl.textContent = entry.jsonText ?? '';
 
       const hasProto = protoRatio !== null;
       protoRunner!.setAttribute('data-absent', hasProto ? 'false' : 'true');
