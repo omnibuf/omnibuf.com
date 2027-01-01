@@ -11,19 +11,17 @@ import { defaultTypeMappings } from '../data/typeMappings';
 
 const unityInstallOptions = [
   {
-    label: 'Unity Package Manager (Git URL)',
+    label: 'Unity (UPM)',
     prefix: '',
     command: 'https://github.com/omnibuf/omnibuf-unity.git#upm',
+    note: 'Unity Editor: Window -> Package Manager -> + -> Add package from git URL',
   },
   {
-    label: 'NuGet Core Runtime (.NET / Headless Server)',
-    prefix: '$ ',
-    command: 'dotnet add package OmniBuf.Unity.Core',
-  },
-  {
-    label: 'NuGet Roslyn Source Generator',
-    prefix: '$ ',
-    command: 'dotnet add package OmniBuf.Unity.SourceGenerator',
+    label: '.NET Server (NuGet)',
+    prefix: '',
+    command:
+      'dotnet add package OmniBuf.Unity.Core\ndotnet add package OmniBuf.Unity.SourceGenerator',
+    note: 'Headless .NET servers and shared gameplay libraries outside the Unity Editor.',
   },
 ];
 
@@ -219,6 +217,7 @@ const unityFaqJsonLd = {
           label: opt.label,
           code: opt.command,
           prefix: opt.prefix,
+          note: opt.note,
         }))}
       />
     </section>

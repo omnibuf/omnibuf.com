@@ -46,29 +46,12 @@ try {
   // Keep fallback version during offline builds
 }
 
-const cargoFeatureOptions = [
-  {
-    id: 'rs-cargo-default',
-    label: 'Cargo.toml · Default: derive + buffa + prost',
-    prefix: 'omnibuf = "',
-    suffix: '"',
-    snippet: `omnibuf = "${crateVersion}"`,
-  },
-  {
-    id: 'rs-cargo-buffa',
-    label: 'Cargo.toml · buffa + #[derive(OmniBuf)] only',
-    prefix: 'omnibuf = { version = "',
-    suffix: '", default-features = false, features = ["derive", "buffa"] }',
-    snippet: `omnibuf = { version = "${crateVersion}", default-features = false, features = ["derive", "buffa"] }`,
-  },
-  {
-    id: 'rs-cargo-wire',
-    label: 'Cargo.toml · Pure wire, opaque splicing & blind decode',
-    prefix: 'omnibuf = { version = "',
-    suffix: '", default-features = false }',
-    snippet: `omnibuf = { version = "${crateVersion}", default-features = false }`,
-  },
-];
+const cargoDefaultOption = {
+  label: 'Cargo.toml',
+  prefix: 'omnibuf = "',
+  suffix: '"',
+  snippet: `omnibuf = "${crateVersion}"`,
+};
 
 const deriveRustSnippet = `use omnibuf::{Message, OmniBuf};
 
@@ -272,16 +255,23 @@ const rsFaqJsonLd = {
         ariaLabel="Rust install options"
         items={[
           { label: 'cargo add', code: 'cargo add omnibuf', prompt: true },
-          ...cargoFeatureOptions.map((opt) => ({
-            label: opt.label,
-            code: opt.snippet,
-            copy: opt.snippet,
-            cargoPrefix: opt.prefix,
+          {
+            label: cargoDefaultOption.label,
+            code: cargoDefaultOption.snippet,
+            copy: cargoDefaultOption.snippet,
+            cargoPrefix: cargoDefaultOption.prefix,
             cargoVersion: crateVersion,
-            cargoSuffix: opt.suffix,
-          })),
+            cargoSuffix: cargoDefaultOption.suffix,
+          },
         ]}
       />
+
+      <p class="mt-3 text-xs sm:text-sm text-ink/75 leading-relaxed">
+        Default features enable <code>derive</code>, <code>buffa</code>, and <code>prost</code>.
+        Pass <code>default-features = false</code> for pure wire, opaque views, and blind decode, or
+        select individual features such as{' '}
+        <code>features = [&quot;derive&quot;, &quot;buffa&quot;]</code>.
+      </p>
     </section>
 
     <section

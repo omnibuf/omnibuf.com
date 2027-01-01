@@ -20,9 +20,10 @@ const call = createConnectUnaryClient('/acme.v1.Svc/Ping', PingReqSchema, PingRe
 import { defaultTypeMappings } from '../data/typeMappings';
 
 const esInstallOptions = [
-  { label: 'Core Runtime (Universal)', command: 'pnpm add @omnibuf/core' },
-  { label: 'Web Streams & Browser', command: 'pnpm add @omnibuf/web' },
-  { label: 'Node.js Streams', command: 'pnpm add @omnibuf/node' },
+  { label: 'pnpm', command: 'pnpm add @omnibuf/core' },
+  { label: 'npm', command: 'npm install @omnibuf/core' },
+  { label: 'bun', command: 'bun add @omnibuf/core' },
+  { label: 'yarn', command: 'yarn add @omnibuf/core' },
 ];
 
 const defineMessageSnippet = `import {
@@ -240,6 +241,11 @@ const esFaqJsonLd = {
           prompt: true,
         }))}
       />
+
+      <p class="mt-3 text-xs sm:text-sm text-ink/75 leading-relaxed">
+        Optional streaming adapters ship separately as <code>@omnibuf/web</code> (Web Streams) and{' '}
+        <code>@omnibuf/node</code> (Node.js Streams).
+      </p>
     </section>
 
     <!-- Three Ways to Use OmniBuf in TypeScript & JS -->

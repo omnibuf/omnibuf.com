@@ -11,21 +11,15 @@ import { defaultTypeMappings } from '../data/typeMappings';
 
 const unrealInstallOptions = [
   {
-    label: 'Extract UE5 Plugin ZIP into Plugins/OmniBuf',
+    label: 'Plugin ZIP',
     prefix: '$ ',
     command:
       'curl -LO https://github.com/omnibuf/omnibuf-unreal/releases/latest/download/OmniBuf-UE5.zip && unzip OmniBuf-UE5.zip -d Plugins/OmniBuf',
   },
   {
-    label: 'Or Add as a Git Submodule',
+    label: 'Git Submodule',
     prefix: '$ ',
     command: 'git submodule add https://github.com/omnibuf/omnibuf-unreal.git Plugins/OmniBuf',
-  },
-  {
-    label: 'Module Dependency (.Build.cs)',
-    prefix: '',
-    command:
-      'PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "OmniBuf" });',
   },
 ];
 
@@ -222,6 +216,11 @@ const unrealFaqJsonLd = {
           prefix: opt.prefix,
         }))}
       />
+
+      <p class="mt-3 text-xs sm:text-sm text-ink/75 leading-relaxed">
+        Then add <code>&quot;OmniBuf&quot;</code> to <code>PublicDependencyModuleNames</code> in
+        your game module&apos;s <code>.Build.cs</code> file.
+      </p>
     </section>
 
     <section

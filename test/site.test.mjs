@@ -587,16 +587,16 @@ test('multi-option install sections split each option into its own copyable bloc
         'go install github.com/omnibuf/omnibuf-nano/cmd/protoc-gen-omnibuf-nano@latest',
       ],
     ],
+    ['dist/rs.html', ['cargo add omnibuf', /^omnibuf = "\d+\.\d+\.\d+"$/]],
     [
-      'dist/rs.html',
+      'dist/es.html',
       [
-        'cargo add omnibuf',
-        /^omnibuf = "\d+\.\d+\.\d+"$/,
-        /^omnibuf = \{ version = "\d+\.\d+\.\d+", default-features = false, features = \["derive", "buffa"\] \}$/,
-        /^omnibuf = \{ version = "\d+\.\d+\.\d+", default-features = false \}$/,
+        'pnpm add @omnibuf/core',
+        'npm install @omnibuf/core',
+        'bun add @omnibuf/core',
+        'yarn add @omnibuf/core',
       ],
     ],
-    ['dist/es.html', ['pnpm add @omnibuf/core', 'pnpm add @omnibuf/web', 'pnpm add @omnibuf/node']],
     [
       'dist/tooling/cli.html',
       [
