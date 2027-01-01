@@ -52,6 +52,7 @@ test('schema-less omnibuf -c and DecodeBlind examples use field_<N> keys', () =>
     'src/pages/py.astro',
     'src/pages/cpp.astro',
     'src/pages/java.astro',
+    'src/pages/kt.astro',
     'src/pages/cs.astro',
     'src/pages/swift.astro',
     'src/pages/dart.astro',
@@ -102,7 +103,7 @@ test('Hero and Comparisons scope benchmark widgets, ARIA tab linkage, and clean 
 
   assert.doesNotMatch(benchmarksData, /canonical 11-field/);
   const summaryMatches = [...benchmarksData.matchAll(/heroSummaryHtml:\s*'([^']+)'/g)];
-  assert.equal(summaryMatches.length, 20);
+  assert.equal(summaryMatches.length, 21);
   for (const [, html] of summaryMatches) {
     assert.doesNotMatch(html, /[0-9]+\.[0-9]+x/);
     assert.doesNotMatch(html, /encoded_len/);
@@ -292,6 +293,7 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
     '/cpp',
     '/nano',
     '/java',
+    '/kt',
     '/cs',
     '/swift',
     '/dart',
@@ -308,6 +310,7 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
     '/tooling',
     '/tooling/cli',
     '/tooling/editors',
+    '/tooling/databases',
     '/tooling/devtools',
     '/tooling/traffic',
   ]) {
@@ -339,9 +342,11 @@ test('Breadcrumbs and BreadcrumbList JSON-LD render everywhere except the root p
     ['dist/spec/v1.html', ['Home', 'Wire Specification']],
     ['dist/languages.html', ['Home', 'Languages']],
     ['dist/go.html', ['Home', 'Languages', 'Go']],
+    ['dist/kt.html', ['Home', 'Languages', 'Kotlin']],
     ['dist/tooling.html', ['Home', 'Tooling']],
     ['dist/tooling/cli.html', ['Home', 'Tooling', 'CLI']],
     ['dist/tooling/editors.html', ['Home', 'Tooling', 'Editor Plugins']],
+    ['dist/tooling/databases.html', ['Home', 'Tooling', 'SQL Databases']],
     ['dist/tooling/devtools.html', ['Home', 'Tooling', 'DevTools']],
     ['dist/tooling/traffic.html', ['Home', 'Tooling', 'Traffic Inspection']],
   ];
@@ -377,6 +382,7 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     ['/cpp', 'dist/cpp.html'],
     ['/nano', 'dist/nano.html'],
     ['/java', 'dist/java.html'],
+    ['/kt', 'dist/kt.html'],
     ['/cs', 'dist/cs.html'],
     ['/swift', 'dist/swift.html'],
     ['/dart', 'dist/dart.html'],
@@ -393,6 +399,7 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     ['/tooling', 'dist/tooling.html'],
     ['/tooling/cli', 'dist/tooling/cli.html'],
     ['/tooling/editors', 'dist/tooling/editors.html'],
+    ['/tooling/databases', 'dist/tooling/databases.html'],
     ['/tooling/devtools', 'dist/tooling/devtools.html'],
     ['/tooling/traffic', 'dist/tooling/traffic.html'],
   ];
@@ -619,8 +626,15 @@ test('llms.txt and published Agent Skill files exist, stay in sync, and have val
   const sameOriginUrls = [...llmsTxt.matchAll(/https:\/\/omnibuf\.com([^\s)]*)/g)].map((m) => m[1]);
   assert.ok(
     sameOriginUrls.length >= 30,
-    'llms.txt should link to core docs, skill, tooling, and all 20 runtimes',
+    'llms.txt should link to core docs, skill, tooling, and all 21 runtimes',
   );
+
+  const languagesHtml = readFileSync(resolve(rootDir, 'dist/languages.html'), 'utf8');
+  assert.match(languagesHtml, /id="dependency-tree"/);
+  assert.match(languagesHtml, /omnibuf-postgres/);
+  assert.match(languagesHtml, /omnibuf-duckdb/);
+  assert.match(languagesHtml, /omnibuf-sqlite/);
+  assert.match(languagesHtml, /omnibuf-jetbrains/);
   for (const pathname of sameOriginUrls) {
     const clean = pathname || '/';
     const candidates =

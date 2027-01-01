@@ -1,0 +1,434 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
+import LanguageStrip from '../components/LanguageStrip.astro';
+import TypeMappingTable from '../components/TypeMappingTable.astro';
+import Footer from '../components/Footer.astro';
+import RpcIntegration from '../components/RpcIntegration.astro';
+import { defaultTypeMappings } from '../data/typeMappings';
+
+const gradleCoreSnippet = `implementation("com.omnibuf:omnibuf-kt:0.1.0")`;
+const gradleSerializationSnippet = `implementation("com.omnibuf:omnibuf-kt-serialization:0.1.0")`;
+const gradleProtobufSnippet = `implementation("com.omnibuf:omnibuf-kt-protobuf:0.1.0")`;
+const gradleGrpcSnippet = `implementation("com.omnibuf:omnibuf-kt-grpc:0.1.0")`;
+
+const kotlinxSnippet = `import com.omnibuf.serialization.OmniBuf
+import com.omnibuf.serialization.OmniBufField
+import com.omnibuf.serialization.OmniBufMessage
+import com.omnibuf.serialization.WireKind
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromByteArray
+import kotlinx.serialization.encodeToByteArray
+
+@Serializable
+@OmniBufMessage(name = "SensorReading")
+data class SensorReading(
+    @OmniBufField(id = 1, name = "sensor_id") val sensorId: String = "",
+    @OmniBufField(id = 2, wire = WireKind.SINT, name = "delta_mk") val deltaMk: Int = 0,
+    @OmniBufField(id = 3, name = "healthy") val healthy: Boolean = false,
+)
+
+val bytes = OmniBuf.encodeToByteArray(SensorReading("rack-12", -45, true))
+val decoded = OmniBuf.decodeFromByteArray<SensorReading>(bytes)`;
+
+const protobufKtSnippet = `import com.omnibuf.MarshalOptions
+import com.omnibuf.pb.bench.PeerUpdate
+import com.omnibuf.protobuf.OmniBufProtobuf
+
+val bytes = OmniBufProtobuf.marshal(protoPeer, MarshalOptions.DETERMINISTIC)
+val out = OmniBufProtobuf.unmarshal(bytes, PeerUpdate.getDefaultInstance())`;
+
+const bufGenKtSnippet = `version: v2
+clean: true
+plugins:
+  - local: ./bin/protoc-gen-omnibuf-kt
+    out: src/commonMain/kotlin`;
+
+const generatedKtSnippet = `import com.omnibuf.pb.bench.OmniBufPeerUpdate
+import com.omnibuf.pb.bench.OpaquePeerUpdate
+
+val pkt: ByteArray = msg.encodeOmniBuf()
+
+val view = OpaquePeerUpdate(pkt)
+val city: String? = view.getLocation()?.getCity()
+
+val updated: ByteArray = view.setSequence(9_876_543_211L).marshal()`;
+
+const ktRpcCode = `// gRPC (com.omnibuf.grpc; io.grpc:grpc-api is compileOnly)
+import com.omnibuf.grpc.OmniBufMarshaller
+import com.omnibuf.grpc.OmniBufConnectCodec
+
+val grpcMarshaller = OmniBufMarshaller.forSerializer(SensorReading.serializer())
+val connectCodec = OmniBufConnectCodec
+    .forSerializer(SensorReading.serializer())
+    .withSelfDescribing(true)`;
+
+const blindKtCode = `import com.omnibuf.DecodeBlind
+import com.omnibuf.serialization.OmniBuf
+
+val pkt = OmniBuf.SelfDescribing.encodeToByteArray(reading)
+val json: String = DecodeBlind.decodeBlindJson(pkt)
+val map: Map<String, Any?> = DecodeBlind.decodeBlind(pkt)`;
+
+const ktFaqItems = [
+  {
+    id: 'kt-faq-kmp',
+    question: 'Which Kotlin Multiplatform targets are supported?',
+    paragraphs: [
+      '<code>omnibuf-core</code> and <code>omnibuf-serialization</code> live in pure <code>commonMain</code> with zero external wire dependencies. Both compile for JVM (JDK 17 bytecode, compatible with JVM 17+ and Android), <code>macosArm64</code>, <code>iosArm64</code>, <code>iosSimulatorArm64</code>, <code>linuxX64</code>, <code>linuxArm64</code>, <code>js</code>, and <code>wasmJs</code>. The JVM module adds <code>VarHandle</code> little-endian loads, SWAR UTF-8 checks, and a thread-local <code>WireEncoder</code> pool automatically via <code>expect/actual</code>.',
+    ],
+  },
+  {
+    id: 'kt-faq-editions',
+    question: 'Does protoc-gen-omnibuf-kt support Protobuf Editions?',
+    paragraphs: [
+      'Yes. Both <code>protoc-gen-omnibuf-kt</code> and <code>omnibuf-protobuf</code> pass all 1,388 cases in the cross-language OmniBuf v1 conformance suite across <code>proto2</code>, <code>proto3</code>, and <a href="/spec/v1#sec-11-4" class="doc-link">Editions 2023, 2024, and 2026</a> (<code>EXPLICIT</code>/<code>IMPLICIT</code> presence, <code>OPEN</code>/<code>CLOSED</code> enums, <code>DELIMITED</code> submessages, <code>default</code> values, and <code>oneof</code>).',
+    ],
+  },
+  {
+    id: 'kt-faq-blind',
+    question: 'What does DecodeBlind output on raw packets?',
+    paragraphs: [
+      '<code>DecodeBlind.decodeBlind(pkt)</code> returns a <code>Map&lt;String, Any?&gt;</code> with synthetic <code>field_1</code>, <code>field_2</code>, ... keys on compact packets, or resolves schema names when encoded with <code>OmniBuf.SelfDescribing</code> or <code>MarshalOptions.SELF_DESCRIBING</code>.',
+    ],
+    codeBlock: blindKtCode,
+    codeLabel: 'Blind decode in commonMain',
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const ktFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: ktFaqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for Kotlin Multiplatform: KMP, Protobuf & Codegen"
+  description="Pure Kotlin Multiplatform OmniBuf runtime with kotlinx.serialization BinaryFormat, protobuf-kotlin interop, and buf codegen for JVM, Android, Native, and Web."
+>
+  <Navbar currentPage="kt" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+        <div class="lg:col-span-7 min-w-0 space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+              OmniBuf <span class="text-[#FF4F18]">for Kotlin</span>
+            </h1>
+            <LanguageIcon
+              lang="kt"
+              color
+              class="w-14 h-14 sm:w-20 sm:h-20 lg:hidden shrink-0 text-ink/90"
+            />
+          </div>
+
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Pure Kotlin Multiplatform runtime targeting JVM, Android, iOS, macOS, Linux Native, JS,
+            and WasmJs. Pick{' '}
+            <a href="#kotlinx-serialization" class="doc-link">
+              <code>kotlinx.serialization</code> data classes
+            </a>
+            , existing{' '}
+            <a href="#protobuf-kotlin" class="doc-link">
+              <code>protobuf-kotlin</code> messages
+            </a>
+            , or{' '}
+            <a href="#plugin-codegen" class="doc-link">
+              <code>commonMain</code> generated codecs
+            </a>{' '}
+            with lazy <code>Opaque</code> views.
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-kt"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a href="/benchmarks?lang=kt" class="btn-secondary px-4 py-2">
+              Kotlin Benchmarks &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 min-w-0 flex flex-col gap-6">
+          <div class="hidden lg:flex flex-1 items-center justify-center">
+            <LanguageIcon lang="kt" color class="w-32 h-32 shrink-0 text-ink/90" />
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="p-3.5 bg-ink text-paper rounded-lg font-mono text-xs overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Core KMP (commonMain)</div>
+                <button
+                  type="button"
+                  data-copy={gradleCoreSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="whitespace-pre"><code>{gradleCoreSnippet}</code></pre>
+            </div>
+
+            <div class="p-3.5 bg-ink text-paper rounded-lg font-mono text-xs overflow-x-auto leading-relaxed border border-ink/15">
+              <div class="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">kotlinx.serialization (KMP)</div>
+                <button
+                  type="button"
+                  data-copy={gradleSerializationSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="whitespace-pre"><code>{gradleSerializationSnippet}</code></pre>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              <div class="p-3 bg-ink text-paper rounded-lg font-mono text-[11px] overflow-x-auto border border-ink/15">
+                <div class="flex items-center justify-between gap-1.5 mb-1 pb-1 border-b border-paper/12">
+                  <span class="text-paper/70">Protobuf (JVM)</span>
+                  <button
+                    type="button"
+                    data-copy={gradleProtobufSnippet}
+                    class="copy-snippet-btn px-2 py-0.5 text-[11px] bg-paper/10 hover:bg-paper/20 text-paper border border-paper/20 rounded cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre class="whitespace-pre"><code>com.omnibuf:omnibuf-kt-protobuf:0.1.0</code></pre>
+              </div>
+              <div class="p-3 bg-ink text-paper rounded-lg font-mono text-[11px] overflow-x-auto border border-ink/15">
+                <div class="flex items-center justify-between gap-1.5 mb-1 pb-1 border-b border-paper/12">
+                  <span class="text-paper/70">gRPC / Connect</span>
+                  <button
+                    type="button"
+                    data-copy={gradleGrpcSnippet}
+                    class="copy-snippet-btn px-2 py-0.5 text-[11px] bg-paper/10 hover:bg-paper/20 text-paper border border-paper/20 rounded cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre class="whitespace-pre"><code>com.omnibuf:omnibuf-kt-grpc:0.1.0</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Three ways to use OmniBuf in Kotlin.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Same v1 wire bytes across JVM, Android, iOS, Native, JS, and WasmJs.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div
+          id="kotlinx-serialization"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              kotlinx.serialization BinaryFormat
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>omnibuf-serialization</code> ships a reflection-free{' '}
+              <code>kotlinx.serialization.BinaryFormat</code> in <code>commonMain</code>. Annotate
+              data classes with <code>@OmniBufField</code> for explicit field IDs, wire overrides,
+              and Field #0 names. Zero JVM reflection means identical behavior on iOS, Linux Native,
+              JS, and WasmJs.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  @Serializable + @OmniBufField (KMP)
+                </div>
+                <button
+                  type="button"
+                  data-copy={kotlinxSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={kotlinxSnippet} lang="kotlin" theme="github-dark" />
+            </div>
+          </div>
+
+          <TypeMappingTable {...defaultTypeMappings.kt} />
+        </div>
+
+        <div
+          id="protobuf-kotlin"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Standard protobuf-kotlin and protobuf-java messages
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              JVM and Android services with existing <code>protobuf-kotlin</code> DSL builders,{' '}
+              <code>GeneratedMessage</code>, or <code>DynamicMessage</code> instances pass them
+              directly to <code>OmniBufProtobuf.marshal</code> and{' '}
+              <code>OmniBufProtobuf.unmarshal</code>, including full Editions 2023, 2024, and 2026
+              descriptors.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">protobuf-kotlin Bridge</div>
+                <button
+                  type="button"
+                  data-copy={protobufKtSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={protobufKtSnippet} lang="kotlin" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="plugin-codegen"
+          class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+        >
+          <div class="lg:col-span-5 space-y-3.5 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
+              Generated KMP classes with protoc-gen-omnibuf-kt
+            </h3>
+            <p class="text-base sm:text-lg text-ink/85 leading-relaxed">
+              <code>protoc-gen-omnibuf-kt</code> emits pure <code>commonMain</code> Kotlin models
+              and lazy <code>Opaque&lt;Msg&gt;</code> views that depend only on{' '}
+              <code>omnibuf-core</code>. Full message encode finishes in 206 ns, nested field
+              lookups finish in 103 ns, and single-field wire splices finish in 268 ns on OpenJDK
+              21.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3.5 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">buf.gen.yaml</div>
+                <button
+                  type="button"
+                  data-copy={bufGenKtSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={bufGenKtSnippet} lang="yaml" theme="github-dark" />
+            </div>
+
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Generated Codec &amp; Opaque Splice
+                </div>
+                <button
+                  type="button"
+                  data-copy={generatedKtSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={generatedKtSnippet} lang="kotlin" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <RpcIntegration
+      heading="gRPC & Connect"
+      accent="in Kotlin."
+      summary="The optional <code>com.omnibuf:omnibuf-kt-grpc</code> module ships <code>OmniBufMarshaller</code> (implementing <code>io.grpc.MethodDescriptor.Marshaller</code>) and <code>OmniBufConnectCodec</code>, keeping core KMP modules free of RPC dependencies."
+      code={ktRpcCode}
+      lang="kotlin"
+      codeLabel="com.omnibuf.grpc"
+    />
+
+    <section
+      id="kt-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Kotlin questions.</h2>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {ktFaqItems.map((item) => (
+          <div
+            id={item.id}
+            class="scroll-mt-16 py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+          >
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink leading-snug">
+              {item.question}
+            </h3>
+
+            <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[65ch] min-w-0">
+              {item.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+              {item.codeBlock && (
+                <div class="bg-ink text-paper p-4 sm:p-5 rounded-lg border border-ink/15 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                    <div class="text-xs font-medium text-paper/70">
+                      {item.codeLabel ?? 'Example'}
+                    </div>
+                    <button
+                      type="button"
+                      data-copy={item.codeBlock}
+                      class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <Code code={item.codeBlock} lang="kotlin" theme="github-dark" />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(ktFaqJsonLd)} />
+    </section>
+
+    <LanguageStrip currentPage="kt" />
+  </main>
+
+  <Footer />
+</Layout>

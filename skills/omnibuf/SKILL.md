@@ -1,10 +1,10 @@
 ---
 name: omnibuf
 description: >-
-  Work with OmniBuf v1 binary serialization across all 20 runtimes, .proto schemas,
+  Work with OmniBuf v1 binary serialization across all 21 runtimes, .proto schemas,
   buf.gen.yaml plugins, Opaque wire-splicing views, Field #0 self-describing packets,
-  and the omnibuf CLI. Use when adding OmniBuf to a project, encoding or decoding .obuf
-  files, migrating from Protobuf or JSON, or debugging wire bytes.
+  SQL database extensions, and the omnibuf CLI. Use when adding OmniBuf to a project,
+  encoding or decoding .obuf files, migrating from Protobuf or JSON, or debugging wire bytes.
 ---
 
 # OmniBuf
@@ -15,7 +15,7 @@ OmniBuf v1 is a binary wire format for numbered fields. Every field carries an e
 
 Read only the reference needed for the task:
 
-- **Installing a library, configuring `buf.gen.yaml`, or looking up language APIs:** [references/runtimes.md](references/runtimes.md) (covers all 15 language runtimes, 5 game engine runtimes, and inspection tooling).
+- **Installing a library, configuring `buf.gen.yaml`, or looking up language APIs:** [references/runtimes.md](references/runtimes.md) (covers all 16 language runtimes, 5 game engine runtimes, SQL extensions, and inspection tooling).
 - **Wire encoding, Prefix-Varints, container headers, Field #0, or validation/Editions edge cases:** [references/wire-v1.md](references/wire-v1.md) (distilled from `https://omnibuf.com/spec/v1`).
 
 ## Core Mental Model
@@ -28,8 +28,8 @@ OmniBuf reuses Protobuf field numbers (`1..536,870,911`) and supports `.proto` s
 
 Most runtimes offer up to three ways to define messages. All three emit identical OmniBuf v1 wire bytes:
 
-1. **Native annotated structs or declarative schemas (zero `.proto` files):** Go `omnibuf:"..."` struct tags, Rust `#[derive(OmniBuf)]`, TypeScript `defineMessage`, Python `@omnibuf_message`, C++20 `StructTraits<T>`, Java/C#/PHP annotations, Swift `OmniBufStruct`, Dart `OmniBufSchema`, Elixir `OmniBuf.Schema`, Ruby `OmniBuf::Message`, Zig `omnibuf_fields`, Unity Roslyn `[OmniBufMessage]`, Luau `defineSchema`.
-2. **Existing Protobuf types or descriptors (drop-in bridge):** Serialize existing generated Protobuf classes directly (`omnibufproto` in Go, `@omnibuf/core` with `protobuf-es`, `buffa_codec`/`prost_codec` in Rust, `OmniBufProtobuf` in Java/C#/Swift, `ProtobufOmniBufCodec` in Dart, `DescriptorPool` in C++).
+1. **Native annotated structs or declarative schemas (zero `.proto` files):** Go `omnibuf:"..."` struct tags, Rust `#[derive(OmniBuf)]`, TypeScript `defineMessage`, Python `@omnibuf_message`, C++20 `StructTraits<T>`, Java/C#/PHP annotations, Kotlin `kotlinx.serialization` `@OmniBufField`, Swift `OmniBufStruct`, Dart `OmniBufSchema`, Elixir `OmniBuf.Schema`, Ruby `OmniBuf::Message`, Zig `omnibuf_fields`, Unity Roslyn `[OmniBufMessage]`, Luau `defineSchema`.
+2. **Existing Protobuf types or descriptors (drop-in bridge):** Serialize existing generated Protobuf classes directly (`omnibufproto` in Go, `@omnibuf/core` with `protobuf-es`, `buffa_codec`/`prost_codec` in Rust, `OmniBufProtobuf` in Java/Kotlin/C#/Swift, `ProtobufOmniBufCodec` in Dart, `DescriptorPool` in C++).
 3. **Buf / `protoc` codegen (`protoc-gen-omnibuf-*`):** Generates single-pass encode/decode methods and zero-decode `Opaque<T>` views for maximum throughput.
 
 ### Self-Describing Wire Types & Field #0

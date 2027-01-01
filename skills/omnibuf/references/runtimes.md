@@ -1,8 +1,8 @@
 # OmniBuf Runtimes, Codegen & Tooling Reference
 
-Exact install commands, `buf.gen.yaml` plugins, and primary API entrypoints across all 20 runtimes and inspection tools.
+Exact install commands, `buf.gen.yaml` plugins, and primary API entrypoints across all 21 runtimes, SQL extensions, and inspection tools.
 
-## Core Language Runtimes (15)
+## Core Language Runtimes (16)
 
 ### Go (`https://omnibuf.com/go`)
 
@@ -76,6 +76,17 @@ Exact install commands, `buf.gen.yaml` plugins, and primary API entrypoints acro
   - Native records/POJOs: `@OmniBufMessage`, `@OmniBufField`, `WireKind`, `OmniBufMapper`.
   - Protobuf bridge: `OmniBufProtobuf.marshal(protoMsg)`, `OmniBufProtobuf.unmarshal(pkt, DefaultInstance)`.
   - RPC modules: `com.omnibuf.grpc`, `com.omnibuf.connect`.
+
+### Kotlin Multiplatform (`https://omnibuf.com/kt`)
+
+- **Repo:** `https://github.com/omnibuf/omnibuf-kt`
+- **Install:** Gradle coordinates `com.omnibuf:omnibuf-kt` (core KMP), `com.omnibuf:omnibuf-kt-serialization` (`kotlinx.serialization` KMP), `com.omnibuf:omnibuf-kt-protobuf` (JVM/Android), and `com.omnibuf:omnibuf-kt-grpc` (JVM/Android).
+- **Codegen plugin:** `protoc-gen-omnibuf-kt` (emits pure `commonMain` Kotlin models and lazy `Opaque<Msg>` views for proto2, proto3, and Editions 2023/2024/2026).
+- **APIs:**
+  - Native `kotlinx.serialization`: `@Serializable`, `@OmniBufMessage`, `@OmniBufField(id, wire, name)`, `OmniBuf.encodeToByteArray`, `OmniBuf.decodeFromByteArray`, `OmniBuf.SelfDescribing`.
+  - Protobuf bridge: `OmniBufProtobuf.marshal(protoMsg)`, `OmniBufProtobuf.unmarshal(pkt, DefaultInstance)`.
+  - Blind decode: `DecodeBlind.decodeBlind(pkt)`, `DecodeBlind.decodeBlindJson(pkt)`.
+  - RPC: `OmniBufMarshaller` (gRPC), `OmniBufConnectCodec` (Connect).
 
 ### C# / .NET (`https://omnibuf.com/cs`)
 
@@ -160,6 +171,7 @@ Exact install commands, `buf.gen.yaml` plugins, and primary API entrypoints acro
 ## Inspection & Developer Tooling
 
 - **CLI (`https://omnibuf.com/tooling/cli`, `omnibuf/omnibuf-cli`):** Schema-less JSON decode, built-in `jq` queries, JSON-to-`.obuf` encoding, and `FileDescriptorSet` schema mode.
-- **Editor Plugins (`https://omnibuf.com/tooling/editors`):** VS Code (`code --install-extension omnibuf.omnibuf-vscode`) and Neovim/Vim (`omnibuf/omnibuf-vim`) open `.obuf` files as editable JSON + split hex view using the `omnibuf` CLI.
+- **Editor Plugins (`https://omnibuf.com/tooling/editors`):** VS Code (`code --install-extension omnibuf.omnibuf-vscode`), JetBrains IDEs (`omnibuf/omnibuf-jetbrains` for IntelliJ IDEA, GoLand, RustRover, Rider, PyCharm, WebStorm, CLion, Android Studio), and Neovim/Vim (`omnibuf/omnibuf-vim`) open `.obuf` files as editable JSON + split hex view using the `omnibuf` CLI.
+- **SQL Database Extensions (`https://omnibuf.com/tooling/databases`):** Shared SQL contract (`omnibuf_valid`, `omnibuf_to_json`, `omnibuf_from_json`, `omnibuf_get_*`, `omnibuf_wire_type`, `omnibuf_splice_*`, `omnibuf_schema`) across SQLite (`omnibuf/omnibuf-sqlite`, C++20 loadable extension + `omnibuf_each`), DuckDB (`omnibuf/omnibuf-duckdb`, C++20 C Extension API + `read_omnibuf` + `omnibuf_get_array_*`), and PostgreSQL 15-19 (`omnibuf/omnibuf-postgres`, Rust `pgrx` native `omnibuf` varlena type, `jsonb`/`bytea` casts, `->`/`->>`/`#>>` operators, and `omnibuf_each`).
 - **Browser DevTools (`https://omnibuf.com/tooling/devtools`, `omnibuf/omnibuf-devtools`):** Chrome, Chromium, and Firefox DevTools panel for unary, ConnectRPC, and gRPC-Web OmniBuf traffic.
 - **Traffic Inspection (`https://omnibuf.com/tooling/traffic`):** Wireshark/tshark/termshark Lua dissectors (`omnibuf/omnibuf-wireshark`) and mitmproxy addon (`mitmproxy -s omnibuf_mitmproxy.py` or `uv pip install mitmproxy-omnibuf`).

@@ -7,8 +7,8 @@ import ToolingIcon from '../components/ToolingIcon.astro';
 ---
 
 <Layout
-  title="OmniBuf Tooling: CLI, Editors, DevTools & Dissectors"
-  description="OmniBuf command-line tool, VS Code and Neovim editor plugins, Chrome and Firefox DevTools, and Wireshark, tshark, and mitmproxy traffic dissectors."
+  title="OmniBuf Tooling: CLI, Editors, SQL & Dissectors"
+  description="OmniBuf CLI, VS Code, JetBrains, and Neovim editor plugins, SQLite, DuckDB, and PostgreSQL extensions, browser DevTools, and Wireshark/mitmproxy dissectors."
 >
   <Navbar currentPage="tooling" />
 
@@ -62,12 +62,41 @@ import ToolingIcon from '../components/ToolingIcon.astro';
             <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
               editor plugins
             </h2>
-            <div class="text-xs text-[var(--ink-3)] mt-0.5">VS Code &middot; Neovim</div>
+            <div class="text-xs text-[var(--ink-3)] mt-0.5">
+              VS Code &middot; JetBrains &middot; Neovim
+            </div>
           </div>
         </div>
         <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
-          Open <code>.obuf</code> files right in VS Code, Neovim, or Vim as JSON with a split hex
-          view. Save writes back atomically.
+          Open <code>.obuf</code> files right in VS Code, any JetBrains IDE, Neovim, or Vim as JSON
+          with a split hex view. Save writes back atomically.
+        </p>
+        <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
+          &rarr;
+        </span>
+      </a>
+
+      <a
+        href="/tooling/databases"
+        class="group py-6 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[210px_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-start transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <div class="flex items-start gap-3">
+          <ToolingIcon
+            tool="tooling-databases"
+            class="w-7 h-7 mt-0.5 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+          />
+          <div>
+            <h2 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors">
+              sql databases
+            </h2>
+            <div class="text-xs text-[var(--ink-3)] mt-0.5">
+              SQLite &middot; DuckDB &middot; PostgreSQL
+            </div>
+          </div>
+        </div>
+        <p class="text-sm text-[var(--ink-2)] leading-[1.68]">
+          Store compact <code>.obuf</code> payloads in SQL tables, hop straight to nested fields
+          with zero schema registration, index expressions, and splice fields in place.
         </p>
         <span class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors hidden sm:inline">
           &rarr;
@@ -148,8 +177,9 @@ import ToolingIcon from '../components/ToolingIcon.astro';
         },
         {
           href: '/languages',
-          label: 'all 20 runtimes',
-          description: 'Add OmniBuf to Go, TypeScript, Rust, Python, C++, and game engines.',
+          label: 'all 21 runtimes',
+          description:
+            'Add OmniBuf to Go, TypeScript, Rust, Kotlin, Python, C++, and game engines.',
         },
       ]}
     />

@@ -1002,6 +1002,171 @@ export const javaBenchmarkCategories: BenchmarkCategory[] = [
   },
 ];
 
+// Kotlin results from omnibuf-kt/testdata/benchmarks.json (Kotlin 2.2.10 / OpenJDK 21.0.13)
+export const ktBenchmarkCategories: BenchmarkCategory[] = [
+  {
+    title: 'Full Message Encode Speed',
+    unit: 'ns',
+    maxVal: 2100,
+    methodology:
+      'Serializes PeerUpdate into a fresh ByteArray across generated OmniBuf, protobuf-kotlin (cached memoizedSize), kotlinx.serialization.protobuf, and kotlinx.serialization.json.',
+    rows: [
+      {
+        name: 'OmniBuf (Generated)',
+        val: 206,
+        ops: '4,842,844 ops/s',
+        sizeBytes: 365,
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (protobuf-kotlin)', val: 240, ops: '4,168,582 ops/s', sizeBytes: 341 },
+      {
+        name: 'kotlinx.serialization.protobuf',
+        val: 1126,
+        ops: '888,154 ops/s',
+        sizeBytes: 355,
+      },
+      {
+        name: 'OmniBuf (Protobuf)',
+        val: 1198,
+        ops: '834,710 ops/s',
+        sizeBytes: 365,
+        highlight: true,
+      },
+      { name: 'kotlinx.serialization.json', val: 1581, ops: '632,530 ops/s', sizeBytes: 803 },
+      {
+        name: 'OmniBuf (kotlinx.serialization)',
+        val: 1891,
+        ops: '528,926 ops/s',
+        sizeBytes: 365,
+        highlight: true,
+      },
+    ],
+  },
+  {
+    title: 'Full Message Decode Speed',
+    unit: 'ns',
+    maxVal: 4400,
+    methodology:
+      'Decodes a PeerUpdate packet into a fresh Kotlin object and reads every field back out across generated OmniBuf, protobuf-kotlin, kotlinx.serialization.protobuf, and JSON.',
+    rows: [
+      {
+        name: 'OmniBuf (Generated)',
+        val: 605,
+        ops: '1,653,096 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (protobuf-kotlin)', val: 828, ops: '1,207,969 ops/s' },
+      { name: 'OmniBuf (Protobuf)', val: 2030, ops: '492,587 ops/s', highlight: true },
+      { name: 'kotlinx.serialization.protobuf', val: 2343, ops: '426,772 ops/s' },
+      {
+        name: 'OmniBuf (kotlinx.serialization)',
+        val: 3082,
+        ops: '324,439 ops/s',
+        highlight: true,
+      },
+      { name: 'kotlinx.serialization.json', val: 4005, ops: '249,666 ops/s' },
+    ],
+  },
+  {
+    title: 'Read a Single Nested Field',
+    unit: 'ns',
+    maxVal: 4200,
+    methodology:
+      'Reads location.city straight out of raw wire bytes via OpaquePeerUpdate vs full message deserialization.',
+    rows: [
+      {
+        name: 'OmniBuf (Generated)',
+        val: 103,
+        ops: '9,662,380 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (protobuf-kotlin)', val: 811, ops: '1,233,495 ops/s' },
+      { name: 'kotlinx.serialization.protobuf', val: 2371, ops: '421,843 ops/s' },
+      { name: 'kotlinx.serialization.json', val: 3961, ops: '252,451 ops/s' },
+    ],
+  },
+  {
+    title: 'Selective Single-Field Mutation',
+    unit: 'ns',
+    maxVal: 6000,
+    methodology:
+      'Inspects location.city and splices a new 64-bit sequence number via OpaquePeerUpdate vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Generated)',
+        val: 268,
+        ops: '3,727,802 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (protobuf-kotlin)', val: 1145, ops: '873,300 ops/s' },
+      { name: 'kotlinx.serialization.protobuf', val: 3286, ops: '304,323 ops/s' },
+      { name: 'kotlinx.serialization.json', val: 5729, ops: '174,562 ops/s' },
+    ],
+  },
+  {
+    title: 'Large Embedded Message Encode',
+    unit: 'ns',
+    maxVal: 16500,
+    methodology:
+      'Serializes a 39 KiB packet containing nested >16 KiB strings with 2-to-4-byte length slot backpatching.',
+    rows: [
+      { name: 'Protobuf (protobuf-kotlin)', val: 3775, ops: '264,896 ops/s', sizeBytes: 39227 },
+      {
+        name: 'OmniBuf (Generated)',
+        val: 4803,
+        ops: '208,191 ops/s',
+        sizeBytes: 39255,
+        highlight: true,
+        baseline: true,
+      },
+      {
+        name: 'OmniBuf (Protobuf)',
+        val: 10095,
+        ops: '99,056 ops/s',
+        sizeBytes: 39255,
+        highlight: true,
+      },
+      {
+        name: 'OmniBuf (kotlinx.serialization)',
+        val: 11175,
+        ops: '89,487 ops/s',
+        sizeBytes: 39255,
+        highlight: true,
+      },
+      {
+        name: 'kotlinx.serialization.protobuf',
+        val: 11999,
+        ops: '83,338 ops/s',
+        sizeBytes: 39241,
+      },
+      { name: 'kotlinx.serialization.json', val: 15138, ops: '66,060 ops/s', sizeBytes: 39681 },
+    ],
+  },
+  {
+    title: 'Embedded Message Growth',
+    unit: 'ns',
+    maxVal: 33000,
+    methodology:
+      'Grows a nested string field past 16 KiB ahead of 32 trailing Neighbor entries via Opaque splicing vs full decode and re-encode.',
+    rows: [
+      {
+        name: 'OmniBuf (Generated)',
+        val: 4369,
+        ops: '228,865 ops/s',
+        highlight: true,
+        baseline: true,
+      },
+      { name: 'Protobuf (protobuf-kotlin)', val: 19017, ops: '52,585 ops/s' },
+      { name: 'kotlinx.serialization.protobuf', val: 19836, ops: '50,413 ops/s' },
+      { name: 'kotlinx.serialization.json', val: 30983, ops: '32,276 ops/s' },
+    ],
+  },
+];
+
 // C# results from omnibuf-cs/testdata/benchmarks.json (.NET 8.0.29)
 export const csBenchmarkCategories: BenchmarkCategory[] = [
   {
@@ -2500,6 +2665,8 @@ const cppEncodeCat = cppBenchmarkCategories[0];
 const cppDecodeCat = cppBenchmarkCategories[1];
 const javaEncodeCat = javaBenchmarkCategories[0];
 const javaDecodeCat = javaBenchmarkCategories[1];
+const ktEncodeCat = ktBenchmarkCategories[0];
+const ktDecodeCat = ktBenchmarkCategories[1];
 const csEncodeCat = csBenchmarkCategories[0];
 const csDecodeCat = csBenchmarkCategories[1];
 const swiftEncodeCat = swiftBenchmarkCategories[0];
@@ -2673,6 +2840,28 @@ export const languageBenchmarks: Record<LanguageKey, LanguageBenchmarkSuite> = {
     ],
     environmentParagraphs: [
       'OpenJDK 25.0.5 (Temurin C2) vs <code>protobuf-java 4.37.1</code>, FlatBuffers, and Jackson. Source: <a href="https://github.com/omnibuf/omnibuf-java/tree/main/src/test/java/com/omnibuf/bench" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">src/test/java/com/omnibuf/bench/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-java/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
+    ],
+  },
+  kt: {
+    key: 'kt',
+    label: 'Kotlin',
+    shortLabel: 'Kotlin',
+    headingPrefix: 'Kotlin',
+    href: '/benchmarks?lang=kt',
+    ctaLabel: 'See full results',
+    competitorsLabel: 'protobuf-kotlin, kotlinx.serialization.protobuf, kotlinx.serialization.json',
+    heroSummaryHtml:
+      'On Kotlin, generated OmniBuf codecs beat <code>protobuf-kotlin</code> on both full encode and full decode while encoding <strong>over 5x faster</strong> than <code>kotlinx.serialization.protobuf</code> and <strong>over 7x faster</strong> than <code>kotlinx.serialization.json</code>. Lazy views read nested fields <strong>nearly 8x faster</strong> than Protobuf and splice single-field updates <strong>over 4x faster</strong>. Explore the <a href="/kt" class="doc-link">Kotlin runtime</a>.',
+    categories: ktBenchmarkCategories,
+    butterflyEncodeRows: primaryAndCompetitors(ktEncodeCat.rows),
+    butterflyDecodeRows: primaryAndCompetitors(ktDecodeCat.rows),
+    hardwareLines: [
+      'CPU: Apple M1 Pro (darwin/arm64)',
+      'Runtime: Kotlin 2.2.10 / OpenJDK 21.0.13 (Temurin C2)',
+      'Command: just bench',
+    ],
+    environmentParagraphs: [
+      'Kotlin 2.2.10 on OpenJDK 21.0.13 vs <code>protobuf-kotlin 4.36.2</code>, <code>kotlinx.serialization.protobuf</code>, and <code>kotlinx.serialization.json</code>. Source: <a href="https://github.com/omnibuf/omnibuf-kt/tree/main/benchmarks" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">benchmarks/</a> &middot; <a href="https://github.com/omnibuf/omnibuf-kt/blob/main/testdata/benchmarks.json" target="_blank" rel="noopener noreferrer" class="doc-link font-mono">testdata/benchmarks.json</a>.',
     ],
   },
   cs: {

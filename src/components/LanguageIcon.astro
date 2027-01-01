@@ -538,3 +538,29 @@ const { lang, class: className = 'w-10 h-10 shrink-0', color = false } = Astro.p
     </text>
   </svg>
 )}
+
+{lang === 'kt' && (
+  <svg aria-hidden="true" viewBox="0 0 24 24" class={className} fill="none">
+    {color ? (
+      <>
+        <defs>
+          <linearGradient
+            id="ob-kotlin-grad"
+            x1="21"
+            y1="3"
+            x2="3"
+            y2="21"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stop-color="#E44857" />
+            <stop offset="47%" stop-color="#C711E1" />
+            <stop offset="100%" stop-color="#7F52FF" />
+          </linearGradient>
+        </defs>
+        <path d="M21 21H3V3H21L12 12L21 21Z" fill="url(#ob-kotlin-grad)" />
+      </>
+    ) : (
+      <path d="M21 21H3V3H21L12 12L21 21Z" fill="currentColor" />
+    )}
+  </svg>
+)}

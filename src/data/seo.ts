@@ -132,6 +132,20 @@ const LANGUAGE_SEO: Record<LanguageKey, LanguageSeoMeta> = {
       'gRPC Java',
     ],
   },
+  kt: {
+    programmingLanguage: 'Kotlin',
+    runtimePlatform: 'Kotlin Multiplatform (JVM, Android, iOS, macOS, Linux, JS, WasmJs)',
+    keywords: [
+      'OmniBuf Kotlin',
+      'omnibuf-kt',
+      'Kotlin Multiplatform serialization',
+      'kotlinx.serialization BinaryFormat',
+      'protobuf-kotlin',
+      'protoc-gen-omnibuf-kt',
+      'KMP binary wire format',
+      'gRPC Kotlin',
+    ],
+  },
   cs: {
     programmingLanguage: 'C#',
     runtimePlatform: '.NET 8',
@@ -370,7 +384,11 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     'OmniBuf tooling',
     'omnibuf CLI',
     'OmniBuf VS Code',
+    'OmniBuf JetBrains',
     'OmniBuf Neovim',
+    'OmniBuf SQLite',
+    'OmniBuf DuckDB',
+    'OmniBuf PostgreSQL',
     'OmniBuf DevTools',
     'OmniBuf Wireshark',
     'OmniBuf mitmproxy',
@@ -388,10 +406,22 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
   '/tooling/editors': [
     'OmniBuf VS Code extension',
     'omnibuf-vscode',
+    'OmniBuf JetBrains plugin',
+    'omnibuf-jetbrains',
     'OmniBuf Neovim plugin',
     'omnibuf-vim',
     '.obuf hex editor',
     'binary file JSON editor',
+  ],
+  '/tooling/databases': [
+    'OmniBuf SQLite extension',
+    'omnibuf-sqlite',
+    'OmniBuf DuckDB extension',
+    'omnibuf-duckdb',
+    'OmniBuf PostgreSQL extension',
+    'omnibuf-postgres',
+    'binary SQL query',
+    'PostgreSQL varlena pgrx',
   ],
   '/tooling/devtools': [
     'OmniBuf DevTools',
@@ -571,7 +601,8 @@ export function getRouteSeoData(
     const keywords = ROUTE_KEYWORDS[normalizedPath] ?? DEFAULT_KEYWORDS;
     const runtimeMap: Record<string, string> = {
       'tooling-cli': 'macOS, Linux, Windows',
-      'tooling-editors': 'macOS, Linux, Windows (VS Code, Neovim, Vim)',
+      'tooling-editors': 'macOS, Linux, Windows (VS Code, JetBrains IDEs, Neovim, Vim)',
+      'tooling-databases': 'SQLite 3, DuckDB, PostgreSQL 15-19',
       'tooling-devtools': 'Chrome, Chromium, Edge, Brave, Firefox',
       'tooling-traffic': 'macOS, Linux, Windows (Wireshark, tshark, mitmproxy)',
     };

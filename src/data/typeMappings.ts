@@ -126,6 +126,25 @@ export const defaultTypeMappings: Record<LanguageKey, LanguageTypeMapping> = {
     noteHtml:
       'Java does not have unsigned integer primitives, which is annoying here: <code>int</code>, <code>long</code>, <code>int[]</code>, and <code>long[]</code> default to unsigned <code>uint32</code> and <code>uint64</code>. Put <code>wire = WireKind.SINT</code> (or <code>SFIXED32</code> / <code>SFIXED64</code>) on anything that can go negative, and use <code>keyWire</code> / <code>valueWire</code> for map overrides.',
   },
+  kt: {
+    title: 'Kotlin type defaults',
+    nativeLabel: 'Kotlin type',
+    rows: [
+      { nativeType: 'UByte, UShort, UInt', protoType: 'uint32' },
+      { nativeType: 'ULong', protoType: 'uint64' },
+      { nativeType: 'Byte, Short, Int', protoType: 'sint32' },
+      { nativeType: 'Long', protoType: 'sint64' },
+      { nativeType: 'Boolean', protoType: 'bool' },
+      { nativeType: 'Float / Double', protoType: 'float / double' },
+      { nativeType: 'String / ByteArray', protoType: 'string / bytes' },
+      { nativeType: 'enum class', protoType: 'enum' },
+      { nativeType: '@Serializable data class', protoType: 'message' },
+      { nativeType: 'List<T>, IntArray, LongArray', protoType: 'repeated T' },
+      { nativeType: 'Map<K, V>', protoType: 'map<K, V>' },
+    ],
+    noteHtml:
+      'Kotlin unsigned primitives (<code>UInt</code>, <code>ULong</code>) map straight to <code>WireUint</code>, while signed <code>Int</code> and <code>Long</code> default to ZigZag <code>WireSint</code>. Add <code>wire = WireKind.FIXED32</code>, <code>FIXED64</code>, <code>SFIXED32</code>, <code>SFIXED64</code>, <code>UINT</code>, or <code>SINT</code> on <code>@OmniBufField</code> for explicit wire overrides. Nullable fields (<code>T?</code>) omit <code>null</code> values on encode.',
+  },
   cs: {
     title: 'C# type defaults',
     nativeLabel: 'C# type',

@@ -6,6 +6,7 @@ export type LanguageKey =
   | 'cpp'
   | 'nano'
   | 'java'
+  | 'kt'
   | 'cs'
   | 'swift'
   | 'dart'
@@ -21,7 +22,12 @@ export type LanguageKey =
   | 'unreal';
 
 export type ToolingPageKey =
-  'tooling' | 'tooling-cli' | 'tooling-editors' | 'tooling-devtools' | 'tooling-traffic';
+  | 'tooling'
+  | 'tooling-cli'
+  | 'tooling-editors'
+  | 'tooling-databases'
+  | 'tooling-devtools'
+  | 'tooling-traffic';
 
 export type PageKey =
   | 'home'
@@ -134,6 +140,19 @@ export const languages: LanguageEntry[] = [
     packageLabel: 'com.omnibuf:omnibuf-java',
     shortPackage: 'com.omnibuf',
     summary: 'Annotated Java 21 records and POJOs, protobuf-java interop, and generated codecs.',
+    status: 'experimental',
+  },
+  {
+    key: 'kt',
+    category: 'language',
+    label: 'Kotlin',
+    shortLabel: 'Kotlin',
+    href: '/kt',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-kt',
+    packageLabel: 'com.omnibuf:omnibuf-kt',
+    shortPackage: 'omnibuf-kt',
+    summary:
+      'Pure Kotlin Multiplatform core, kotlinx.serialization BinaryFormat, protobuf-kotlin bridge, and buf codegen.',
     status: 'experimental',
   },
   {
@@ -343,8 +362,15 @@ export const toolingPages: ToolingEntry[] = [
     key: 'tooling-editors',
     href: '/tooling/editors',
     label: 'Editor Plugins',
-    desc: 'VS Code and Neovim extensions',
+    desc: 'VS Code, JetBrains IDEs, and Neovim',
     repoUrl: 'https://github.com/omnibuf/omnibuf-vscode',
+  },
+  {
+    key: 'tooling-databases',
+    href: '/tooling/databases',
+    label: 'SQL Databases',
+    desc: 'SQLite, DuckDB, and PostgreSQL extensions',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-postgres',
   },
   {
     key: 'tooling-devtools',

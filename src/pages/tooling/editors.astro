@@ -7,14 +7,17 @@ import Footer from '../../components/Footer.astro';
 
 const vscodeInstallSnippet = `code --install-extension omnibuf.omnibuf-vscode`;
 
+const jetbrainsBuildSnippet = `git clone https://github.com/omnibuf/omnibuf-jetbrains.git
+cd omnibuf-jetbrains && ./gradlew buildPlugin`;
+
 const lazyNvimSnippet = `{ "omnibuf/omnibuf-vim" }`;
 
 const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
 ---
 
 <Layout
-  title="Editor Plugins: VS Code, Neovim & Vim | OmniBuf"
-  description="View and edit binary .obuf files as syntax-highlighted JSON with split hex views in Visual Studio Code, Neovim, and Vim using the omnibuf CLI."
+  title="Editor Plugins: VS Code, JetBrains, Neovim & Vim | OmniBuf"
+  description="View and edit binary .obuf files as syntax-highlighted JSON with split hex views in VS Code, JetBrains IDEs, Neovim, and Vim via the omnibuf CLI."
 >
   <Navbar currentPage="tooling-editors" />
 
@@ -24,8 +27,8 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
         Editor plugins
       </h1>
       <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[64ch]">
-        Open binary <code>.obuf</code> files straight in Visual Studio Code or Neovim as readable
-        JSON, and save valid edits back to wire bytes. Both plugins call the{' '}
+        Open binary <code>.obuf</code> files straight in Visual Studio Code, JetBrains IDEs, or
+        Neovim as readable JSON, and save valid edits back to wire bytes. All three plugins call the{' '}
         <a href="/tooling/cli" class="doc-link">
           <code>omnibuf</code> CLI
         </a>{' '}
@@ -147,6 +150,68 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
         </figure>
       </div>
 
+      <!-- JetBrains IDEs -->
+      <div
+        id="jetbrains"
+        class="scroll-mt-16 bg-[#FAF8F2] border border-ink/15 rounded-lg p-5 sm:p-6 space-y-4"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3.5">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 100 100"
+              class="w-8 h-8 shrink-0"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="6" y="6" width="88" height="88" rx="14" fill="#18181B" />
+              <path d="M22 26H78V38H56V74H44V38H22V26Z" fill="#FF4F18" />
+              <rect x="22" y="70" width="24" height="8" rx="2" fill="#FFFFFF" />
+            </svg>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink">JetBrains IDEs</h2>
+          </div>
+          <code class="text-xs font-mono text-ink/65">com.omnibuf.jetbrains</code>
+        </div>
+
+        <p class="text-sm sm:text-base text-ink/85 leading-relaxed max-w-[65ch]">
+          Single IntelliJ Platform plugin targeting IntelliJ IDEA, GoLand, RustRover, Rider,
+          PyCharm, WebStorm, CLion, PhpStorm, and Android Studio (2024.3+). Opens{' '}
+          <code>*.obuf</code> files in a split JSON + 16-byte hex editor with toolbar controls for{' '}
+          <code>--schema</code>, <code>--type</code>, Field #0, deterministic mode, and an inline{' '}
+          <code>jq</code> query preview bar. Saves write atomically through a sibling temp file and
+          keep original bytes intact on invalid JSON.
+        </p>
+
+        <div class="bg-ink text-paper rounded-lg border border-ink/15 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-paper/12 text-xs font-mono text-paper/70">
+            <span>
+              Build plugin archive (install via Settings &rarr; Plugins &rarr; Install from Disk)
+            </span>
+            <button
+              type="button"
+              data-copy={jetbrainsBuildSnippet}
+              class="copy-snippet-btn min-w-[4rem] text-center px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+          <div class="p-3.5 font-mono text-xs sm:text-sm overflow-x-auto [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+            <Code code={jetbrainsBuildSnippet} lang="sh" theme="github-dark" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm no-print">
+          <a
+            href="https://github.com/omnibuf/omnibuf-jetbrains"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary px-3.5 py-2"
+          >
+            GitHub Repository &rarr;
+          </a>
+        </div>
+      </div>
+
       <!-- Neovim / Vim -->
       <div
         id="neovim"
@@ -253,8 +318,14 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
         {
           href: '/tooling/cli',
           label: 'omnibuf cli',
-          description: 'Install the CLI binary used by both editor extensions.',
+          description: 'Install the CLI binary used by all three editor plugins.',
           accent: true,
+        },
+        {
+          href: '/tooling/databases',
+          label: 'sql databases',
+          description:
+            'Query, index, and splice .obuf blobs inside SQLite, DuckDB, and PostgreSQL.',
         },
         {
           href: '/tooling/devtools',
@@ -262,13 +333,8 @@ const vimPlugSnippet = `Plug 'omnibuf/omnibuf-vim'`;
           description: 'Inspect live browser OmniBuf requests next to the Network tab.',
         },
         {
-          href: '/tooling/traffic',
-          label: 'traffic inspection',
-          description: 'Dissect TCP, HTTP/2, and gRPC packets in Wireshark and mitmproxy.',
-        },
-        {
           href: '/languages',
-          label: 'all 20 runtimes',
+          label: 'all 21 runtimes',
           description: 'Generate codecs and write .obuf payloads from your runtime.',
         },
       ]}

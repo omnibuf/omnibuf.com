@@ -4,12 +4,13 @@ import Navbar from '../components/Navbar.astro';
 import PageCrosslinks from '../components/PageCrosslinks.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
+import EcosystemTree from '../components/EcosystemTree.astro';
 import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languages';
 ---
 
 <Layout
-  title="20 Language & Game Engine Runtimes | OmniBuf"
-  description="OmniBuf runtimes for 15 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), verified by the cross-language conformance suite."
+  title="21 Language & Game Engine Runtimes | OmniBuf"
+  description="OmniBuf runtimes for 16 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), verified by the cross-language conformance suite."
 >
   <Navbar currentPage="languages" />
 
@@ -102,13 +103,15 @@ import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languag
       </div>
     </section>
 
+    <EcosystemTree />
+
     <PageCrosslinks
       embedded
       links={[
         {
           href: '/benchmarks',
           label: 'runtime benchmarks',
-          description: 'Compare encode, decode, and wire-splicing speeds across all 20 runtimes.',
+          description: 'Compare encode, decode, and wire-splicing speeds across all 21 runtimes.',
           accent: true,
         },
         {
@@ -124,7 +127,7 @@ import { gameEngineRuntimes, languageRuntimes, languages } from '../data/languag
         {
           href: '/tooling',
           label: 'inspection & tooling',
-          description: 'CLI, VS Code, Neovim, browser DevTools, Wireshark, and mitmproxy.',
+          description: 'CLI, editors, SQL database extensions, DevTools, Wireshark, and mitmproxy.',
         },
       ]}
     />
