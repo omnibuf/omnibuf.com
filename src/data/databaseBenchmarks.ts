@@ -43,25 +43,19 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       {
         title: '1M-row nested WHERE filter',
         summary:
-          'Counts rows matching location.city across 1,000,000 11-field PeerUpdate rows without decoding earlier fields.',
+          "Counts rows matching location.city across 1,000,000 PeerUpdate payloads, querying either by numeric field ID ('9.3') or embedded field name ('location.city').",
         metricHeader: 'Latency (shorter = faster)',
         unitKind: 'latency',
         rows: [
           {
-            name: 'OmniBuf variadic int',
-            val: 202.84,
-            display: '202.8 ms',
+            name: 'OmniBuf by field ID',
+            val: 214.29,
+            display: '214.3 ms',
             highlight: true,
             baseline: true,
           },
           {
-            name: 'OmniBuf dot path',
-            val: 214.29,
-            display: '214.3 ms',
-            highlight: true,
-          },
-          {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 270.71,
             display: '270.7 ms',
             highlight: true,
@@ -78,14 +72,14 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         unitKind: 'latency',
         rows: [
           {
-            name: 'OmniBuf dot path',
+            name: 'OmniBuf by field ID',
             val: 1226.41,
             display: '1.23 s',
             highlight: true,
             baseline: true,
           },
           {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 1405.07,
             display: '1.41 s',
             highlight: true,
@@ -97,7 +91,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       {
         title: 'Storage size on disk (1M rows)',
         summary:
-          'Total SQLite database file size for 1,000,000 11-field PeerUpdate rows compared against SQLite JSONB and JSON.',
+          'Total SQLite database file size for 1,000,000 PeerUpdate rows compared against SQLite JSONB and JSON.',
         metricHeader: 'File size (shorter = smaller)',
         unitKind: 'size',
         rows: [
@@ -109,7 +103,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
             baseline: true,
           },
           {
-            name: 'OmniBuf + Field #0',
+            name: 'OmniBuf with field names',
             val: 684.4,
             display: '684.4 MB',
             highlight: true,
@@ -125,7 +119,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       '1,000,000 PeerUpdate rows · median of 5 runs',
     ],
     environmentParagraphs: [
-      'Measured against built-in SQLite <code>json_extract</code> and <code>jsonb_extract</code> over 1,000,000 identical 11-field <code>PeerUpdate</code> rows. Path strings and Field #0 schema prefixes are cached per statement via <code>sqlite3_get_auxdata</code>.',
+      "Measured against built-in SQLite <code>json_extract</code> and <code>jsonb_extract</code> over 1,000,000 identical 11-field <code>PeerUpdate</code> rows. Querying by field ID uses compact packets (<code>'9.3'</code>; variadic integer arguments <code>9, 3</code> run in 202.8 ms); querying by field name resolves embedded Field #0 metadata (<code>'location.city'</code>).",
       'Full harness and raw output live in <code>omnibuf-sqlite/testdata/benchmarks.json</code>.',
     ],
   },
@@ -140,13 +134,13 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       {
         title: '1M-row nested WHERE filter',
         summary:
-          'Counts rows matching location.city across 1,000,000 11-field PeerUpdate payloads (35.7M rows/s on OmniBuf).',
+          "Counts rows matching location.city across 1,000,000 PeerUpdate payloads (35.7M rows/s by field ID '9.3', 22.7M rows/s by field name 'location.city').",
         metricHeader: 'Latency, log scale (shorter = faster)',
         unitKind: 'latency',
         logScale: true,
         rows: [
           {
-            name: 'OmniBuf numeric path',
+            name: 'OmniBuf by field ID',
             val: 28,
             display: '28 ms',
             ops: '35.7M rows/s',
@@ -154,17 +148,10 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
             baseline: true,
           },
           {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 44,
             display: '44 ms',
             ops: '22.7M rows/s',
-            highlight: true,
-          },
-          {
-            name: 'OmniBuf Field #0 numeric',
-            val: 50,
-            display: '50 ms',
-            ops: '20.0M rows/s',
             highlight: true,
           },
           {
@@ -190,7 +177,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         logScale: true,
         rows: [
           {
-            name: 'OmniBuf numeric path',
+            name: 'OmniBuf by field ID',
             val: 31,
             display: '31 ms',
             ops: '32.3M rows/s',
@@ -198,14 +185,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
             baseline: true,
           },
           {
-            name: 'OmniBuf Field #0 numeric',
-            val: 37,
-            display: '37 ms',
-            ops: '27.0M rows/s',
-            highlight: true,
-          },
-          {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 42,
             display: '42 ms',
             ops: '23.8M rows/s',
@@ -228,7 +208,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       {
         title: 'Storage size on disk (1M rows)',
         summary:
-          'Compressed DuckDB database file size on disk across 1,000,000 11-field PeerUpdate payloads.',
+          'Compressed DuckDB database file size on disk across 1,000,000 PeerUpdate payloads.',
         metricHeader: 'File size (shorter = smaller)',
         unitKind: 'size',
         rows: [
@@ -242,7 +222,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
           },
           { name: 'JSON', val: 226.5, display: '226.5 MB' },
           {
-            name: 'OmniBuf + Field #0',
+            name: 'OmniBuf with field names',
             val: 268.7,
             display: '268.7 MB',
             highlight: true,
@@ -256,7 +236,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       '1,000,000 PeerUpdate rows · median of 5 runs',
     ],
     environmentParagraphs: [
-      'Measured against DuckDB built-in <code>json_extract_string</code> and the <code>protoduck</code> Protobuf community extension. Constant paths resolve once per 2,048-row DataChunk, and Field #0 schemas are verified per row against a thread-local MRU cache.',
+      "Measured against DuckDB built-in <code>json_extract_string</code> and the <code>protoduck</code> Protobuf community extension. Querying by field ID uses compact packets (<code>'9.3'</code>); querying by field name resolves embedded Field #0 metadata (<code>'location.city'</code>).",
       'Full harness and raw output live in <code>omnibuf-duckdb/testdata/benchmarks.json</code>.',
     ],
   },
@@ -271,19 +251,19 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       {
         title: '1M-row nested WHERE filter',
         summary:
-          'Counts rows matching location.city across 1,000,000 11-field PeerUpdate rows on a single PostgreSQL worker.',
+          "Counts rows matching location.city across 1,000,000 PeerUpdate rows on a single PostgreSQL worker, by field ID ('9.3') or embedded field name ('location.city').",
         metricHeader: 'Latency (shorter = faster)',
         unitKind: 'latency',
         rows: [
           {
-            name: 'OmniBuf numeric path',
+            name: 'OmniBuf by field ID',
             val: 159.42,
             display: '159.4 ms',
             highlight: true,
             baseline: true,
           },
           {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 189.82,
             display: '189.8 ms',
             highlight: true,
@@ -299,14 +279,14 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         unitKind: 'latency',
         rows: [
           {
-            name: 'OmniBuf numeric path',
+            name: 'OmniBuf by field ID',
             val: 239.2,
             display: '239.2 ms',
             highlight: true,
             baseline: true,
           },
           {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 279.9,
             display: '279.9 ms',
             highlight: true,
@@ -317,7 +297,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       {
         title: 'Storage size on disk (1M rows)',
         summary:
-          'Total PostgreSQL relation size including heap and TOAST pages across 1,000,000 11-field PeerUpdate rows.',
+          'Total PostgreSQL relation size including heap and TOAST pages across 1,000,000 PeerUpdate rows.',
         metricHeader: 'Relation size (shorter = smaller)',
         unitKind: 'size',
         rows: [
@@ -329,7 +309,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
             baseline: true,
           },
           {
-            name: 'OmniBuf + Field #0',
+            name: 'OmniBuf with field names',
             val: 630.4,
             display: '630.4 MB',
             highlight: true,
@@ -344,14 +324,14 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         unitKind: 'latency',
         rows: [
           {
-            name: 'OmniBuf numeric path',
+            name: 'OmniBuf by field ID',
             val: 63.04,
             display: '63.0 ms',
             highlight: true,
             baseline: true,
           },
           {
-            name: 'OmniBuf Field #0 named',
+            name: 'OmniBuf by field name',
             val: 80.06,
             display: '80.1 ms',
             highlight: true,
@@ -366,7 +346,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
         unitKind: 'latency',
         rows: [
           {
-            name: 'OmniBuf numeric path',
+            name: 'OmniBuf by field ID',
             val: 88.98,
             display: '89.0 ms',
             highlight: true,
@@ -398,7 +378,7 @@ export const databaseBenchmarkList: DatabaseBenchmarkSuite[] = [
       '1,000,000 PeerUpdate rows · median of 5 runs',
     ],
     environmentParagraphs: [
-      'Measured against native PostgreSQL <code>jsonb</code> on identical 11-field <code>PeerUpdate</code> payloads. Direct V1 entrypoints unpack inline varlenas without copying and cache constant paths and Field #0 schemas in <code>fn_extra</code>.',
+      "Measured against native PostgreSQL <code>jsonb</code> on identical 11-field <code>PeerUpdate</code> payloads. Querying by field ID uses compact packets (<code>'9.3'</code>); querying by field name resolves embedded Field #0 metadata (<code>'location.city'</code>).",
       'Full harness and raw output live in <code>omnibuf-postgres/testdata/benchmarks.json</code>.',
     ],
   },
