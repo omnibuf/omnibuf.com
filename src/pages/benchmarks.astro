@@ -295,7 +295,7 @@ function computeDbBarPct(val: number, rows: DatabaseBenchmarkRow[], logScale = f
   const vals = rows.map((r) => r.val).filter((v) => v > 0);
   const maxVal = Math.max(...vals, 1);
   if (logScale) {
-    const minVal = Math.min(...vals, 1);
+    const minVal = vals.length > 0 ? Math.min(...vals) : 1;
     const logMin = Math.log10(minVal);
     const logMax = Math.log10(maxVal);
     const span = Math.max(logMax - logMin, 0.001);
