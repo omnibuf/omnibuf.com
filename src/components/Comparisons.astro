@@ -505,7 +505,7 @@ const compareFaqJsonLd = {
                             <span
                               class={
                                 row.omniEnc <= row.oppEnc
-                                  ? 'text-accent font-semibold'
+                                  ? 'text-accent font-semibold underline underline-offset-[3px] decoration-current'
                                   : 'text-accent'
                               }
                             >
@@ -514,8 +514,8 @@ const compareFaqJsonLd = {
                             <span class="text-[var(--ink-3)] mx-1">vs</span>
                             <span
                               class={
-                                row.oppEnc < row.omniEnc
-                                  ? 'text-[var(--ink)] font-semibold'
+                                row.oppEnc <= row.omniEnc
+                                  ? 'text-[var(--ink)] font-semibold underline underline-offset-[3px] decoration-current'
                                   : 'text-[var(--ink-2)]'
                               }
                             >
@@ -526,7 +526,7 @@ const compareFaqJsonLd = {
                             <span
                               class={
                                 row.omniDec <= row.oppDec
-                                  ? 'text-accent font-semibold'
+                                  ? 'text-accent font-semibold underline underline-offset-[3px] decoration-current'
                                   : 'text-accent'
                               }
                             >
@@ -535,8 +535,8 @@ const compareFaqJsonLd = {
                             <span class="text-[var(--ink-3)] mx-1">vs</span>
                             <span
                               class={
-                                row.oppDec < row.omniDec
-                                  ? 'text-[var(--ink)] font-semibold'
+                                row.oppDec <= row.omniDec
+                                  ? 'text-[var(--ink)] font-semibold underline underline-offset-[3px] decoration-current'
                                   : 'text-[var(--ink-2)]'
                               }
                             >
@@ -549,7 +549,7 @@ const compareFaqJsonLd = {
                                 <span
                                   class={
                                     row.omniLkp <= row.oppLkp
-                                      ? 'text-accent font-semibold'
+                                      ? 'text-accent font-semibold underline underline-offset-[3px] decoration-current'
                                       : 'text-accent'
                                   }
                                 >
@@ -558,8 +558,8 @@ const compareFaqJsonLd = {
                                 <span class="text-[var(--ink-3)] mx-1">vs</span>
                                 <span
                                   class={
-                                    row.oppLkp < row.omniLkp
-                                      ? 'text-[var(--ink)] font-semibold'
+                                    row.oppLkp <= row.omniLkp
+                                      ? 'text-[var(--ink)] font-semibold underline underline-offset-[3px] decoration-current'
                                       : 'text-[var(--ink-2)]'
                                   }
                                 >
