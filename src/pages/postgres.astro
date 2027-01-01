@@ -1,0 +1,343 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
+import InstallTabs from '../components/InstallTabs.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
+import Footer from '../components/Footer.astro';
+
+const tarballInstall = `curl -LO https://github.com/omnibuf/omnibuf-postgres/releases/latest/download/omnibuf-postgres-pg17-linux-amd64.tar.gz
+sudo tar -xzf omnibuf-postgres-pg17-linux-amd64.tar.gz -C /`;
+
+const cargoInstall = `git clone https://github.com/omnibuf/omnibuf-postgres.git
+cd omnibuf-postgres
+cargo pgrx install --release --no-default-features --features pg17`;
+
+const operatorsSnippet = `CREATE EXTENSION omnibuf;
+
+CREATE TABLE events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  payload omnibuf NOT NULL
+);
+
+-- Expression index over a zero-decode nested path lookup
+CREATE INDEX idx_events_city ON events ((payload ->> '9.3'));
+
+INSERT INTO events (payload)
+VALUES (omnibuf_from_json('{"asn":64512,"location":{"city":"FRA"}}'::jsonb));
+
+-- Query with jsonb-style operators and cast back to jsonb when needed
+SELECT id, payload ->> 'location.city' AS city, payload::jsonb
+FROM events
+WHERE (payload ->> '9.3') = 'FRA';`;
+
+const spliceSnippet = `-- Splice a 64-bit sequence counter in place without rewriting untouched fields
+UPDATE events
+SET payload = omnibuf_splice_uint(payload, 11, 9876543211)
+WHERE id = 1;
+
+-- Expand top-level fields or nested arrays with the omnibuf_each SRF
+SELECT field_num, name, wire_type, value
+FROM events, LATERAL omnibuf_each(payload)
+WHERE id = 1;`;
+
+const pgFunctions = [
+  {
+    fn: 'omnibuf (varlena type)',
+    ret: 'omnibuf',
+    desc: 'Native TOAST-able column type validated on input, with casts to and from bytea and jsonb.',
+  },
+  {
+    fn: 'payload -> path / ->> path / #>> text[]',
+    ret: 'omnibuf / text',
+    desc: 'jsonb-style path operators backed by zero-decode header hopping over numeric or Field #0 paths.',
+  },
+  {
+    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes / _submsg',
+    ret: 'SQL scalar / omnibuf',
+    desc: 'IMMUTABLE STRICT PARALLEL SAFE extractors for expression indexes and parallel seq scans.',
+  },
+  {
+    fn: 'omnibuf_valid(bytea) / omnibuf_wire_type(payload, path)',
+    ret: 'boolean / text',
+    desc: 'Checks v1 structural framing, UTF-8, and depth (<= 32), or returns a field wire type.',
+  },
+  {
+    fn: 'omnibuf_to_json(payload) / omnibuf_from_json(jsonb[, field0])',
+    ret: 'jsonb / omnibuf',
+    desc: 'Converts between jsonb and OmniBuf v1 wire bytes (Field #0 enabled by default).',
+  },
+  {
+    fn: 'omnibuf_splice_{uint,int,float,text,bytes,bool,clear}',
+    ret: 'omnibuf',
+    desc: 'Updates or removes a top-level field in place while copying untouched and unknown fields verbatim.',
+  },
+  {
+    fn: 'omnibuf_schema(payload)',
+    ret: 'jsonb',
+    desc: 'Extracts embedded Field #0 SchemaMeta as jsonb, or NULL.',
+  },
+  {
+    fn: 'omnibuf_each(payload[, path])',
+    ret: 'SETOF record',
+    desc: 'Set-returning function yielding (field_num, name, wire_type, value) rows for LATERAL joins.',
+  },
+];
+
+const faqItems = [
+  {
+    id: 'pg-faq-versions',
+    question: 'Which PostgreSQL versions are supported?',
+    paragraphs: [
+      'Built on Rust <code>pgrx</code> 0.20.1 with CI covering PostgreSQL 15, 16, 17, and 18 (plus feature support for PG 19). Prebuilt release tarballs ship for PG 15-18 on Linux amd64 and PG 17 on Linux arm64 and macOS arm64.',
+    ],
+  },
+  {
+    id: 'pg-faq-jsonb',
+    question: 'Why does OmniBuf beat jsonb on both scans and expression indexes?',
+    paragraphs: [
+      'Compact OmniBuf rows are roughly one-third the size of equivalent <code>jsonb</code> rows (372 MiB vs 1.1 GiB at 1M rows), which cuts page I/O and TOAST overhead dramatically. On top of that, the native <code>omnibuf</code> type validates once on insert so read paths skip re-validation and jump directly across length-prefixed containers.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for PostgreSQL: Native Type, Operators & pgrx"
+  description="Store compact OmniBuf v1 payloads in PostgreSQL 15-19 with a native varlena type, jsonb casts, -> and ->> operators, expression indexes, and wire splicing."
+>
+  <Navbar currentPage="postgres" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="flex items-center gap-6 lg:gap-10">
+        <div class="min-w-0 space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+              OmniBuf <span class="text-[#FF4F18]">for PostgreSQL</span>
+            </h1>
+            <LanguageIcon lang="postgres" color class="w-14 h-14 sm:hidden shrink-0" />
+          </div>
+
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Rust <code>pgrx</code> extension wrapping <code>omnibuf-rs</code> for PostgreSQL 15
+            through 19. Ships a native TOAST-able <code>omnibuf</code> varlena type,{' '}
+            <code>jsonb</code> and <code>bytea</code> casts, familiar <code>-&gt;</code> and{' '}
+            <code>-&gt;&gt;</code> operators, expression indexes, and in-place wire splicing at a
+            third the table size of <code>jsonb</code>.
+          </p>
+
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-postgres/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              Download Latest &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-postgres"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a href="/benchmarks?lang=postgres" class="btn-secondary px-4 py-2">
+              PostgreSQL Benchmarks &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="hidden sm:flex flex-1 items-center justify-center">
+          <LanguageIcon lang="postgres" color class="w-28 h-28 lg:w-36 lg:h-36 shrink-0" />
+        </div>
+      </div>
+
+      <InstallTabs
+        ariaLabel="PostgreSQL install options"
+        items={[
+          { label: 'Prebuilt Tarball (PG 15-18)', code: tarballInstall },
+          { label: 'Build from Source (cargo-pgrx)', code: cargoInstall },
+        ]}
+      />
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Native columns, operators, and wire splicing.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          All extractors are <code>IMMUTABLE STRICT PARALLEL SAFE</code> for parallel scans and
+          expression indexes.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div class="py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              Native omnibuf column &amp; jsonb-style operators
+            </h3>
+            <p class="text-base text-ink/85 leading-relaxed">
+              Store validated wire packets directly in an <code>omnibuf</code> column, index nested
+              paths with <code>-&gt;&gt;</code>, and cast back to <code>jsonb</code> whenever you
+              want ad-hoc JSON tooling.
+            </p>
+          </div>
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Native Type, Index &amp; Operators
+                </div>
+                <button
+                  type="button"
+                  data-copy={operatorsSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={operatorsSnippet} lang="sql" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div class="py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              In-place wire splicing &amp; omnibuf_each
+            </h3>
+            <p class="text-base text-ink/85 leading-relaxed">
+              Patch a top-level counter or string right inside an <code>UPDATE</code> statement
+              while preserving untouched and unknown fields. Use <code>LATERAL omnibuf_each</code>{' '}
+              to expand message fields or nested arrays into rows.
+            </p>
+          </div>
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Wire Splicing &amp; omnibuf_each
+                </div>
+                <button
+                  type="button"
+                  data-copy={spliceSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={spliceSnippet} lang="sql" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="reference"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15 space-y-5"
+    >
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Reference.</h2>
+      <div class="overflow-x-auto border border-[var(--hairline)] rounded-[2px] bg-[var(--bg-surface)]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--hairline)] font-mono text-xs text-[var(--ink-3)]">
+              <th class="py-2.5 px-4 font-semibold">Function / Operator</th>
+              <th class="py-2.5 px-4 font-semibold">Return</th>
+              <th class="py-2.5 px-4 font-semibold">Behavior</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--hairline-soft)]">
+            {pgFunctions.map((row) => (
+              <tr>
+                <td class="py-2.5 px-4 font-mono text-xs text-[var(--ink)]">{row.fn}</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-[var(--ink-3)] whitespace-nowrap">
+                  {row.ret}
+                </td>
+                <td class="py-2.5 px-4 text-[var(--ink-2)]">{row.desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section
+      id="postgres-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          PostgreSQL questions.
+        </h2>
+      </div>
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {faqItems.map((item) => (
+          <div id={item.id} class="py-8 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink">
+              {item.question}
+            </h3>
+            <div class="lg:col-span-7 space-y-3 text-base text-ink/85 leading-relaxed max-w-[65ch]">
+              {item.paragraphs.map((p) => (
+                <p set:html={p} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    </section>
+
+    <PageCrosslinks
+      links={[
+        {
+          href: '/sqlite',
+          label: 'omnibuf for sqlite',
+          description: 'Loadable C++20 extension with generated column indexes and omnibuf_each.',
+          accent: true,
+        },
+        {
+          href: '/duckdb',
+          label: 'omnibuf for duckdb',
+          description: 'Vectorized 1M-row analytics, LIST arrays, and read_omnibuf file scans.',
+        },
+        {
+          href: '/rs',
+          label: 'omnibuf for rust',
+          description: 'Zero-dependency Rust core backing omnibuf-postgres.',
+        },
+        {
+          href: '/runtimes',
+          label: 'all runtimes',
+          description: 'Languages, game engines, databases, and the dependency tree.',
+        },
+      ]}
+    />
+  </main>
+
+  <Footer />
+</Layout>

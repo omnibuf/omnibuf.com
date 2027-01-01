@@ -21,13 +21,10 @@ export type LanguageKey =
   | 'gamemaker'
   | 'unreal';
 
+export type DatabaseKey = 'sqlite' | 'duckdb' | 'postgres';
+
 export type ToolingPageKey =
-  | 'tooling'
-  | 'tooling-cli'
-  | 'tooling-editors'
-  | 'tooling-databases'
-  | 'tooling-devtools'
-  | 'tooling-traffic';
+  'tooling' | 'tooling-cli' | 'tooling-editors' | 'tooling-devtools' | 'tooling-traffic';
 
 export type PageKey =
   | 'home'
@@ -35,9 +32,10 @@ export type PageKey =
   | 'compare'
   | 'benchmarks'
   | 'spec'
-  | 'languages'
+  | 'runtimes'
   | ToolingPageKey
   | LanguageKey
+  | DatabaseKey
   | 'none';
 
 export interface LanguageEntry {
@@ -324,6 +322,49 @@ export const languages: LanguageEntry[] = [
 export const languageRuntimes = languages.filter((l) => l.category === 'language');
 export const gameEngineRuntimes = languages.filter((l) => l.category === 'game');
 
+export interface DatabaseEntry {
+  key: DatabaseKey;
+  label: string;
+  shortLabel: string;
+  href: string;
+  repoUrl: string;
+  packageLabel: string;
+  summary: string;
+}
+
+export const databaseRuntimes: DatabaseEntry[] = [
+  {
+    key: 'sqlite',
+    label: 'SQLite',
+    shortLabel: 'SQLite',
+    href: '/sqlite',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-sqlite',
+    packageLabel: 'omnibuf-sqlite',
+    summary:
+      'Loadable C++20 extension with generated column indexes, omnibuf_each, and in-place splicing.',
+  },
+  {
+    key: 'duckdb',
+    label: 'DuckDB',
+    shortLabel: 'DuckDB',
+    href: '/duckdb',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-duckdb',
+    packageLabel: 'omnibuf.duckdb_extension',
+    summary:
+      'Vectorized C Extension API plugin with read_omnibuf ingestion and native LIST array extractors.',
+  },
+  {
+    key: 'postgres',
+    label: 'PostgreSQL',
+    shortLabel: 'PostgreSQL',
+    href: '/postgres',
+    repoUrl: 'https://github.com/omnibuf/omnibuf-postgres',
+    packageLabel: 'omnibuf-postgres',
+    summary:
+      'Rust pgrx extension for PG 15-19 with a native omnibuf type, jsonb casts, and ->/->> operators.',
+  },
+];
+
 export const primaryNavPages = [
   { href: '/', key: 'home', label: 'Overview' },
   { href: '/how-it-works', key: 'how-it-works', label: 'How It Works' },
@@ -331,9 +372,9 @@ export const primaryNavPages = [
 ] as const;
 
 export const languagesNavPage = {
-  href: '/languages',
-  key: 'languages',
-  label: 'Languages',
+  href: '/runtimes',
+  key: 'runtimes',
+  label: 'Runtimes',
 } as const;
 
 export const benchmarksNavPage = {
@@ -364,13 +405,6 @@ export const toolingPages: ToolingEntry[] = [
     label: 'Editor Plugins',
     desc: 'VS Code, JetBrains IDEs, and Neovim',
     repoUrl: 'https://github.com/omnibuf/omnibuf-vscode',
-  },
-  {
-    key: 'tooling-databases',
-    href: '/tooling/databases',
-    label: 'SQL Databases',
-    desc: 'SQLite, DuckDB, and PostgreSQL extensions',
-    repoUrl: 'https://github.com/omnibuf/omnibuf-postgres',
   },
   {
     key: 'tooling-devtools',
@@ -404,12 +438,15 @@ export const specNavPage = {
 export const totalSitePages =
   primaryNavPages.length +
   languages.length +
+  databaseRuntimes.length +
   toolingPages.length +
-  4; /* Benchmarks + Languages + Tooling + Specification */
+  4; /* Benchmarks + Runtimes + Tooling + Specification */
 
 export function getGitHubUrlForPage(currentPage: PageKey): string {
   const lang = languages.find((l) => l.key === currentPage);
   if (lang) return lang.repoUrl;
+  const db = databaseRuntimes.find((d) => d.key === currentPage);
+  if (db) return db.repoUrl;
   const tool = toolingPages.find((t) => t.key === currentPage);
   if (tool) return tool.repoUrl;
   if (currentPage === 'tooling') return cliNavPage.repoUrl;

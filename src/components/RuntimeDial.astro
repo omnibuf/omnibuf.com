@@ -1,18 +1,45 @@
 ---
-import { languages } from '../data/languages';
+import { databaseRuntimes, languages } from '../data/languages';
 import LanguageIcon from './LanguageIcon.astro';
 
-const total = languages.length;
-const stepDeg = 360 / total; // 18 deg per runtime
+const pinnedKeys = ['go', 'es', 'rs', 'postgres'] as const;
 
-// 120 perimeter ticks (every 3 deg): major detent every 18 deg (i % 6 === 0), half-step every 9 deg
-const ticks = Array.from({ length: 120 }, (_, i) => {
-  const deg = i * 3;
+const allRuntimes = [
+  ...languages.map((lang) => ({
+    key: lang.key,
+    label: lang.shortLabel.toLowerCase(),
+    fullLabel: lang.label.toLowerCase(),
+    href: lang.href,
+  })),
+  ...databaseRuntimes.map((db) => ({
+    key: db.key,
+    label: db.shortLabel.toLowerCase(),
+    fullLabel: db.label.toLowerCase(),
+    href: db.href,
+  })),
+];
+
+const byKey = new Map(allRuntimes.map((item) => [item.key, item]));
+const orderedInitial = [
+  ...pinnedKeys
+    .map((key) => byKey.get(key))
+    .filter((item): item is (typeof allRuntimes)[number] => item !== undefined),
+  ...allRuntimes.filter((item) => !pinnedKeys.includes(item.key as (typeof pinnedKeys)[number])),
+];
+
+// Generous fixed angular spacing (20 deg per notch -> 18 major detents around 360 deg).
+// The full list (24 runtimes) exceeds 360 deg; only spokes near the visible arc are rendered.
+const stepDeg = 20;
+const pinnedCount = pinnedKeys.length;
+
+// 180 perimeter ticks (every 2 deg): major detent every 20 deg (i % 10 === 0), half-step every 10 deg
+const ticks = Array.from({ length: 180 }, (_, i) => {
+  const deg = i * 2;
   const rad = (deg * Math.PI) / 180;
-  const isMajor = i % 6 === 0;
-  const isMid = !isMajor && i % 3 === 0;
-  const rOuter = 267;
-  const rInner = isMajor ? 248 : isMid ? 256 : 260;
+  const isMajor = i % 10 === 0;
+  const isMid = !isMajor && i % 5 === 0;
+  const rOuter = 247;
+  const rInner = isMajor ? 228 : isMid ? 236 : 240;
   return {
     x1: (Math.cos(rad) * rInner).toFixed(2),
     y1: (Math.sin(rad) * rInner).toFixed(2),
@@ -23,18 +50,19 @@ const ticks = Array.from({ length: 120 }, (_, i) => {
   };
 });
 
-const dialItems = languages.map((lang, idx) => {
-  const deg = idx * stepDeg;
-  const rel = deg > 180 ? deg - 360 : deg;
-  const absRel = Math.abs(rel);
-  const initialOpacity = absRel < 50 ? Math.max(0, 1 - Math.pow(absRel / 48, 1.55)) : 0;
+const total = orderedInitial.length;
+const dialItems = orderedInitial.map((item, idx) => {
+  let deltaSteps = idx;
+  if (deltaSteps > total / 2) deltaSteps -= total;
+  const relDeg = deltaSteps * stepDeg;
+  const absRel = Math.abs(relDeg);
+  const visible = absRel < 62;
+  const initialOpacity = absRel < 54 ? Math.max(0, 1 - Math.pow(absRel / 52, 1.55)) : 0;
   return {
     idx,
-    key: lang.key,
-    label: lang.shortLabel.toLowerCase(),
-    fullLabel: lang.label.toLowerCase(),
-    href: lang.href,
-    deg,
+    ...item,
+    relDeg,
+    visible,
     initialOpacity: initialOpacity.toFixed(3),
   };
 });
@@ -46,6 +74,7 @@ const dialItems = languages.map((lang, idx) => {
     dialItems.map(({ key, label, fullLabel, href }) => ({ key, label, fullLabel, href })),
   )}
   data-step={stepDeg}
+  data-pinned={pinnedCount}
   class="relative hidden lg:flex items-center justify-end w-full h-[380px] select-none"
   aria-label="Interactive supported runtimes combination dial"
 >
@@ -61,12 +90,12 @@ const dialItems = languages.map((lang, idx) => {
     </svg>
   </div>
 
-  <!-- Oversized Sweeping Combination-Lock Arc (fades off at top, bottom & right) -->
+  <!-- Oversized Sweeping Combination-Lock Arc (fades off at top & bottom) -->
   <div
     data-dial-viewport
-    class="dial-viewport relative w-[264px] xl:w-[288px] h-[380px] overflow-hidden shrink-0"
+    class="dial-viewport relative w-[294px] xl:w-[316px] h-[380px] overflow-hidden shrink-0"
   >
-    <!-- Soft edge fades so the oversized wheel dissolves organically -->
+    <!-- Soft top/bottom fades so the oversized wheel dissolves organically -->
     <div
       class="pointer-events-none absolute inset-x-0 top-0 h-24 z-20"
       style="background: linear-gradient(to bottom, var(--ground) 14%, transparent 100%);"
@@ -77,38 +106,32 @@ const dialItems = languages.map((lang, idx) => {
       style="background: linear-gradient(to top, var(--ground) 14%, transparent 100%);"
       aria-hidden="true"
     ></div>
-    <div
-      class="pointer-events-none absolute inset-y-0 right-0 w-16 z-20"
-      style="background: linear-gradient(to left, var(--ground) 10%, transparent 100%);"
-      aria-hidden="true"
-    ></div>
 
     <!-- Stationary Viewing-Window Rectangle Framing the Active Runtime -->
     <div
-      class="pointer-events-none absolute left-[32px] top-1/2 -translate-y-1/2 w-[160px] h-[42px] border border-[var(--accent)] rounded-[2px] z-10"
+      class="pointer-events-none absolute left-[30px] top-1/2 -translate-y-1/2 w-[156px] h-[42px] border border-[var(--accent)] rounded-[2px] z-10"
       style="box-shadow: inset 0 0 0 1px var(--accent-soft);"
       aria-hidden="true"
     ></div>
 
-    <!-- Wheel Pivot (off-canvas to the right so only a bold sweeping arc enters view) -->
-    <div data-dial-wheel class="absolute left-[276px] top-[190px] w-0 h-0 will-change-transform">
-      <!-- Engraved Oversized Combination-Lock Wheel (R = 268px) -->
+    <!-- Engraved Rotating Dial Ring (centered at x=252px, y=190px) -->
+    <div data-dial-wheel class="absolute left-[252px] top-[190px] w-0 h-0 will-change-transform">
       <svg
-        width="552"
-        height="552"
-        viewBox="-276 -276 552 552"
-        class="absolute -left-[276px] -top-[276px] pointer-events-none"
+        width="512"
+        height="512"
+        viewBox="-256 -256 512 512"
+        class="absolute -left-[256px] -top-[256px] pointer-events-none"
         aria-hidden="true"
       >
         <circle
           cx="0"
           cy="0"
-          r="268"
+          r="248"
           fill="var(--bg-surface)"
           stroke="var(--border-strong)"
           stroke-width="1.35"
         />
-        <circle cx="0" cy="0" r="246" fill="none" stroke="var(--hairline)" stroke-width="1" />
+        <circle cx="0" cy="0" r="226" fill="none" stroke="var(--hairline)" stroke-width="1" />
 
         {ticks.map((t) => (
           <line
@@ -123,11 +146,11 @@ const dialItems = languages.map((lang, idx) => {
           />
         ))}
 
-        <!-- Inner Concentric Drafting Rings -->
+        <!-- Inner Concentric Hub Rings -->
         <circle
           cx="0"
           cy="0"
-          r="84"
+          r="58"
           fill="var(--ground)"
           stroke="var(--hairline)"
           stroke-width="1"
@@ -135,15 +158,17 @@ const dialItems = languages.map((lang, idx) => {
         <circle
           cx="0"
           cy="0"
-          r="72"
+          r="46"
           fill="none"
           stroke="var(--hairline)"
           stroke-width="1"
-          stroke-dasharray="4 4"
+          stroke-dasharray="3 3"
         />
       </svg>
+    </div>
 
-      <!-- 20 Radial Runtime Spokes along the oversized arc -->
+    <!-- Virtualized Radial Runtime Spokes (only spokes near the visible arc appear) -->
+    <div class="absolute left-[252px] top-[190px] w-0 h-0 z-10">
       {dialItems.map((item) => (
         <button
           type="button"
@@ -154,7 +179,7 @@ const dialItems = languages.map((lang, idx) => {
               ? `Open ${item.fullLabel} documentation`
               : `Rotate dial to ${item.fullLabel}`
           }
-          style={`transform: rotate(${item.deg}deg); opacity: ${item.initialOpacity};`}
+          style={`transform: rotate(${item.relDeg}deg); opacity: ${item.initialOpacity}; visibility: ${item.visible ? 'visible' : 'hidden'}; pointer-events: ${Math.abs(item.relDeg) < 44 ? 'auto' : 'none'};`}
           class="dial-spoke group"
         >
           <span class="dial-spoke-icon">
@@ -166,6 +191,19 @@ const dialItems = languages.map((lang, idx) => {
           </span>
         </button>
       ))}
+    </div>
+
+    <!-- Unlabeled Physical Circular Push-Button at Hub Center -->
+    <div class="dial-hub-well absolute left-[252px] top-[190px] -translate-x-1/2 -translate-y-1/2 z-30">
+      <button
+        type="button"
+        data-dial-step-btn
+        aria-label="Rotate to next runtime"
+        title="Next runtime"
+        class="dial-push-btn"
+      >
+        <span class="dial-push-cap" aria-hidden="true"></span>
+      </button>
     </div>
   </div>
 </div>
@@ -183,11 +221,11 @@ const dialItems = languages.map((lang, idx) => {
 
   .dial-spoke {
     position: absolute;
-    right: 92px;
+    right: 68px;
     top: -19px;
-    width: 146px;
+    width: 148px;
     height: 38px;
-    transform-origin: calc(100% + 92px) 50%;
+    transform-origin: calc(100% + 68px) 50%;
     display: flex;
     align-items: center;
     gap: 0.55rem;
@@ -200,9 +238,7 @@ const dialItems = languages.map((lang, idx) => {
     line-height: 1.4;
     cursor: pointer;
     text-align: left;
-    transition:
-      color 140ms ease,
-      opacity 120ms linear;
+    transition: color 140ms ease;
   }
 
   .dial-spoke:hover {
@@ -254,15 +290,128 @@ const dialItems = languages.map((lang, idx) => {
   .dial-spoke[data-active='true']:hover .dial-spoke-arrow {
     transform: translateX(2px);
   }
+
+  /* Recessed machined housing for the center push button */
+  .dial-hub-well {
+    width: 68px;
+    height: 68px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.45));
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      inset 0 3px 6px rgba(0, 0, 0, 0.16),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.55);
+  }
+
+  :global(html.dark) .dial-hub-well {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.72), rgba(255, 255, 255, 0.06));
+    box-shadow:
+      inset 0 4px 8px rgba(0, 0, 0, 0.75),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+  }
+
+  .dial-push-btn {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 9999px;
+    border: 1px solid rgba(20, 19, 17, 0.28);
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ece9e1 48%, #d6d1c6 100%);
+    box-shadow:
+      0 5px 10px rgba(0, 0, 0, 0.22),
+      0 2px 3px rgba(0, 0, 0, 0.18),
+      inset 0 2px 2px rgba(255, 255, 255, 0.9),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.14);
+    transition:
+      transform 75ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 75ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 120ms ease;
+  }
+
+  :global(html.dark) .dial-push-btn {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: radial-gradient(circle at 35% 28%, #34322e 0%, #22211e 55%, #141311 100%);
+    box-shadow:
+      0 6px 12px rgba(0, 0, 0, 0.72),
+      0 2px 4px rgba(0, 0, 0, 0.55),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.16),
+      inset 0 -4px 6px rgba(0, 0, 0, 0.65);
+  }
+
+  .dial-push-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .dial-push-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Concave machined fingertip dimple inside the button cap */
+  .dial-push-cap {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    display: block;
+    background: radial-gradient(
+      circle at 62% 65%,
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(218, 213, 202, 0.55) 55%,
+      rgba(165, 160, 148, 0.45) 100%
+    );
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.16),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.85);
+    transition: box-shadow 75ms ease;
+  }
+
+  :global(html.dark) .dial-push-cap {
+    background: radial-gradient(
+      circle at 62% 65%,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(24, 23, 21, 0.72) 58%,
+      rgba(8, 8, 7, 0.92) 100%
+    );
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.75),
+      inset 0 -1px 1.5px rgba(255, 255, 255, 0.1);
+  }
+
+  .dial-push-btn:active,
+  .dial-push-btn.is-pressed {
+    transform: translateY(1.5px) scale(0.95);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.25),
+      inset 0 2px 5px rgba(0, 0, 0, 0.24),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.5);
+  }
+
+  :global(html.dark) .dial-push-btn:active,
+  :global(html.dark) .dial-push-btn.is-pressed {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.8),
+      inset 0 3px 7px rgba(0, 0, 0, 0.85),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-runtime-dial]').forEach((root) => {
     const rawItems = root.getAttribute('data-items');
-    const stepDeg = Number(root.getAttribute('data-step')) || 18;
+    const stepDeg = Number(root.getAttribute('data-step')) || 20;
+    const pinnedCount = Math.max(0, Number(root.getAttribute('data-pinned')) || 4);
     const wheel = root.querySelector<HTMLElement>('[data-dial-wheel]');
     const viewport = root.querySelector<HTMLElement>('[data-dial-viewport]');
     const pointer = root.querySelector<HTMLElement>('[data-dial-pointer]');
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-dial-step-btn]');
     const spokes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dial-spoke]'));
 
     if (!rawItems || !wheel || spokes.length === 0) return;
@@ -278,17 +427,15 @@ const dialItems = languages.map((lang, idx) => {
     const count = rawItemsList.length;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-    // Randomize wheel order on each page load (Fisher-Yates shuffle)
+    // Keep the first `pinnedCount` items (Go, TypeScript, Rust, PostgreSQL) fixed;
+    // Fisher-Yates shuffle the remaining runtimes on every page load.
     const order = Array.from({ length: count }, (_, i) => i);
-    for (let i = count - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+    for (let i = count - 1; i > pinnedCount; i--) {
+      const j = pinnedCount + Math.floor(Math.random() * (i - pinnedCount + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
     const items = order.map((origIdx) => rawItemsList[origIdx]);
     const orderedSpokes = order.map((origIdx) => spokes[origIdx]);
-    orderedSpokes.forEach((spoke, slot) => {
-      spoke.style.transform = `rotate(${slot * stepDeg}deg)`;
-    });
 
     let targetStep = 0; // Unwrapped integer notch index
     let currentAngle = 0; // Degrees (wheel rotation = -step * stepDeg)
@@ -349,16 +496,27 @@ const dialItems = languages.map((lang, idx) => {
     function applyVisualAngle(angleDeg: number) {
       wheel!.style.transform = `rotate(${angleDeg.toFixed(3)}deg)`;
 
-      // Fade spokes smoothly as they curve out of the top/bottom viewport arc
+      // Position only the spokes near the visible arc using cyclic step offsets so 24 items
+      // can sit at generous 20-deg spacing without wrapping onto each other around 360 deg.
+      const floatStep = -angleDeg / stepDeg;
       for (let i = 0; i < count; i++) {
-        let rel = (i * stepDeg + angleDeg) % 360;
-        if (rel > 180) rel -= 360;
-        if (rel < -180) rel += 360;
-        const absRel = Math.abs(rel);
-        const opacity = absRel < 50 ? Math.max(0, 1 - Math.pow(absRel / 48, 1.55)) : 0;
+        let deltaSteps = (((i - floatStep) % count) + count) % count;
+        if (deltaSteps > count / 2) deltaSteps -= count;
+        const relDeg = deltaSteps * stepDeg;
+        const absRel = Math.abs(relDeg);
         const spoke = orderedSpokes[i];
-        spoke.style.opacity = opacity.toFixed(3);
-        spoke.style.pointerEvents = absRel < 40 ? 'auto' : 'none';
+
+        if (absRel < 62) {
+          const opacity = absRel < 54 ? Math.max(0, 1 - Math.pow(absRel / 52, 1.55)) : 0;
+          spoke.style.transform = `rotate(${relDeg.toFixed(3)}deg)`;
+          spoke.style.opacity = opacity.toFixed(3);
+          spoke.style.visibility = 'visible';
+          spoke.style.pointerEvents = absRel < 44 ? 'auto' : 'none';
+        } else {
+          spoke.style.opacity = '0';
+          spoke.style.visibility = 'hidden';
+          spoke.style.pointerEvents = 'none';
+        }
       }
     }
 
@@ -433,9 +591,81 @@ const dialItems = languages.map((lang, idx) => {
       });
     });
 
+    // Center physical push button: tap advances 1 runtime, hold skips continuously
+    let holdDelayTimer: number | undefined;
+    let holdRepeatTimer: number | undefined;
+    let buttonHolding = false;
+    let suppressBtnClick = false;
+
+    function stopButtonHold() {
+      buttonHolding = false;
+      window.clearTimeout(holdDelayTimer);
+      window.clearInterval(holdRepeatTimer);
+      holdDelayTimer = undefined;
+      holdRepeatTimer = undefined;
+      stepBtn?.classList.remove('is-pressed');
+    }
+
+    stepBtn?.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      stopButtonHold();
+      buttonHolding = true;
+      suppressBtnClick = true;
+      stepBtn.classList.add('is-pressed');
+      try {
+        stepBtn.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture is unsupported
+      }
+      moveToStep(targetStep + 1);
+
+      holdDelayTimer = window.setTimeout(() => {
+        if (!buttonHolding) return;
+        holdRepeatTimer = window.setInterval(() => {
+          if (!buttonHolding || document.hidden) {
+            stopButtonHold();
+            return;
+          }
+          moveToStep(targetStep + 1);
+        }, 170);
+      }, 280);
+    });
+
+    stepBtn?.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      try {
+        if (stepBtn.hasPointerCapture(e.pointerId)) {
+          stepBtn.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+      stopButtonHold();
+      window.setTimeout(() => {
+        suppressBtnClick = false;
+      }, 0);
+    });
+
+    stepBtn?.addEventListener('pointercancel', stopButtonHold);
+    stepBtn?.addEventListener('blur', stopButtonHold);
+
+    stepBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (suppressBtnClick) {
+        suppressBtnClick = false;
+        return;
+      }
+      // Keyboard activation (Enter / Space)
+      stepBtn.classList.add('is-pressed');
+      window.setTimeout(() => stepBtn.classList.remove('is-pressed'), 110);
+      moveToStep(targetStep + 1);
+    });
+
     // Click-and-drag rotation with live detent clicks and momentum settle
     viewport?.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      if ((e.target as HTMLElement | null)?.closest('[data-dial-step-btn]')) return;
       pointerDown = true;
       isDragging = false;
       suppressNextClick = false;
@@ -553,7 +783,7 @@ const dialItems = languages.map((lang, idx) => {
     // Periodic combination-lock tick
     if (!reducedMotion) {
       window.setInterval(() => {
-        if (paused || isDragging || pointerDown || document.hidden) return;
+        if (paused || isDragging || pointerDown || buttonHolding || document.hidden) return;
         moveToStep(targetStep + 1);
       }, 2400);
     }

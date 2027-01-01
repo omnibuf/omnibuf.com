@@ -8,6 +8,7 @@ import { checkInternalLinks } from './scripts/check-links.mjs';
 import {
   benchmarksNavPage,
   cliNavPage,
+  databaseRuntimes,
   languages,
   languagesNavPage,
   primaryNavPages,
@@ -21,6 +22,7 @@ const PAGE_LABELS = Object.fromEntries([
   [specNavPage.href, specNavPage.label],
   [languagesNavPage.href, languagesNavPage.label],
   ...languages.map((l) => [l.href, l.label]),
+  ...databaseRuntimes.map((d) => [d.href, d.label]),
   [cliNavPage.href, cliNavPage.label],
   ...toolingPages.map((t) => [t.href, `Tooling: ${t.label}`]),
 ]);
@@ -31,6 +33,7 @@ const PAGE_ORDER = [
   specNavPage.href,
   languagesNavPage.href,
   ...languages.map((l) => l.href),
+  ...databaseRuntimes.map((d) => d.href),
   cliNavPage.href,
   ...toolingPages.map((t) => t.href),
 ];
@@ -335,7 +338,12 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname.replace(/\.html$/, '').replace(/\/+$/, '');
-        return pathname !== '/cli' && pathname !== '/spec';
+        return (
+          pathname !== '/cli' &&
+          pathname !== '/spec' &&
+          pathname !== '/languages' &&
+          pathname !== '/tooling/databases'
+        );
       },
       serialize: (item) => ({
         ...item,

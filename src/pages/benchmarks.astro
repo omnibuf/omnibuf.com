@@ -6,7 +6,8 @@ import LanguageIcon from '../components/LanguageIcon.astro';
 import Navbar from '../components/Navbar.astro';
 import PageCrosslinks from '../components/PageCrosslinks.astro';
 import { benchmarkCategories, languageBenchmarkList, type BenchmarkRow } from '../data/benchmarks';
-import { languages, type LanguageKey } from '../data/languages';
+import { databaseBenchmarkList, type DatabaseBenchmarkRow } from '../data/databaseBenchmarks';
+import { languages, type DatabaseKey, type LanguageKey } from '../data/languages';
 import Layout from '../layouts/Layout.astro';
 
 function formatMetric(val: number, unit: string): string {
@@ -285,12 +286,41 @@ const methodologyBenchmarks = [
   },
 ];
 
-const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
+const validLangKeys: (LanguageKey | DatabaseKey)[] = [
+  ...languageBenchmarkList.map((s) => s.key),
+  ...databaseBenchmarkList.map((s) => s.key),
+];
+
+function computeDbBarPct(val: number, rows: DatabaseBenchmarkRow[], logScale = false): string {
+  const vals = rows.map((r) => r.val).filter((v) => v > 0);
+  const maxVal = Math.max(...vals, 1);
+  if (logScale) {
+    const minVal = Math.min(...vals, 1);
+    const logMin = Math.log10(minVal);
+    const logMax = Math.log10(maxVal);
+    const span = Math.max(logMax - logMin, 0.001);
+    const norm = (Math.log10(Math.max(val, minVal)) - logMin) / span;
+    return Math.max(5, Math.min(100, 5 + norm * 95)).toFixed(1);
+  }
+  return Math.max(3, Math.min(100, (val / maxVal) * 100)).toFixed(1);
+}
+
+function formatDbRatio(val: number, baseVal: number, unitKind: 'latency' | 'size'): string {
+  if (val === baseVal) return '1.0x (base)';
+  const fasterWord = unitKind === 'size' ? 'smaller' : 'faster';
+  const slowerWord = unitKind === 'size' ? 'larger' : 'slower';
+  if (val < baseVal) {
+    const r = baseVal / val;
+    return `${r >= 10 ? Math.round(r) : r.toFixed(1)}x ${fasterWord}`;
+  }
+  const r = val / baseVal;
+  return `${r >= 10 ? Math.round(r) : r.toFixed(1)}x ${slowerWord}`;
+}
 ---
 
 <Layout
-  title="Benchmarks & Methodology Across 21 Runtimes | OmniBuf"
-  description="Cross-language OmniBuf benchmarks across 16 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), plus full methodology."
+  title="Benchmarks & Methodology Across 24 Runtimes | OmniBuf"
+  description="Cross-language OmniBuf benchmarks across 16 languages, 5 game engines, and 3 SQL databases (SQLite, DuckDB, PostgreSQL), plus full methodology."
 >
   <Navbar currentPage="benchmarks" />
 
@@ -362,7 +392,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               tabindex="-1"
               class="uline-tab pb-2.5 whitespace-nowrap"
             >
-              By language
+              By runtime
             </button>
           </div>
 
@@ -395,11 +425,11 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             ))}
           </div>
 
-          <!-- Sub-tabs: Languages (By Language mode) -->
+          <!-- Sub-tabs: Runtimes (By Runtime mode) -->
           <div
             data-language-subtabs
             role="tablist"
-            aria-label="Select language runtime"
+            aria-label="Select runtime"
             class="hidden flex-col gap-1.5 w-full basis-full py-2.5 border-t border-ink/10 font-mono text-xs"
           >
             <div
@@ -407,7 +437,7 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3"
             >
               <span
-                class="text-xs font-mono text-ink/60 sm:w-[4.75rem] shrink-0 select-none"
+                class="text-xs font-mono text-ink/60 sm:w-[5.25rem] shrink-0 select-none"
                 aria-hidden="true"
               >
                 Languages
@@ -434,13 +464,40 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
               class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3"
             >
               <span
-                class="text-xs font-mono text-ink/60 sm:w-[4.75rem] shrink-0 select-none"
+                class="text-xs font-mono text-ink/60 sm:w-[5.25rem] shrink-0 select-none"
                 aria-hidden="true"
               >
                 Engines
               </span>
               <div role="presentation" class="flex flex-wrap items-center gap-x-3.5 gap-y-0.5">
                 {gameEngineSuites.map((suite) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`lang-tab-${suite.key}`}
+                    data-lang-tab={suite.key}
+                    aria-selected="false"
+                    aria-controls={`lang-panel-${suite.key}`}
+                    tabindex={-1}
+                    class="uline-tab whitespace-nowrap"
+                  >
+                    {suite.shortLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div
+              role="presentation"
+              class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3"
+            >
+              <span
+                class="text-xs font-mono text-ink/60 sm:w-[5.25rem] shrink-0 select-none"
+                aria-hidden="true"
+              >
+                Databases
+              </span>
+              <div role="presentation" class="flex flex-wrap items-center gap-x-3.5 gap-y-0.5">
+                {databaseBenchmarkList.map((suite) => (
                   <button
                     type="button"
                     role="tab"
@@ -848,6 +905,141 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
             </div>
           );
         })}
+
+        {databaseBenchmarkList.map((suite) => (
+          <div
+            id={`lang-panel-${suite.key}`}
+            role="tabpanel"
+            aria-labelledby={`lang-tab-${suite.key}`}
+            data-lang-panel={suite.key}
+            class="space-y-10 sm:space-y-12 hidden"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <LanguageIcon lang={suite.key} class="w-8 h-8 shrink-0" />
+                <h2
+                  tabindex="-1"
+                  data-lang-heading={suite.key}
+                  class="text-2xl sm:text-3xl font-bold tracking-tight text-ink focus:outline-none"
+                >
+                  {suite.headingPrefix} benchmarks
+                </h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  href={suite.benchmarkCodeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-secondary px-3 py-2 text-xs sm:text-sm"
+                >
+                  Benchmark code &#8599;
+                </a>
+                <a href={suite.href} class="btn-primary px-3.5 py-2 text-xs sm:text-sm">
+                  {suite.label} Guide &rarr;
+                </a>
+              </div>
+            </div>
+
+            <div class="divide-y divide-ink/15">
+              {suite.categories.map((cat, catIdx) => {
+                const sortedRows = [...cat.rows].sort((a, b) => a.val - b.val);
+                const baseVal =
+                  sortedRows.find((row) => row.baseline)?.val ??
+                  sortedRows.find((row) => row.highlight)?.val ??
+                  sortedRows[0].val;
+                return (
+                  <div
+                    class:list={[
+                      'grid lg:grid-cols-12 gap-6 lg:gap-10 items-start',
+                      catIdx === 0 ? 'pb-12 sm:pb-16' : 'py-12 sm:py-16',
+                    ]}
+                  >
+                    <div class="lg:col-span-4 space-y-3">
+                      <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+                        {cat.title}
+                      </h3>
+                      <p class="text-sm text-ink/80 leading-relaxed">{cat.summary}</p>
+                    </div>
+
+                    <div class="lg:col-span-8">
+                      <div class="hidden sm:grid sm:grid-cols-[minmax(0,14.75rem)_minmax(4.5rem,1fr)_12.5rem] gap-x-3 px-3 pb-2 border-b border-ink/15 font-mono text-xs text-ink/55">
+                        <div>Format</div>
+                        <div>{cat.metricHeader}</div>
+                        <div class="text-right">Relative</div>
+                      </div>
+                      <div class="divide-y divide-ink/10 border-b border-ink/15">
+                        {sortedRows.map((r) => {
+                          const pct = computeDbBarPct(r.val, sortedRows, cat.logScale);
+                          const ratioStr = r.ratio ?? formatDbRatio(r.val, baseVal, cat.unitKind);
+                          const rowTitle = r.ops
+                            ? `${r.name}: ${r.display} (${r.ops})`
+                            : `${r.name}: ${r.display}`;
+                          return (
+                            <div
+                              class:list={[
+                                'grid grid-cols-1 sm:grid-cols-[minmax(0,14.75rem)_minmax(4.5rem,1fr)_12.5rem] gap-x-3 gap-y-1.5 items-center px-3 py-2.5 min-w-0',
+                                r.baseline
+                                  ? 'bench-open-row-omni font-semibold'
+                                  : r.highlight
+                                    ? 'bench-open-row-omni-secondary font-medium'
+                                    : 'bench-open-row',
+                              ]}
+                              title={rowTitle}
+                            >
+                              <div class="font-mono text-xs text-ink leading-snug break-words">
+                                {r.name}
+                              </div>
+                              <div class="flex items-center min-w-0">
+                                <div class="w-full bench-track h-2.5 rounded-full overflow-hidden">
+                                  <div
+                                    class:list={[
+                                      'h-full rounded-full',
+                                      r.highlight ? 'bench-bar-omni' : 'bench-bar-competitor',
+                                    ]}
+                                    style={`width: ${pct}%;`}
+                                  />
+                                </div>
+                              </div>
+                              <div class="flex items-baseline justify-between sm:justify-end gap-1.5 font-mono text-xs tabular-nums whitespace-nowrap leading-none">
+                                <span
+                                  class:list={[
+                                    'font-semibold',
+                                    r.baseline ? 'text-accent' : 'text-ink',
+                                  ]}
+                                >
+                                  {ratioStr}
+                                </span>
+                                <span class="text-ink/60 font-normal">({r.display})</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div class="pt-12 sm:pt-14 border-t border-ink/15 grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div class="lg:col-span-4 border-l-2 border-ink/20 pl-4 space-y-1 font-mono text-xs">
+                <div class="text-accent font-semibold">{suite.label} environment</div>
+                {suite.hardwareLines.map((line) => (
+                  <div class="text-ink/75">{line}</div>
+                ))}
+              </div>
+              <div class="lg:col-span-8 space-y-2.5 text-sm sm:text-base text-ink/80 leading-relaxed max-w-[68ch]">
+                <p>
+                  Run on an Apple M1 Pro MacBook Pro. Your hardware will give different absolute
+                  numbers, but the relative gaps hold up.
+                </p>
+                {suite.environmentParagraphs.map((para) => (
+                  <p class="text-xs sm:text-sm text-ink/70" set:html={para} />
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
 
@@ -1029,9 +1221,10 @@ const validLangKeys: LanguageKey[] = languageBenchmarkList.map((s) => s.key);
           description: 'Why Prefix-Varints and optimistic size framing run so fast.',
         },
         {
-          href: '/languages',
-          label: 'all 21 runtimes',
-          description: 'Install guides, buf plugins, and APIs for every language and engine.',
+          href: '/runtimes',
+          label: 'all runtimes',
+          description:
+            'Install guides, buf plugins, and APIs for languages, engines, and databases.',
         },
         {
           href: '/spec/v1',

@@ -1,0 +1,339 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
+import InstallTabs from '../components/InstallTabs.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
+import Footer from '../components/Footer.astro';
+
+const macDownload = `curl -LO https://github.com/omnibuf/omnibuf-duckdb/releases/latest/download/omnibuf-osx_arm64.duckdb_extension`;
+const linuxDownload = `curl -LO https://github.com/omnibuf/omnibuf-duckdb/releases/latest/download/omnibuf-linux_amd64.duckdb_extension`;
+
+const ingestSnippet = `LOAD './omnibuf-osx_arm64.duckdb_extension';
+
+-- Scan raw or 4-byte length-framed .obuf files straight from disk
+SELECT filename, row_num, omnibuf_get_text(payload, '9.3') AS city
+FROM read_omnibuf('events/*.obuf', framed := true)
+LIMIT 10;`;
+
+const analyticsSnippet = `-- Vectorized 1M-row GROUP BY directly over raw wire blobs
+SELECT omnibuf_get_text(payload, '9.3') AS city, count(*) AS cnt
+FROM events_obuf
+GROUP BY 1
+ORDER BY 2 DESC;
+
+-- Unpack packed WireArray fields into native DuckDB LIST columns
+SELECT omnibuf_get_array_text(payload, '7') AS tags,
+       omnibuf_get_array_int(payload, '8') AS latencies
+FROM events_obuf
+LIMIT 5;
+
+-- Patch one top-level field in place while preserving the rest of the message
+SELECT omnibuf_to_json(omnibuf_splice_uint(payload, 11, 9876543211))
+FROM events_obuf
+LIMIT 1;`;
+
+const duckdbFunctions = [
+  {
+    fn: 'read_omnibuf(glob[, framed := false])',
+    ret: 'TABLE',
+    desc: 'Reads raw single-packet or 4-byte length-framed .obuf files with projection pushdown.',
+  },
+  {
+    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes',
+    ret: 'DuckDB scalar',
+    desc: 'Vectorized zero-decode extraction across 2,048-row DataChunk batches using numeric or Field #0 paths.',
+  },
+  {
+    fn: 'omnibuf_get_array_int / _array_text',
+    ret: 'BIGINT[] / VARCHAR[]',
+    desc: 'Unpacks packed WireArray fields straight into native DuckDB LIST vectors.',
+  },
+  {
+    fn: 'omnibuf_get_submsg(blob, path)',
+    ret: 'BLOB',
+    desc: 'Slices out nested WireSubMsg bytes with zero inner field decoding.',
+  },
+  {
+    fn: 'omnibuf_valid(blob) / omnibuf_wire_type(blob, path)',
+    ret: 'BOOLEAN / VARCHAR',
+    desc: 'Validates v1 wire structure, UTF-8, and depth (<= 32), or inspects a path wire type.',
+  },
+  {
+    fn: 'omnibuf_to_json(blob) / omnibuf_from_json(json[, field0])',
+    ret: 'VARCHAR / BLOB',
+    desc: 'Blind JSON conversion using Field #0 names when present, or field_<N> keys otherwise.',
+  },
+  {
+    fn: 'omnibuf_splice_{uint,int,float,text,bool,clear}',
+    ret: 'BLOB',
+    desc: 'Replaces or removes a top-level field in place while copying untouched fields verbatim.',
+  },
+  {
+    fn: 'omnibuf_schema(blob)',
+    ret: 'VARCHAR (JSON)',
+    desc: 'Extracts embedded Field #0 SchemaMeta as JSON, or NULL.',
+  },
+];
+
+const faqItems = [
+  {
+    id: 'duckdb-faq-abi',
+    question: 'Which DuckDB versions does the prebuilt binary support?',
+    paragraphs: [
+      'It targets DuckDB&apos;s stable C Extension API (<code>C_STRUCT</code> v1.2.0), so the same stamped <code>.duckdb_extension</code> loads across DuckDB 1.2 through 2.0+ with no recompilation per minor version. Prebuilt releases cover <code>linux_amd64</code>, <code>linux_arm64</code>, <code>osx_arm64</code>, and <code>windows_amd64</code>.',
+    ],
+  },
+  {
+    id: 'duckdb-faq-protoduck',
+    question: 'Why is OmniBuf over 300x faster than protoduck on nested queries?',
+    paragraphs: [
+      'Protobuf messages need a full schema decode to reach a nested field, and <code>protoduck</code> converts rows through descriptor reflection into nested structs. OmniBuf containers carry their byte length up front, so DuckDB&apos;s vectorized callback skips earlier fields in O(1) and copies the target string straight into the output vector.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for DuckDB: Vectorized Queries & .obuf Scans"
+  description="Query and ingest OmniBuf v1 binary payloads inside DuckDB over the stable C Extension API with vectorized path extraction, native LISTs, and read_omnibuf."
+>
+  <Navbar currentPage="duckdb" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="flex items-center gap-6 lg:gap-10">
+        <div class="min-w-0 space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+              OmniBuf <span class="text-[#FF4F18]">for DuckDB</span>
+            </h1>
+            <LanguageIcon lang="duckdb" color class="w-14 h-14 sm:hidden shrink-0" />
+          </div>
+
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Vectorized C++20 extension built on DuckDB&apos;s stable C Extension API (
+            <code>C_STRUCT</code> v1.2.0). Scan raw or length-framed <code>.obuf</code> files with{' '}
+            <code>read_omnibuf</code>, unpack packed arrays straight into native DuckDB{' '}
+            <code>LIST</code>s, and filter 1M rows in 28 ms with no schema registration.
+          </p>
+
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-duckdb/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              Download Latest &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-duckdb"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a href="/benchmarks?lang=duckdb" class="btn-secondary px-4 py-2">
+              DuckDB Benchmarks &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="hidden sm:flex flex-1 items-center justify-center">
+          <LanguageIcon lang="duckdb" color class="w-28 h-28 lg:w-36 lg:h-36 shrink-0" />
+        </div>
+      </div>
+
+      <InstallTabs
+        ariaLabel="DuckDB download options"
+        items={[
+          { label: 'macOS arm64', code: macDownload, prompt: true },
+          { label: 'Linux amd64', code: linuxDownload, prompt: true },
+          {
+            label: 'Linux arm64',
+            code: 'curl -LO https://github.com/omnibuf/omnibuf-duckdb/releases/latest/download/omnibuf-linux_arm64.duckdb_extension',
+            prompt: true,
+          },
+          {
+            label: 'Windows amd64',
+            code: 'curl -LO https://github.com/omnibuf/omnibuf-duckdb/releases/latest/download/omnibuf-windows_amd64.duckdb_extension',
+            prompt: true,
+          },
+        ]}
+      />
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Ingest and query in DuckDB.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Zero-decode scalar extraction over 2,048-row DataChunk batches.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div class="py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              Scan .obuf files with read_omnibuf
+            </h3>
+            <p class="text-base text-ink/85 leading-relaxed">
+              Point <code>read_omnibuf</code> at a single file or glob pattern. Single-message files
+              read as one row per file; pass <code>framed := true</code> for 4-byte little-endian
+              length-delimited streams.
+            </p>
+          </div>
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Load &amp; Scan .obuf Files</div>
+                <button
+                  type="button"
+                  data-copy={ingestSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={ingestSnippet} lang="sql" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div class="py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              Vectorized aggregation, LIST arrays &amp; splicing
+            </h3>
+            <p class="text-base text-ink/85 leading-relaxed">
+              Aggregate nested string and numeric fields straight out of BLOB columns, unpack
+              repeated OmniBuf arrays into native DuckDB <code>LIST</code> vectors, or patch
+              individual fields in place with <code>omnibuf_splice_*</code>.
+            </p>
+          </div>
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Aggregation, LISTs &amp; Wire Splicing
+                </div>
+                <button
+                  type="button"
+                  data-copy={analyticsSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={analyticsSnippet} lang="sql" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="reference"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15 space-y-5"
+    >
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Reference.</h2>
+      <div class="overflow-x-auto border border-[var(--hairline)] rounded-[2px] bg-[var(--bg-surface)]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--hairline)] font-mono text-xs text-[var(--ink-3)]">
+              <th class="py-2.5 px-4 font-semibold">Function</th>
+              <th class="py-2.5 px-4 font-semibold">Return</th>
+              <th class="py-2.5 px-4 font-semibold">Behavior</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--hairline-soft)]">
+            {duckdbFunctions.map((row) => (
+              <tr>
+                <td class="py-2.5 px-4 font-mono text-xs text-[var(--ink)]">{row.fn}</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-[var(--ink-3)] whitespace-nowrap">
+                  {row.ret}
+                </td>
+                <td class="py-2.5 px-4 text-[var(--ink-2)]">{row.desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section
+      id="duckdb-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">DuckDB questions.</h2>
+      </div>
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {faqItems.map((item) => (
+          <div id={item.id} class="py-8 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink">
+              {item.question}
+            </h3>
+            <div class="lg:col-span-7 space-y-3 text-base text-ink/85 leading-relaxed max-w-[65ch]">
+              {item.paragraphs.map((p) => (
+                <p set:html={p} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    </section>
+
+    <PageCrosslinks
+      links={[
+        {
+          href: '/sqlite',
+          label: 'omnibuf for sqlite',
+          description: 'Loadable C++20 extension with generated column indexes and omnibuf_each.',
+          accent: true,
+        },
+        {
+          href: '/postgres',
+          label: 'omnibuf for postgresql',
+          description: 'Native omnibuf varlena type, jsonb casts, and ->/->> operators.',
+        },
+        {
+          href: '/cpp',
+          label: 'omnibuf for c++20',
+          description: 'Header-only C++20 codec backing the DuckDB and SQLite extensions.',
+        },
+        {
+          href: '/runtimes',
+          label: 'all runtimes',
+          description: 'Languages, game engines, databases, and the dependency tree.',
+        },
+      ]}
+    />
+  </main>
+
+  <Footer />
+</Layout>

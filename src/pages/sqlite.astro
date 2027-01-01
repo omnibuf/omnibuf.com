@@ -1,0 +1,336 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
+import InstallTabs from '../components/InstallTabs.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
+import Footer from '../components/Footer.astro';
+
+const brewInstall = `brew install omnibuf/tap/omnibuf-sqlite`;
+const sqlpkgInstall = `sqlpkg install omnibuf/omnibuf-sqlite`;
+
+const indexSqlSnippet = `.load $(brew --prefix omnibuf-sqlite)/lib/omnibuf
+
+CREATE TABLE events (
+  id INTEGER PRIMARY KEY,
+  payload BLOB NOT NULL CHECK (omnibuf_valid(payload)),
+  city TEXT GENERATED ALWAYS AS (omnibuf_get_text(payload, '9.3')) VIRTUAL
+);
+CREATE INDEX idx_events_city ON events(city);
+
+INSERT INTO events(payload)
+VALUES (omnibuf_from_json('{"asn":64512,"location":{"city":"FRA"}}'));
+
+SELECT id, omnibuf_get_text(payload, 'location.city') AS city
+FROM events
+WHERE city = 'FRA';`;
+
+const spliceSqlSnippet = `-- Patch a top-level field in place while keeping everything else untouched
+UPDATE events
+SET payload = omnibuf_splice_uint(payload, 1, 65001)
+WHERE id = 1;
+
+-- Expand message fields or repeated arrays with the omnibuf_each virtual table
+SELECT field_num, name, wire_type, value
+FROM omnibuf_each((SELECT payload FROM events WHERE id = 1));
+
+-- Pull embedded Field #0 metadata or decode blindly to JSON
+SELECT omnibuf_schema(payload), omnibuf_to_json(payload)
+FROM events
+WHERE id = 1;`;
+
+const sqliteFunctions = [
+  {
+    fn: 'omnibuf_valid(blob)',
+    ret: 'INTEGER (0/1)',
+    desc: 'Checks wire framing, UTF-8 strings, nesting depth (<= 32), and Field #0. Never throws on corrupt blobs.',
+  },
+  {
+    fn: 'omnibuf_get_text / _uint / _int / _float / _bool / _bytes',
+    ret: 'SQL scalar',
+    desc: 'Hops past earlier length-prefixed fields to extract a nested value by dot path (9.3 or location.city) or variadic integer args.',
+  },
+  {
+    fn: 'omnibuf_get_submsg(blob, path)',
+    ret: 'BLOB',
+    desc: 'Returns a nested WireSubMsg slice straight from wire bytes with zero inner decoding.',
+  },
+  {
+    fn: 'omnibuf_wire_type(blob, path)',
+    ret: 'TEXT',
+    desc: 'Returns the canonical wire type (uint, sint, string, array, map, submsg) or NULL.',
+  },
+  {
+    fn: 'omnibuf_to_json(blob) / omnibuf_from_json(json[, field0])',
+    ret: 'TEXT / BLOB',
+    desc: 'Converts between JSON objects and OmniBuf v1 wire blobs (Field #0 enabled by default).',
+  },
+  {
+    fn: 'omnibuf_splice_{uint,int,float,text,bytes,bool,clear}',
+    ret: 'BLOB',
+    desc: 'Replaces or removes a top-level field in place while copying unknown and untouched fields verbatim.',
+  },
+  {
+    fn: 'omnibuf_schema(blob)',
+    ret: 'TEXT (JSON)',
+    desc: 'Extracts embedded Field #0 SchemaMeta (type_name, fields, children) or NULL.',
+  },
+  {
+    fn: 'omnibuf_each(blob[, path])',
+    ret: 'Virtual Table',
+    desc: 'Eponymous table-valued function returning (field_num, name, wire_type, value) rows for messages, arrays, or maps.',
+  },
+];
+
+const faqItems = [
+  {
+    id: 'sqlite-faq-link',
+    question: 'Does the extension link against a specific libsqlite3 version?',
+    paragraphs: [
+      'No. It compiles against <code>sqlite3ext.h</code> with <code>SQLITE_EXTENSION_INIT1/2</code> and zero link-time dependency on <code>libsqlite3</code>. Load the same binary into Homebrew SQLite, Python <code>sqlite3</code>, Go <code>mattn/go-sqlite3</code>, or Rust <code>rusqlite</code>.',
+    ],
+  },
+  {
+    id: 'sqlite-faq-indexes',
+    question: 'Can SQLite index extracted OmniBuf fields?',
+    paragraphs: [
+      'Yes. Every scalar function is registered with <code>SQLITE_DETERMINISTIC | SQLITE_INNOCUOUS</code>, so SQLite allows them in virtual generated columns, expression indexes, and <code>CHECK (omnibuf_valid(payload))</code> constraints.',
+    ],
+  },
+];
+
+const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.paragraphs.map(stripHtml).join('\n\n'),
+    },
+  })),
+};
+---
+
+<Layout
+  title="OmniBuf for SQLite: Loadable Extension & Wire Splicing"
+  description="Query, index, and splice OmniBuf v1 binary columns inside SQLite with a zero-link C++20 extension, generated column indexes, and omnibuf_each."
+>
+  <Navbar currentPage="sqlite" />
+
+  <main id="main-content">
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="flex items-center gap-6 lg:gap-10">
+        <div class="min-w-0 space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
+              OmniBuf <span class="text-[#FF4F18]">for SQLite</span>
+            </h1>
+            <LanguageIcon lang="sqlite" color class="w-14 h-14 sm:hidden shrink-0" />
+          </div>
+
+          <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
+            Single-file loadable C++20 extension wrapping header-only <code>omnibuf-cpp</code> with
+            zero <code>libsqlite3</code> link dependency. Query nested paths inside BLOB columns,
+            index extracted fields with generated columns, expand fields via{' '}
+            <code>omnibuf_each</code>, and splice top-level updates in place.
+          </p>
+
+          <div class="flex flex-wrap gap-2.5 text-sm pt-1 no-print">
+            <a
+              href="https://github.com/omnibuf/omnibuf-sqlite/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-4 py-2"
+            >
+              Download Latest &rarr;
+            </a>
+            <a
+              href="https://github.com/omnibuf/omnibuf-sqlite"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2"
+            >
+              GitHub Repository &rarr;
+            </a>
+            <a href="/benchmarks?lang=sqlite" class="btn-secondary px-4 py-2">
+              SQLite Benchmarks &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="hidden sm:flex flex-1 items-center justify-center">
+          <LanguageIcon lang="sqlite" color class="w-28 h-28 lg:w-36 lg:h-36 shrink-0" />
+        </div>
+      </div>
+
+      <InstallTabs
+        ariaLabel="SQLite install options"
+        items={[
+          { label: 'Homebrew', code: brewInstall, prompt: true },
+          { label: 'sqlpkg', code: sqlpkgInstall, prompt: true },
+        ]}
+      />
+    </section>
+
+    <section
+      id="quickstart"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Query, index, and splice in SQLite.
+        </h2>
+        <p class="mt-2 text-base sm:text-lg text-ink/75">
+          Numeric dot paths take the fast zero-alloc path; named paths read embedded Field #0
+          metadata.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        <div class="py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              Generated column indexes &amp; validation
+            </h3>
+            <p class="text-base text-ink/85 leading-relaxed">
+              Validate incoming blobs on insert with <code>CHECK (omnibuf_valid(payload))</code> and
+              project hot nested fields into indexed virtual columns. SQLite runs{' '}
+              <code>omnibuf_get_text</code> straight over raw bytes with no schema registry.
+            </p>
+          </div>
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">Generated Column Index</div>
+                <button
+                  type="button"
+                  data-copy={indexSqlSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={indexSqlSnippet} lang="sql" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+
+        <div class="py-8 sm:py-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              In-place wire splicing &amp; omnibuf_each
+            </h3>
+            <p class="text-base text-ink/85 leading-relaxed">
+              <code>omnibuf_splice_*</code> rewrites a single top-level field while copying
+              untouched and unknown fields verbatim. When you want to inspect fields or join across
+              repeated arrays, <code>omnibuf_each</code> exposes them as a virtual table.
+            </p>
+          </div>
+          <div class="lg:col-span-7 min-w-0">
+            <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0!">
+              <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-paper/12">
+                <div class="text-xs font-medium text-paper/70">
+                  Wire Splicing &amp; omnibuf_each
+                </div>
+                <button
+                  type="button"
+                  data-copy={spliceSqlSnippet}
+                  class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <Code code={spliceSqlSnippet} lang="sql" theme="github-dark" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="reference"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15 space-y-5"
+    >
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Reference.</h2>
+      <div class="overflow-x-auto border border-[var(--hairline)] rounded-[2px] bg-[var(--bg-surface)]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--hairline)] font-mono text-xs text-[var(--ink-3)]">
+              <th class="py-2.5 px-4 font-semibold">Function</th>
+              <th class="py-2.5 px-4 font-semibold">Return</th>
+              <th class="py-2.5 px-4 font-semibold">Behavior</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--hairline-soft)]">
+            {sqliteFunctions.map((row) => (
+              <tr>
+                <td class="py-2.5 px-4 font-mono text-xs text-[var(--ink)]">{row.fn}</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-[var(--ink-3)] whitespace-nowrap">
+                  {row.ret}
+                </td>
+                <td class="py-2.5 px-4 text-[var(--ink-2)]">{row.desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section
+      id="sqlite-faq"
+      class="scroll-mt-16 py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-ink/15"
+    >
+      <div class="max-w-3xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">SQLite questions.</h2>
+      </div>
+      <div class="border-t border-ink/15 divide-y divide-ink/12">
+        {faqItems.map((item) => (
+          <div id={item.id} class="py-8 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <h3 class="lg:col-span-5 text-lg sm:text-xl font-bold tracking-tight text-ink">
+              {item.question}
+            </h3>
+            <div class="lg:col-span-7 space-y-3 text-base text-ink/85 leading-relaxed max-w-[65ch]">
+              {item.paragraphs.map((p) => (
+                <p set:html={p} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    </section>
+
+    <PageCrosslinks
+      links={[
+        {
+          href: '/duckdb',
+          label: 'omnibuf for duckdb',
+          description: 'Vectorized 1M-row analytics, LIST arrays, and read_omnibuf file scans.',
+          accent: true,
+        },
+        {
+          href: '/postgres',
+          label: 'omnibuf for postgresql',
+          description: 'Native omnibuf varlena type, jsonb casts, and ->/->> operators.',
+        },
+        {
+          href: '/cpp',
+          label: 'omnibuf for c++20',
+          description: 'Header-only C++20 codec backing the SQLite and DuckDB extensions.',
+        },
+        {
+          href: '/runtimes',
+          label: 'all runtimes',
+          description: 'Languages, game engines, databases, and the dependency tree.',
+        },
+      ]}
+    />
+  </main>
+
+  <Footer />
+</Layout>

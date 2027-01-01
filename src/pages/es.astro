@@ -3,6 +3,7 @@ import { Code } from 'astro:components';
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
+import InstallTabs from '../components/InstallTabs.astro';
 import LanguageStrip from '../components/LanguageStrip.astro';
 import TypeMappingTable from '../components/TypeMappingTable.astro';
 import Footer from '../components/Footer.astro';
@@ -231,23 +232,14 @@ const esFaqJsonLd = {
         </div>
       </div>
 
-      <div class="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {esInstallOptions.map((opt) => (
-          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
-              <div class="text-xs font-medium text-paper/70">{opt.label}</div>
-              <button
-                type="button"
-                data-copy={opt.command}
-                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-              >
-                Copy
-              </button>
-            </div>
-            <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code><span class="text-paper/75 select-none">$ </span>{opt.command}</code></pre>
-          </div>
-        ))}
-      </div>
+      <InstallTabs
+        ariaLabel="TypeScript and JavaScript install options"
+        items={esInstallOptions.map((opt) => ({
+          label: opt.label,
+          code: opt.command,
+          prompt: true,
+        }))}
+      />
     </section>
 
     <!-- Three Ways to Use OmniBuf in TypeScript & JS -->

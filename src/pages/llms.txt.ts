@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import {
   benchmarksNavPage,
   cliNavPage,
+  databaseRuntimes,
   gameEngineRuntimes,
   languageRuntimes,
   languagesNavPage,
@@ -45,6 +46,12 @@ export const GET: APIRoute = () => {
     ...gameEngineRuntimes.map(
       (engine) =>
         `- [${engine.label}](${ORIGIN}${engine.href}): ${engine.summary} (${engine.packageLabel})`,
+    ),
+    '',
+    '## Database Runtimes',
+    '',
+    ...databaseRuntimes.map(
+      (db) => `- [${db.label}](${ORIGIN}${db.href}): ${db.summary} (${db.packageLabel})`,
     ),
     '',
     '## Inspection & Tooling',

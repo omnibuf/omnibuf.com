@@ -3,6 +3,7 @@ import { Code } from 'astro:components';
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
+import InstallTabs from '../components/InstallTabs.astro';
 import LanguageStrip from '../components/LanguageStrip.astro';
 import TypeMappingTable from '../components/TypeMappingTable.astro';
 import Footer from '../components/Footer.astro';
@@ -145,17 +146,13 @@ const javaFaqJsonLd = {
 
   <main id="main-content">
     <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 max-w-6xl mx-auto">
-      <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
-        <div class="lg:col-span-7 min-w-0 space-y-5">
+      <div class="flex items-center gap-6 lg:gap-10">
+        <div class="min-w-0 space-y-5">
           <div class="flex items-center justify-between gap-4">
             <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-ink">
               OmniBuf <span class="text-[#FF4F18]">for Java</span>
             </h1>
-            <LanguageIcon
-              lang="java"
-              color
-              class="w-14 h-14 sm:w-20 sm:h-20 lg:hidden shrink-0 text-ink/90"
-            />
+            <LanguageIcon lang="java" color class="w-14 h-14 sm:hidden shrink-0 text-ink/90" />
           </div>
 
           <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-[65ch]">
@@ -193,27 +190,22 @@ const javaFaqJsonLd = {
           </div>
         </div>
 
-        <div class="lg:col-span-5 min-w-0 flex flex-col gap-6">
-          <div class="hidden lg:flex flex-1 items-center justify-center">
-            <LanguageIcon lang="java" color class="w-32 h-32 shrink-0 text-ink/90" />
-          </div>
-
-          <div class="p-4 sm:p-5 bg-ink text-paper rounded-lg font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-ink/15">
-            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-paper/12">
-              <div class="text-xs font-medium text-paper/70">Maven Coordinate</div>
-              <button
-                id="java-maven-copy-btn"
-                type="button"
-                data-copy={mavenCoordinate}
-                class="copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-              >
-                Copy
-              </button>
-            </div>
-            <pre class="leading-relaxed whitespace-pre"><code id="java-maven-coord">{mavenCoordinate}</code></pre>
-          </div>
+        <div class="hidden sm:flex flex-1 items-center justify-center">
+          <LanguageIcon lang="java" color class="w-28 h-28 lg:w-36 lg:h-36 shrink-0 text-ink/90" />
         </div>
       </div>
+
+      <InstallTabs
+        ariaLabel="Java Maven install"
+        items={[
+          {
+            label: 'Maven Coordinate',
+            code: mavenCoordinate,
+            buttonId: 'java-maven-copy-btn',
+            codeId: 'java-maven-coord',
+          },
+        ]}
+      />
     </section>
 
     <section

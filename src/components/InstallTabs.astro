@@ -1,0 +1,156 @@
+---
+export interface InstallTabItem {
+  label: string;
+  code: string;
+  copy?: string;
+  prompt?: boolean;
+  prefix?: string;
+  buttonId?: string;
+  codeId?: string;
+  cargoPrefix?: string;
+  cargoVersion?: string;
+  cargoSuffix?: string;
+  versionSpanId?: string;
+  versionPrefix?: string;
+  versionValue?: string;
+  versionSuffix?: string;
+  note?: string;
+}
+
+interface Props {
+  items: InstallTabItem[];
+  ariaLabel?: string;
+  class?: string;
+}
+
+const { items, ariaLabel = 'Installation options', class: className = 'mt-8' } = Astro.props;
+const groupId = `install-tabs-${Math.random().toString(36).slice(2, 9)}`;
+const multi = items.length > 1;
+---
+
+<div
+  data-install-tabs
+  class:list={[
+    'bg-ink text-paper rounded-[2px] border border-ink/15 font-mono overflow-hidden',
+    className,
+  ]}
+>
+  <div class="flex items-center justify-between gap-3 px-4 sm:px-5 border-b border-paper/12">
+    {multi ? (
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        class="flex flex-wrap items-center gap-x-5 gap-y-1 min-w-0"
+      >
+        {items.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${groupId}-tab-${idx}`}
+            data-install-tab={idx}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`${groupId}-panel-${idx}`}
+            tabindex={idx === 0 ? 0 : -1}
+            class:list={[
+              'py-2.5 text-xs whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF7A4D]',
+              idx === 0
+                ? 'text-paper border-[#FF4F18] font-medium'
+                : 'text-paper/55 border-transparent hover:text-paper/85',
+            ]}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    ) : (
+      <div class="py-2.5 text-xs font-medium text-paper/70">{items[0]?.label}</div>
+    )}
+
+    <div class="py-1.5 shrink-0">
+      {items.map((item, idx) => (
+        <button
+          type="button"
+          id={item.buttonId}
+          data-install-copy={idx}
+          data-copy={item.copy ?? item.code}
+          data-cargo-copy-prefix={item.cargoPrefix}
+          data-cargo-copy-suffix={item.cargoSuffix}
+          class:list={[
+            'copy-snippet-btn min-w-[4.25rem] text-center px-2.5 py-1 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer',
+            idx !== 0 && 'hidden',
+          ]}
+        >
+          Copy
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="px-4 sm:px-5 py-3.5 sm:py-4 text-xs sm:text-sm leading-relaxed">
+    {items.map((item, idx) => (
+      <div
+        id={`${groupId}-panel-${idx}`}
+        role={multi ? 'tabpanel' : undefined}
+        aria-labelledby={multi ? `${groupId}-tab-${idx}` : undefined}
+        data-install-panel={idx}
+        class:list={[idx !== 0 && 'hidden']}
+      >
+        {item.cargoPrefix !== undefined ? (
+          <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code id={item.codeId}>{item.cargoPrefix}<span data-cargo-version>{item.cargoVersion}</span>{item.cargoSuffix}</code></pre>
+        ) : item.versionSpanId !== undefined ? (
+          <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code id={item.codeId}>{(item.prefix || item.prompt) && <span class="text-paper/60 select-none">{item.prefix ?? '$ '}</span>}{item.versionPrefix}<span id={item.versionSpanId}>{item.versionValue}</span>{item.versionSuffix}</code></pre>
+        ) : (
+          <pre class="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"><code id={item.codeId}>{(item.prefix || item.prompt) && <span class="text-paper/60 select-none">{item.prefix ?? '$ '}</span>}{item.code}</code></pre>
+        )}
+        {item.note && <p class="mt-2 text-xs text-paper/60">{item.note}</p>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-install-tabs]').forEach((root) => {
+    if (root.dataset.installTabsReady === 'true') return;
+    root.dataset.installTabsReady = 'true';
+
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-install-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-install-panel]')];
+    const copyBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-install-copy]')];
+    if (tabs.length <= 1) return;
+
+    const activate = (nextIdx: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const active = i === nextIdx;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        tab.classList.toggle('text-paper', active);
+        tab.classList.toggle('border-[#FF4F18]', active);
+        tab.classList.toggle('font-medium', active);
+        tab.classList.toggle('text-paper/55', !active);
+        tab.classList.toggle('border-transparent', !active);
+        if (active && focus) tab.focus();
+      });
+      panels.forEach((panel, i) => panel.classList.toggle('hidden', i !== nextIdx));
+      copyBtns.forEach((btn, i) => btn.classList.toggle('hidden', i !== nextIdx));
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(idx));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          activate((idx + 1) % tabs.length, true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          activate((idx - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(tabs.length - 1, true);
+        }
+      });
+    });
+  });
+</script>

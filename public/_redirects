@@ -4,6 +4,10 @@
 /spec/ /spec/v1 301
 /tools /tooling 301
 /tools/ /tooling 301
+/languages /runtimes 301
+/languages/ /runtimes 301
+/tooling/databases /runtimes#databases 301
+/tooling/databases/ /runtimes#databases 301
 /SKILL.md /skills/omnibuf/SKILL.md 301
 /skill.md /skills/omnibuf/SKILL.md 301
 
@@ -40,3 +44,7 @@
 /compare) /compare 301
 /tooling). /tooling 301
 /tooling) /tooling 301
+/languages). /runtimes 301
+/languages) /runtimes 301
+/runtimes). /runtimes 301
+/runtimes) /runtimes 301

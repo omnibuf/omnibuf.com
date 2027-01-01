@@ -3,6 +3,7 @@ import { Code } from 'astro:components';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import PageCrosslinks from '../../components/PageCrosslinks.astro';
+import InstallTabs from '../../components/InstallTabs.astro';
 import Footer from '../../components/Footer.astro';
 
 const cliInstallOptions = [
@@ -85,25 +86,15 @@ omnibuf decode --schema descriptors.pb --type demo.v1.PeerUpdate packet.obuf`;
           <code class="text-xs font-mono text-ink/65">omnibuf/omnibuf-cli</code>
         </div>
 
-        <div class="space-y-3">
-          {cliInstallOptions.map((opt) => (
-            <div class="bg-ink text-paper rounded-lg border border-ink/15 overflow-hidden">
-              <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-paper/12 text-xs font-mono text-paper/70">
-                <span>{opt.label}</span>
-                <button
-                  type="button"
-                  data-copy={opt.command}
-                  class="copy-snippet-btn min-w-[4rem] text-center px-2 py-0.5 text-xs font-medium bg-paper/10 hover:bg-paper/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF7A4D] text-paper border border-paper/20 rounded shrink-0 transition cursor-pointer"
-                >
-                  Copy
-                </button>
-              </div>
-              <div class="p-3.5 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed [&>pre]:bg-transparent! [&>pre]:p-0! [&>pre]:m-0! [&>pre]:border-0! [&>pre]:whitespace-pre-wrap! [&>pre]:[overflow-wrap:anywhere]!">
-                <Code code={opt.command} lang="sh" theme="github-dark" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <InstallTabs
+          class="mt-0"
+          ariaLabel="CLI install options"
+          items={cliInstallOptions.map((opt) => ({
+            label: opt.label,
+            code: opt.command,
+            prompt: true,
+          }))}
+        />
 
         <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm pt-1 no-print">
           <a

@@ -2,6 +2,7 @@
 import {
   benchmarksNavPage,
   cliNavPage,
+  databaseRuntimes,
   gameEngineRuntimes,
   getGitHubUrlForPage,
   languageRuntimes,
@@ -23,7 +24,9 @@ interface Props {
 const { currentPage = 'home' } = Astro.props;
 
 const activeLang = languages.find((l) => l.key === currentPage);
-const isLanguagesActive = currentPage === languagesNavPage.key || Boolean(activeLang);
+const activeDb = databaseRuntimes.find((d) => d.key === currentPage);
+const isLanguagesActive =
+  currentPage === languagesNavPage.key || Boolean(activeLang) || Boolean(activeDb);
 const activeTool = toolingPages.find((t) => t.key === currentPage);
 const isToolingActive = currentPage === cliNavPage.key || Boolean(activeTool);
 const docsNavItems = [
@@ -157,7 +160,7 @@ const isHome = currentPage === 'home';
           aria-current={currentPage === languagesNavPage.key ? 'page' : undefined}
           class="nav-link pr-0.5!"
         >
-          languages
+          runtimes
         </a>
         <button
           type="button"
@@ -180,7 +183,7 @@ const isHome = currentPage === 'home';
           <div class="w-[40rem] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
             <div class="px-4 py-2.5 border-b border-[var(--hairline)] flex items-center justify-between text-xs text-[var(--ink-3)]">
               <span>languages ({languageRuntimes.length})</span>
-              <a href="/languages" class="doc-link text-sm text-[var(--ink-2)]">
+              <a href="/runtimes" class="doc-link text-sm text-[var(--ink-2)]">
                 all {languages.length} runtimes &rarr;
               </a>
             </div>
@@ -227,6 +230,32 @@ const isHome = currentPage === 'home';
                     <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
                     <span class="truncate group-hover/item:text-accent transition-colors">
                       {lang.label.toLowerCase()}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <div class="px-4 py-2.5 border-y border-[var(--hairline)] text-xs text-[var(--ink-3)]">
+              databases ({databaseRuntimes.length})
+            </div>
+            <div class="p-3 grid grid-cols-3 gap-1">
+              {databaseRuntimes.map((db) => {
+                const isActive = currentPage === db.key;
+                return (
+                  <a
+                    href={db.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    class:list={[
+                      'group/item flex items-center gap-2.5 px-2.5 py-2 text-sm transition-colors focus-visible:outline-none',
+                      isActive
+                        ? 'bg-[var(--bg-subtle)] text-accent font-medium'
+                        : 'text-[var(--ink)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)]',
+                    ]}
+                  >
+                    <LanguageIcon lang={db.key} class="w-5 h-5 shrink-0" />
+                    <span class="truncate group-hover/item:text-accent transition-colors">
+                      {db.label.toLowerCase()}
                     </span>
                   </a>
                 );
@@ -454,8 +483,8 @@ const isHome = currentPage === 'home';
 
     <div class="space-y-2">
       <div class="text-xs text-[var(--ink-3)]">
-        <a href="/languages" class="doc-link text-[var(--ink-2)]">
-          languages &amp; engines ({languages.length})
+        <a href="/runtimes" class="doc-link text-[var(--ink-2)]">
+          runtimes
         </a>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
@@ -463,6 +492,12 @@ const isHome = currentPage === 'home';
           <a href={lang.href} class="rt-link text-sm">
             <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
             <span>{lang.shortLabel.toLowerCase()}</span>
+          </a>
+        ))}
+        {databaseRuntimes.map((db) => (
+          <a href={db.href} class="rt-link text-sm">
+            <LanguageIcon lang={db.key} class="w-5 h-5 shrink-0" />
+            <span>{db.shortLabel.toLowerCase()}</span>
           </a>
         ))}
       </div>

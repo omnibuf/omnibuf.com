@@ -1,4 +1,4 @@
-import { languages, toolingPages, type LanguageKey } from './languages';
+import { databaseRuntimes, languages, toolingPages, type LanguageKey } from './languages';
 
 const SITE_ORIGIN = 'https://omnibuf.com';
 
@@ -371,7 +371,7 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     'Field #0 schema metadata',
     'self-describing binary format',
   ],
-  '/languages': [
+  '/runtimes': [
     'OmniBuf languages',
     'OmniBuf runtimes',
     'protoc-gen-omnibuf',
@@ -413,15 +413,29 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     '.obuf hex editor',
     'binary file JSON editor',
   ],
-  '/tooling/databases': [
+  '/sqlite': [
     'OmniBuf SQLite extension',
     'omnibuf-sqlite',
+    'SQLite loadable extension',
+    'SQLite binary JSON alternative',
+    'omnibuf_each',
+    'SQLite generated column index',
+  ],
+  '/duckdb': [
     'OmniBuf DuckDB extension',
     'omnibuf-duckdb',
+    'DuckDB C Extension API',
+    'read_omnibuf',
+    'DuckDB binary format',
+    'DuckDB Protobuf alternative',
+  ],
+  '/postgres': [
     'OmniBuf PostgreSQL extension',
     'omnibuf-postgres',
-    'binary SQL query',
-    'PostgreSQL varlena pgrx',
+    'pgrx extension',
+    'PostgreSQL JSONB alternative',
+    'PostgreSQL varlena binary type',
+    'PostgreSQL wire splicing',
   ],
   '/tooling/devtools': [
     'OmniBuf DevTools',
@@ -510,8 +524,8 @@ export function getRouteSeoData(
     };
   }
 
-  if (normalizedPath === '/languages') {
-    const keywords = ROUTE_KEYWORDS['/languages'];
+  if (normalizedPath === '/runtimes') {
+    const keywords = ROUTE_KEYWORDS['/runtimes'];
     return {
       keywords,
       jsonLd: [
@@ -520,7 +534,7 @@ export function getRouteSeoData(
           '@type': 'CollectionPage',
           name: title,
           description,
-          url: `${SITE_ORIGIN}/languages`,
+          url: `${SITE_ORIGIN}/runtimes`,
           inLanguage: 'en',
           keywords: keywords.join(', '),
           mainEntity: {
@@ -596,13 +610,39 @@ export function getRouteSeoData(
     };
   }
 
+  const dbEntry = databaseRuntimes.find((d) => d.href === normalizedPath);
+  if (dbEntry) {
+    const keywords = ROUTE_KEYWORDS[normalizedPath] ?? DEFAULT_KEYWORDS;
+    const runtimeMap: Record<string, string> = {
+      sqlite: 'SQLite 3 (macOS, Linux, Windows)',
+      duckdb: 'DuckDB C Extension API v1.2.0 (macOS, Linux, Windows)',
+      postgres: 'PostgreSQL 15-19 (Linux, macOS)',
+    };
+    return {
+      keywords,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareSourceCode',
+          name: `OmniBuf for ${dbEntry.label}`,
+          description,
+          url: `${SITE_ORIGIN}${dbEntry.href}`,
+          codeRepository: dbEntry.repoUrl,
+          license: 'https://www.apache.org/licenses/LICENSE-2.0',
+          runtimePlatform: runtimeMap[dbEntry.key] ?? 'Linux, macOS',
+          keywords: keywords.join(', '),
+          author: PUBLISHER,
+        },
+      ],
+    };
+  }
+
   const toolEntry = toolingPages.find((t) => t.href === normalizedPath);
   if (toolEntry) {
     const keywords = ROUTE_KEYWORDS[normalizedPath] ?? DEFAULT_KEYWORDS;
     const runtimeMap: Record<string, string> = {
       'tooling-cli': 'macOS, Linux, Windows',
       'tooling-editors': 'macOS, Linux, Windows (VS Code, JetBrains IDEs, Neovim, Vim)',
-      'tooling-databases': 'SQLite 3, DuckDB, PostgreSQL 15-19',
       'tooling-devtools': 'Chrome, Chromium, Edge, Brave, Firefox',
       'tooling-traffic': 'macOS, Linux, Windows (Wireshark, tshark, mitmproxy)',
     };

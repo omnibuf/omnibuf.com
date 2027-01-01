@@ -2,6 +2,7 @@
 import {
   benchmarksNavPage,
   cliNavPage,
+  databaseRuntimes,
   languages,
   languagesNavPage,
   specNavPage,
@@ -52,6 +53,15 @@ function getBreadcrumbTrail(page: PageKey): Crumb[] {
     ];
   }
 
+  const db = databaseRuntimes.find((d) => d.key === page);
+  if (db) {
+    return [
+      home,
+      { name: languagesNavPage.label, href: languagesNavPage.href },
+      { name: db.label, href: db.href },
+    ];
+  }
+
   if (page === cliNavPage.key) {
     return [home, { name: cliNavPage.label, href: cliNavPage.href }];
   }
@@ -73,7 +83,6 @@ const isNarrow =
   currentPage === 'tooling' ||
   currentPage === 'tooling-cli' ||
   currentPage === 'tooling-editors' ||
-  currentPage === 'tooling-databases' ||
   currentPage === 'tooling-devtools' ||
   currentPage === 'tooling-traffic';
 

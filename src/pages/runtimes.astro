@@ -1,0 +1,182 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import PageCrosslinks from '../components/PageCrosslinks.astro';
+import Footer from '../components/Footer.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
+import EcosystemTree from '../components/EcosystemTree.astro';
+import {
+  databaseRuntimes,
+  gameEngineRuntimes,
+  languageRuntimes,
+  languages,
+} from '../data/languages';
+---
+
+<Layout
+  title="21 Language & Game Engine Runtimes | OmniBuf"
+  description="OmniBuf runtimes for 16 languages and 5 game engines (Unity, Godot, Luau, GameMaker, Unreal), verified by the cross-language conformance suite."
+>
+  <Navbar currentPage="runtimes" />
+
+  <main id="main-content" class="max-w-6xl mx-auto px-4 sm:px-6">
+    <section class="pt-10 pb-12 sm:pt-14 sm:pb-16 space-y-4">
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[var(--ink)]">
+        languages &amp; <span class="text-accent">game engines</span>
+      </h1>
+      <p class="text-base text-[var(--ink-2)] leading-[1.7] max-w-[64ch]">
+        All {languages.length} runtimes implement the same{' '}
+        <a href="/spec/v1" class="doc-link">
+          v1 wire format
+        </a>{' '}
+        and run against the shared <code>conformance-runner</code> suite. Encode a packet in Go,
+        Rust, or Unity and any other runtime decodes it the exact same way.
+      </p>
+    </section>
+
+    <section class="pb-16 sm:pb-24 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start">
+      <div class="space-y-2.5">
+        <h2 class="text-base font-medium text-[var(--ink)]">
+          languages ({languageRuntimes.length})
+        </h2>
+        <p class="text-sm text-[var(--ink-3)] leading-[1.68]">
+          First-party codecs, native struct annotations, and <code>buf</code> code generation.
+        </p>
+      </div>
+
+      <div class="min-w-0 border-t border-[var(--hairline)] divide-y divide-[var(--hairline-soft)]">
+        {languageRuntimes.map((lang) => (
+          <a
+            href={lang.href}
+            class="group py-4 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[190px_minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 items-baseline transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <LanguageIcon
+                lang={lang.key}
+                class="w-7 h-7 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+              />
+              <h3 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors truncate">
+                {lang.label.toLowerCase()}
+              </h3>
+            </div>
+            <p class="text-sm text-[var(--ink-2)] leading-relaxed">{lang.summary}</p>
+            <span
+              class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors justify-self-end hidden sm:inline"
+              aria-hidden="true"
+            >
+              &rarr;
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-16 sm:pb-24 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start">
+      <div class="space-y-2.5">
+        <h2 class="text-base font-medium text-[var(--ink)]">
+          game engines ({gameEngineRuntimes.length})
+        </h2>
+        <p class="text-sm text-[var(--ink-3)] leading-[1.68]">
+          Zero-alloc gameplay networking, save-file inspection, and native engine bindings.
+        </p>
+      </div>
+
+      <div class="min-w-0 border-t border-[var(--hairline)] divide-y divide-[var(--hairline-soft)]">
+        {gameEngineRuntimes.map((lang) => (
+          <a
+            href={lang.href}
+            class="group py-4 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[190px_minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 items-baseline transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <LanguageIcon
+                lang={lang.key}
+                class="w-7 h-7 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+              />
+              <h3 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors truncate">
+                {lang.label.toLowerCase()}
+              </h3>
+            </div>
+            <p class="text-sm text-[var(--ink-2)] leading-relaxed">{lang.summary}</p>
+            <span
+              class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors justify-self-end hidden sm:inline"
+              aria-hidden="true"
+            >
+              &rarr;
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section
+      id="databases"
+      class="scroll-mt-16 pb-16 sm:pb-24 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7 lg:gap-14 items-start"
+    >
+      <div class="space-y-2.5">
+        <h2 class="text-base font-medium text-[var(--ink)]">
+          databases ({databaseRuntimes.length})
+        </h2>
+        <p class="text-sm text-[var(--ink-3)] leading-[1.68]">
+          Store raw wire payloads in SQL tables, index nested fields, and splice values in place.
+        </p>
+      </div>
+
+      <div class="min-w-0 border-t border-[var(--hairline)] divide-y divide-[var(--hairline-soft)]">
+        {databaseRuntimes.map((db) => (
+          <a
+            href={db.href}
+            class="group py-4 -mx-3 px-3 rounded-[2px] grid sm:grid-cols-[190px_minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 items-baseline transition-colors hover:bg-[var(--bg-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <LanguageIcon
+                lang={db.key}
+                class="w-7 h-7 shrink-0 text-[var(--ink)] group-hover:text-accent transition-colors"
+              />
+              <h3 class="text-base font-medium text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 group-hover:text-accent group-hover:decoration-[var(--accent)] transition-colors truncate">
+                {db.label.toLowerCase()}
+              </h3>
+            </div>
+            <p class="text-sm text-[var(--ink-2)] leading-relaxed">{db.summary}</p>
+            <span
+              class="text-xs text-[var(--ink-3)] group-hover:text-accent transition-colors justify-self-end hidden sm:inline"
+              aria-hidden="true"
+            >
+              &rarr;
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <EcosystemTree />
+
+    <PageCrosslinks
+      embedded
+      links={[
+        {
+          href: '/benchmarks',
+          label: 'runtime benchmarks',
+          description: 'Compare encode, decode, and wire-splicing speeds across all 21 runtimes.',
+          accent: true,
+        },
+        {
+          href: '/compare',
+          label: 'compare formats',
+          description: 'OmniBuf vs Protobuf, FlatBuffers, Cap’n Proto, Avro, and JSON.',
+        },
+        {
+          href: '/how-it-works',
+          label: 'how it works',
+          description: 'Packet anatomy, 4-bit wire types, Prefix-Varints, and Field #0.',
+        },
+        {
+          href: '/tooling',
+          label: 'inspection & tooling',
+          description: 'CLI, editors, SQL database extensions, DevTools, Wireshark, and mitmproxy.',
+        },
+      ]}
+    />
+  </main>
+
+  <Footer />
+</Layout>

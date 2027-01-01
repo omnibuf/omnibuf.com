@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import LanguageIcon from '../components/LanguageIcon.astro';
 import ToolingIcon from '../components/ToolingIcon.astro';
-import { languages, toolingPages } from '../data/languages';
+import { databaseRuntimes, languages, toolingPages } from '../data/languages';
 ---
 
 <Layout
@@ -71,7 +71,7 @@ import { languages, toolingPages } from '../data/languages';
     <div class="space-y-4 pt-8 border-t border-[var(--hairline)]">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm text-[var(--ink-3)]">languages &amp; engines</h2>
-        <a href="/languages" class="doc-link-accent text-sm">
+        <a href="/runtimes" class="doc-link-accent text-sm">
           all {languages.length} runtimes &rarr;
         </a>
       </div>
@@ -80,6 +80,12 @@ import { languages, toolingPages } from '../data/languages';
           <a href={lang.href} class="rt-link text-sm">
             <LanguageIcon lang={lang.key} class="w-5 h-5 shrink-0" />
             <span>{lang.label.toLowerCase()}</span>
+          </a>
+        ))}
+        {databaseRuntimes.map((db) => (
+          <a href={db.href} class="rt-link text-sm">
+            <LanguageIcon lang={db.key} class="w-5 h-5 shrink-0" />
+            <span>{db.label.toLowerCase()}</span>
           </a>
         ))}
       </div>

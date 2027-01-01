@@ -285,7 +285,7 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
     '/compare',
     '/benchmarks',
     '/spec/v1',
-    '/languages',
+    '/runtimes',
     '/go',
     '/es',
     '/rs',
@@ -307,10 +307,12 @@ test('CSS, 404 routes, FAQ deterministic wording, HowItWorks KiB units, and PROD
     '/luau',
     '/gamemaker',
     '/unreal',
+    '/sqlite',
+    '/duckdb',
+    '/postgres',
     '/tooling',
     '/tooling/cli',
     '/tooling/editors',
-    '/tooling/databases',
     '/tooling/devtools',
     '/tooling/traffic',
   ]) {
@@ -340,13 +342,15 @@ test('Breadcrumbs and BreadcrumbList JSON-LD render everywhere except the root p
     ['dist/compare.html', ['Home', 'Compare']],
     ['dist/benchmarks.html', ['Home', 'Benchmarks']],
     ['dist/spec/v1.html', ['Home', 'Wire Specification']],
-    ['dist/languages.html', ['Home', 'Languages']],
-    ['dist/go.html', ['Home', 'Languages', 'Go']],
-    ['dist/kt.html', ['Home', 'Languages', 'Kotlin']],
+    ['dist/runtimes.html', ['Home', 'Runtimes']],
+    ['dist/go.html', ['Home', 'Runtimes', 'Go']],
+    ['dist/kt.html', ['Home', 'Runtimes', 'Kotlin']],
+    ['dist/sqlite.html', ['Home', 'Runtimes', 'SQLite']],
+    ['dist/duckdb.html', ['Home', 'Runtimes', 'DuckDB']],
+    ['dist/postgres.html', ['Home', 'Runtimes', 'PostgreSQL']],
     ['dist/tooling.html', ['Home', 'Tooling']],
     ['dist/tooling/cli.html', ['Home', 'Tooling', 'CLI']],
     ['dist/tooling/editors.html', ['Home', 'Tooling', 'Editor Plugins']],
-    ['dist/tooling/databases.html', ['Home', 'Tooling', 'SQL Databases']],
     ['dist/tooling/devtools.html', ['Home', 'Tooling', 'DevTools']],
     ['dist/tooling/traffic.html', ['Home', 'Tooling', 'Traffic Inspection']],
   ];
@@ -374,7 +378,7 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     ['/compare', 'dist/compare.html'],
     ['/benchmarks', 'dist/benchmarks.html'],
     ['/spec/v1', 'dist/spec/v1.html'],
-    ['/languages', 'dist/languages.html'],
+    ['/runtimes', 'dist/runtimes.html'],
     ['/go', 'dist/go.html'],
     ['/es', 'dist/es.html'],
     ['/rs', 'dist/rs.html'],
@@ -396,10 +400,12 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
     ['/luau', 'dist/luau.html'],
     ['/gamemaker', 'dist/gamemaker.html'],
     ['/unreal', 'dist/unreal.html'],
+    ['/sqlite', 'dist/sqlite.html'],
+    ['/duckdb', 'dist/duckdb.html'],
+    ['/postgres', 'dist/postgres.html'],
     ['/tooling', 'dist/tooling.html'],
     ['/tooling/cli', 'dist/tooling/cli.html'],
     ['/tooling/editors', 'dist/tooling/editors.html'],
-    ['/tooling/databases', 'dist/tooling/databases.html'],
     ['/tooling/devtools', 'dist/tooling/devtools.html'],
     ['/tooling/traffic', 'dist/tooling/traffic.html'],
   ];
@@ -482,6 +488,17 @@ test('SEO metadata, canonical URLs, JSON-LD, and sitemap stay valid across all p
   const specRedirectHtml = readFileSync(resolve(rootDir, 'dist/spec.html'), 'utf8');
   assert.match(specRedirectHtml, /<meta name="robots" content="noindex, follow"/);
   assert.match(specRedirectHtml, /<link rel="canonical" href="https:\/\/omnibuf\.com\/spec\/v1"/);
+  const languagesRedirectHtml = readFileSync(resolve(rootDir, 'dist/languages.html'), 'utf8');
+  assert.match(languagesRedirectHtml, /<meta name="robots" content="noindex, follow"/);
+  assert.match(
+    languagesRedirectHtml,
+    /<link rel="canonical" href="https:\/\/omnibuf\.com\/runtimes"/,
+  );
+  const databasesRedirectHtml = readFileSync(
+    resolve(rootDir, 'dist/tooling/databases.html'),
+    'utf8',
+  );
+  assert.match(databasesRedirectHtml, /<meta name="robots" content="noindex, follow"/);
   const notFoundHtml = readFileSync(resolve(rootDir, 'dist/404.html'), 'utf8');
   assert.match(notFoundHtml, /<meta name="robots" content="noindex, nofollow"/);
   assert.doesNotMatch(notFoundHtml, /<link rel="canonical"/);
@@ -629,7 +646,7 @@ test('llms.txt and published Agent Skill files exist, stay in sync, and have val
     'llms.txt should link to core docs, skill, tooling, and all 21 runtimes',
   );
 
-  const languagesHtml = readFileSync(resolve(rootDir, 'dist/languages.html'), 'utf8');
+  const languagesHtml = readFileSync(resolve(rootDir, 'dist/runtimes.html'), 'utf8');
   assert.match(languagesHtml, /id="dependency-tree"/);
   assert.match(languagesHtml, /omnibuf-postgres/);
   assert.match(languagesHtml, /omnibuf-duckdb/);

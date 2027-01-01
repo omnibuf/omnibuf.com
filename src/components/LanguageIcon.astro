@@ -1,13 +1,14 @@
 ---
-import type { LanguageKey } from '../data/languages';
+import type { DatabaseKey, LanguageKey } from '../data/languages';
 
 interface Props {
-  lang: LanguageKey;
+  lang: LanguageKey | DatabaseKey;
   class?: string;
   color?: boolean;
 }
 
 const { lang, class: className = 'w-10 h-10 shrink-0', color = false } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 9);
 ---
 
 {lang === 'go' && (
@@ -545,7 +546,7 @@ const { lang, class: className = 'w-10 h-10 shrink-0', color = false } = Astro.p
       <>
         <defs>
           <linearGradient
-            id="ob-kotlin-grad"
+            id={`ob-kotlin-grad-${uid}`}
             x1="21"
             y1="3"
             x2="3"
@@ -557,10 +558,78 @@ const { lang, class: className = 'w-10 h-10 shrink-0', color = false } = Astro.p
             <stop offset="100%" stop-color="#7F52FF" />
           </linearGradient>
         </defs>
-        <path d="M21 21H3V3H21L12 12L21 21Z" fill="url(#ob-kotlin-grad)" />
+        <path d="M21 21H3V3H21L12 12L21 21Z" fill={`url(#ob-kotlin-grad-${uid})`} />
       </>
     ) : (
       <path d="M21 21H3V3H21L12 12L21 21Z" fill="currentColor" />
     )}
+  </svg>
+)}
+
+{lang === 'sqlite' && (
+  <svg aria-hidden="true" viewBox="0 0 24 24" class={className} fill="none">
+    <rect
+      x="3"
+      y="3.5"
+      width="18"
+      height="17"
+      rx="3"
+      fill={color ? '#003B57' : 'none'}
+      stroke={color ? '#0F80CC' : 'currentColor'}
+      stroke-width="1.6"
+    />
+    <path
+      d="M16.8 5.8C13.6 7.5 11.4 10.6 10.4 14.5C9.8 16.5 9.4 18.2 9.2 19.6C11.2 16.8 13.7 14.3 17.5 12.2C15.9 11.6 15.1 10.8 15.7 9.7C16.2 8.7 17.3 8.1 18.6 7.7C18.3 6.8 17.7 6.2 16.8 5.8Z"
+      fill={color ? '#44A8E0' : 'currentColor'}
+    />
+    <path
+      d="M6.5 8.5H10.5M6.5 11.8H9.2"
+      stroke={color ? '#90D4F7' : 'currentColor'}
+      stroke-width="1.5"
+      stroke-linecap="round"
+    />
+  </svg>
+)}
+
+{lang === 'duckdb' && (
+  <svg aria-hidden="true" viewBox="0 0 24 24" class={className} fill="none">
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+      fill={color ? '#FFF000' : 'none'}
+      stroke={color ? '#FFF000' : 'currentColor'}
+      stroke-width="1.6"
+    />
+    <circle cx="9.8" cy="12" r="4" fill={color ? '#11100E' : 'currentColor'} />
+    <rect
+      x="14.5"
+      y="10.2"
+      width="4.8"
+      height="3.6"
+      rx="1.8"
+      fill={color ? '#11100E' : 'currentColor'}
+    />
+  </svg>
+)}
+
+{lang === 'postgres' && (
+  <svg aria-hidden="true" viewBox="0 0 24 24" class={className} fill="none">
+    <path
+      d="M17.2 4.4C15.4 3.4 13.3 3.7 12 4.8C10.7 3.7 8.6 3.4 6.8 4.4C4.2 5.8 3.6 9.5 4.8 12.9C5.5 14.9 6.9 16.4 8.5 16.4C9.5 16.4 10.1 15.8 10.4 15.1V18.4C10.4 19.8 11.4 20.8 12.8 20.8C14.1 20.8 15.1 19.8 15.1 18.4V17.4"
+      stroke={color ? '#336791' : 'currentColor'}
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M17.2 4.4C19.8 5.8 20.4 9.5 19.2 12.9C18.4 15.1 16.8 16.6 15.1 16.4C14.3 16.3 13.7 15.8 13.5 14.9V11.2"
+      stroke={color ? '#336791' : 'currentColor'}
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="9.6" cy="9.2" r="1" fill={color ? '#336791' : 'currentColor'} />
+    <circle cx="14.4" cy="9.2" r="1" fill={color ? '#336791' : 'currentColor'} />
   </svg>
 )}
