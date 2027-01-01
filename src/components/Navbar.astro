@@ -109,8 +109,8 @@ const isHome = currentPage === 'home';
           </span>
         </button>
 
-        <div class="lang-dropdown-panel link-dropdown-panel absolute right-0 top-full pt-2.5 z-50">
-          <div class="w-80 bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden divide-y divide-[var(--hairline)]">
+        <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2.5 z-50">
+          <div class="w-96 bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden divide-y divide-[var(--hairline)]">
             {docsNavItems.map((item) => {
               const isActive = currentPage === item.key;
               return (
@@ -127,7 +127,7 @@ const isHome = currentPage === 'home';
                   <div class="font-medium group-hover/item:text-accent transition-colors">
                     {item.label}
                   </div>
-                  <div class="text-xs text-[var(--ink-2)] truncate">{item.desc}</div>
+                  <div class="text-xs text-[var(--ink-2)] leading-snug mt-0.5">{item.desc}</div>
                 </a>
               );
             })}
@@ -179,8 +179,8 @@ const isHome = currentPage === 'home';
           </span>
         </button>
 
-        <div class="lang-dropdown-panel link-dropdown-panel absolute right-0 top-full pt-2.5 z-50">
-          <div class="w-[40rem] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
+        <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2.5 z-50">
+          <div class="w-[40rem] max-w-[calc(100vw-2rem)] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
             <div class="px-4 py-2.5 border-b border-[var(--hairline)] flex items-center justify-between text-xs text-[var(--ink-3)]">
               <span>languages ({languageRuntimes.length})</span>
               <a href="/runtimes" class="doc-link text-sm text-[var(--ink-2)]">
@@ -296,8 +296,8 @@ const isHome = currentPage === 'home';
           </span>
         </button>
 
-        <div class="lang-dropdown-panel link-dropdown-panel absolute right-0 top-full pt-2.5 z-50">
-          <div class="w-96 bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden divide-y divide-[var(--hairline)]">
+        <div class="lang-dropdown-panel link-dropdown-panel absolute left-0 top-full pt-2.5 z-50">
+          <div class="w-96 max-w-[calc(100vw-2rem)] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden divide-y divide-[var(--hairline)]">
             {toolingPages.map((tool) => {
               const isActive = currentPage === tool.key;
               return (
@@ -660,6 +660,20 @@ const isHome = currentPage === 'home';
     .map((id) => document.getElementById(id))
     .filter((el): el is HTMLElement => el !== null);
 
+  function positionMenuPanel(menu: HTMLElement) {
+    const panel = menu.querySelector<HTMLElement>('.link-dropdown-panel');
+    if (!panel) return;
+    panel.style.left = '0px';
+    panel.style.right = 'auto';
+    const rect = panel.getBoundingClientRect();
+    const margin = 16;
+    const overflowRight = rect.right - (window.innerWidth - margin);
+    if (overflowRight > 0) {
+      const shift = Math.min(overflowRight, Math.max(0, rect.left - margin));
+      panel.style.left = `${-shift}px`;
+    }
+  }
+
   function setMenuOpen(menu: HTMLElement, open: boolean) {
     const toggle = menu.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
     menu.setAttribute('data-open', open ? 'true' : 'false');
@@ -667,7 +681,18 @@ const isHome = currentPage === 'home';
     if (toggle) {
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
+    if (open) {
+      positionMenuPanel(menu);
+    }
   }
+
+  window.addEventListener('resize', () => {
+    for (const menu of dropdownMenus) {
+      if (menu.getAttribute('data-open') === 'true') {
+        positionMenuPanel(menu);
+      }
+    }
+  });
 
   function closeAllMenus(except?: HTMLElement) {
     for (const menu of dropdownMenus) {
