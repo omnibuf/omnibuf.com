@@ -3186,6 +3186,7 @@ export const languageBenchmarkList: LanguageBenchmarkSuite[] = [
   languageBenchmarks.cpp,
   languageBenchmarks.nano,
   languageBenchmarks.java,
+  languageBenchmarks.kt,
   languageBenchmarks.cs,
   languageBenchmarks.swift,
   languageBenchmarks.dart,
